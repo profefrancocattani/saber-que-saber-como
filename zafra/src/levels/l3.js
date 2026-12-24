@@ -6,10 +6,11 @@
 // Alturas de la sala: 0 el piso, 128 pasarelas y balcones, 448 el techo.
 NIVEL({
   id: 'l3', nombre: 'Los tachos', lugar: 'Cocimiento y calderas · 00:30', cielo: 'CIELO_HUMO', musica: 'l3', portada: [],
+  vistas: [[2560, 1580, 178, 1.2, -0.12, 0.16], [3330, 3290, 62, 0.92, 0.12, 0.14]],
   antes: [
     'Detrás del trapiche está el cocimiento: seis tachos de cobre y una pileta de melaza que hierve desde junio.',
     'Tres válvulas la desagotan. En la cuadrilla contaban que el fondo tiene una boca, y que por ahí sacan a los que el patrón anota aparte.',
-    'En la chapa de la entrada encontrás la tiza de tu gente: diez palitos. El último todavía mancha los dedos.',
+    'En la chapa de la entrada encontrás la tiza de tu gente: cinco palitos, y al lado otros cinco. Rosa cuenta siempre dos veces. El último todavía mancha los dedos.',
   ],
   crear(M, dif) {
     // ================= herramientas de dibujo =================
@@ -51,6 +52,8 @@ NIVEL({
     const dique = { f: 24, c: TECHO, ft: 'CHAPA_P', ct: 'TECHO_V', wl: 'LADRILLO_H', w: 'LADRILLO_H', l: 144 };
     M.sec('dique1', R(2016, 2072, 1216, 112), dique);
     M.sec('dique2', R(2016, 2456, 1216, 112), dique);
+    // rincones entre los tachos y los diques: macizos, para que en la tina vacía no quede un bolsillo donde trabarse
+    for (const x of [2016, 3176]) for (const [y, f] of [[1792, 0], [2008, 24], [2184, 24], [2392, 24]]) M.sec('rincon', R(x, y, 56, 64), { ...dique, f });
     M.sec('comp1', R(2880, 2072, 128, 112), { ...dique, f: 88, wl: 'HIERRO_R' });
     M.sec('comp2', R(2240, 2456, 128, 112), { ...dique, f: 88, wl: 'HIERRO_R' });
     // cajón de hierro sobre la escalera que baja a la rotonda
@@ -74,9 +77,10 @@ NIVEL({
     M.puente('fondoA', [[2016, 1792], [2144, 1792], [2144, 1888], [2272, 1888], [2272, 1792], [3232, 1792], ...arco(3232, 1936, 104, 270, 90), [3232, 2072], [2016, 2072], ...arco(2016, 1936, 104, 90, -90)], { ...fondo, alto: -40, grosor: 160 });
     M.puente('fondoB', [[2016, 2184], [3232, 2184], ...arco(3232, 2320, 104, 270, 90), [3232, 2456], [2016, 2456], ...arco(2016, 2320, 104, 90, -90)], { ...fondo, alto: -104, grosor: 96 });
     M.puente('fondoC', [[2176, 2568], [3072, 2568], [3072, 2848], [3008, 2848], [3008, 3104], [2880, 3104], [2880, 2848], [2176, 2848]], { ...fondo, alto: -168, grosor: 32 });
-    M.puente('pisada', R(2528, 1792, 192, 32), { alto: -24, grosor: 16, ft: 'CHAPA_P', tex: 'HIERRO' });
+    M.puente('pisada', R(2400, 1792, 480, 32), { alto: -24, grosor: 16, ft: 'CHAPA_P', tex: 'HIERRO' });
     [0, 1, 2].forEach(i => { M.puente('gradaB' + i, R(2880, 2184 + i * 32, 128, 32), { alto: -56 - i * 16, grosor: 48 - i * 16, ft: 'CHAPA_P', tex: 'HIERRO' }); M.puente('gradaC' + i, R(2240, 2568 + i * 32, 128, 32), { alto: -120 - i * 16, grosor: 48 - i * 16, ft: 'CHAPA_P', tex: 'HIERRO' }); });
     M.puente('tapa_cano', cano, { alto: 0, grosor: 8, ft: 'CHAPA_P', ct: 'HIERRO', tex: 'HIERRO' });
+    M.puente('brocal_cano', R(2144, 1776, 128, 16), { alto: 64, grosor: 64, ft: 'HIERRO', tex: 'HIERRO_R' }); // tapa el borde: a la escalera se entra desde el fondo de la tina
     M.puente('tapa_boca', R(2880, 2848, 128, 256), { alto: 0, grosor: 8, ft: 'CHAPA_P', ct: 'HIERRO', tex: 'HIERRO_R' });
     M.puente('frente_boca', R(2880, 2848, 128, 8), { alto: 64, grosor: 64, ft: 'HIERRO', tex: 'HIERRO_R' });
     const pasarela = { alto: 128, grosor: 8, ft: 'REJILLA', ct: 'HIERRO', tex: 'HIERRO' };
@@ -91,7 +95,7 @@ NIVEL({
     campanas.forEach((p, i) => M.puente('campana' + i, p, { alto: TECHO, grosor: TECHO - 288, ft: 'COBRE', ct: 'COBRE', tex: 'COBRE' }));
     // la tina A tiene una baranda baja, que se salta: avisa del borde y ataja las esquivadas
     const bajo_b = (x1, y1, x2, y2) => M.linea([x1, y1], [x2, y2], { tex: 'BARANDA', alto: 36, z: 0, bala: false });
-    for (const [x1, x2] of [[2016, 2144], [2272, 2528], [2720, 3232]]) bajo_b(x1, 1792, x2, 1792);
+    for (const [x1, x2] of [[2016, 2144], [2272, 2400], [2880, 3232]]) bajo_b(x1, 1792, x2, 1792);
     for (const [x1, x2] of [[2016, 2880], [3008, 3232]]) bajo_b(x1, 2072, x2, 2072);
     for (const x of [2016, 3232]) { bajo_b(x, 1792, x, 1832); bajo_b(x, 2040, x, 2072); }
     // --- barandas. Las tinas B y C son hondas hasta que se vacían: se entra solo por las compuertas
@@ -168,7 +172,7 @@ NIVEL({
     M.escalera('es', 896, 1696, 'n', 6, { ...rot, c: 208, ancho: 128, z0: -88, dz: 24, ft: 'ESCALON_P', l: 116 });
 
     // ================= 5. calderas (este): válvula 2 =================
-    const cal = { f: 0, c: 352, ft: 'LAJA', ct: 'TECHO_C', w: 'LADRILLO_H', l: 142 };
+    const cal = { f: 0, c: 352, ft: 'LAJA', ct: 'TECHO_C', w: 'LADRILLO_H', l: 152 };
     M.sec('calderas', R(3552, 1504, 1216, 1504), cal);
     vano('p_cobre', 3488, 1600, 64, 128, { tex: 'PUERTA_COBRE', llave: 'cobre', espera: 0 });
     [1888, 2272, 2656].forEach(y => columna(3784, y, 32, 'HIERRO', 10));
@@ -183,7 +187,7 @@ NIVEL({
     // foso de cenizas
     const cen = { ...cal, f: -112, ft: 'CENIZA', wl: 'LADRILLO_H', l: 112 };
     M.sec('foso', R(3872, 1504, 224, 1056), cen);
-    M.sec('brasas', R(3936, 1664, 96, 832), { ...cen, f: -120, ft: 'BRASAS', liq: true, dmg: 10, l: 216, fx: 'fuego' });
+    M.sec('brasas', R(3952, 1664, 64, 832), { ...cen, f: -120, ft: 'BRASAS', liq: true, dmg: 10, l: 216, fx: 'fuego' });
     M.escalera('ef', 3872, 2560, 'n', 6, { ...cen, ancho: 224, z0: -112, ft: 'ESCALON_P' });
     // baranda baja en los dos bordes del foso, con lugar para los cruces
     for (const x of [3872, 4096]) for (const [y1, y2] of [[1504, 1728], [1824, 2080], [2176, 2432], [2528, 2560]]) M.linea([x, y1], [x, y2], { tex: 'BARANDA', alto: 36, bala: false });
@@ -264,13 +268,13 @@ NIVEL({
     const TODAS = [0, 3], G = [1, 3], MA = [2, 3], CP = [3, 3], arriba = { z: 128 };
     M.inicio(2368, 704, 165);
     // 1. llegada: el pozo de tambores enseña la cadena desde arriba
-    tanda(...TODAS, [['quemado', 1904, 1000, 0], ['quemado', 2032, 1040, 0], ['peon', 1824, 872, 0], ['peon', 1648, 1168, 0]]);
+    tanda(...TODAS, [['quemado', 1904, 1000, 0], ['quemado', 2032, 1040, 0], ['peon', 1824, 872, 0], ['peon', 1648, 1168, 0, arriba]]);
     tanda(...G, [['peon', 2032, 720, 90]]);
     tanda(...MA, [['quemado', 2112, 860, 0], ['capataz', 2620, 1168, 180]]);
     tanda(...CP, [['quemado', 1824, 1048, 0]]);
-    // 2. sala: tiradores en las pasarelas, peones en los andenes, luces malas sobre los tachos
-    tanda(...TODAS, [['peon', 2110, 1660, 0, { z: 0 }], ['peon', 3150, 1680, 180], ['capataz', 2560, 2512, 270, arriba], ['luzmala', 2016, 2320, 270], ['peon', 3420, 1860, 200], ['peon', 2600, 2128, 270]]);
-    tanda(...MA, [['peon', 1824, 2560, 270, arriba], ['luzmala', 3232, 1936, 200]]);
+    // 2. sala: tirador y luz mala en las pasarelas, a la altura de los tachos; peones en los andenes
+    tanda(...TODAS, [['peon', 2110, 1660, 0, { z: 0 }], ['peon', 3150, 1680, 180], ['capataz', 2560, 2512, 270, arriba], ['luzmala', 2200, 2512, 270, arriba], ['peon', 3420, 1860, 200], ['peon', 2600, 2128, 270]]);
+    tanda(...MA, [['peon', 1824, 2560, 270, arriba], ['luzmala', 3060, 2128, 200, arriba]]);
     tanda(...CP, [['capataz', 2060, 3040, 300, arriba], ['peon', 3080, 2128, 220]]);
     // 3. cristalizadores
     tanda(...TODAS, [['peon', 1300, 2448, 0], ['peon', 760, 2300, 0], ['quemado', 1040, 2640, 0], ['capataz', 1240, 2880, 300, arriba], ['peon', 1000, 2448, 0, arriba]]);
@@ -279,7 +283,7 @@ NIVEL({
     tanda(...CP, [['capataz', 440, 2448, 0, arriba], ['quemado', 1040, 2200, 0]]);
     // la vuelta por la pasarela, después de la primera válvula
     const vuelta = { grupo: 'vuelta', aparece: true };
-    tanda(...TODAS, [['quemado', 2300, 3040, 180, { ...vuelta, ...arriba }], ['luzmala', 3232, 2320, 180, vuelta]]);
+    tanda(...TODAS, [['quemado', 2300, 3040, 180, { ...vuelta, ...arriba }], ['luzmala', 3100, 2512, 180, { ...vuelta, ...arriba }]]);
     tanda(...G, [['peon', 2100, 2128, 180, { ...vuelta, ...arriba }], ['capataz', 3420, 2700, 200, { ...vuelta, ...arriba }]]);
     // 4. rotonda: el primer calderero, solo
     M.cosa('calderero', 760, 1088, { ang: 180, grupo: 'cald1', emboscada: true });
@@ -290,7 +294,7 @@ NIVEL({
     M.zona(R(1760, 2176, 128, 928), { si: 'ficha:cobre', accion: [['mensaje', 'El mayordomo cuida la puerta de cobre.', 3], ['despertar', 'guardia']] });
     const guardia = { grupo: 'guardia', aparece: true };
     tanda(...TODAS, [['mayordomo', 3400, 1660, 180, guardia]]);
-    tanda(...G, [['peon', 3180, 1660, 180, guardia], ['peon', 3420, 1870, 180, guardia]]);
+    tanda(...G, [['peon', 3180, 1660, 180, guardia]]);
     tanda(...MA, [['capataz', 3040, 2128, 200, { ...guardia, ...arriba }]]);
     tanda(...CP, [['luzmala', 2624, 1550, 180, { ...guardia, ...arriba }]]);
     // 5. calderas: la válvula trae al segundo calderero, que tira por encima del foso y guarda su portón
@@ -300,43 +304,44 @@ NIVEL({
     tanda(...CP, [['luzmala', 4680, 1900, 180]]);
     M.alMorir('cald2', [['abrir', 'p_foso', 'queda'], ['mensaje', 'Se abrió el foso. Algo sacude la ceniza.', 4], ['esperar', 1], ['despertar', 'foso']]);
     const foso = { grupo: 'foso', aparece: true }, boca = { grupo: 'boca', aparece: true };
-    M.zona(R(3872, 2240, 224, 288), { si: 'muertos:foso', accion: [['despertar', 'boca']] });
+    M.zona(R(3616, 672, 960, 700), { si: 'ficha:verdin', accion: [['mensaje', 'La ceniza se mueve en la boca del foso.', 3], ['despertar', 'boca']] });
     tanda(...TODAS, [['cenizo', 3904, 1640, 90, foso], ['cenizo', 3904, 1330, 90, boca]]);
     tanda(...G, [['cenizo', 4064, 1700, 90, foso], ['cenizo', 4064, 1330, 90, boca]]);
     tanda(...CP, [['cenizo', 4064, 1960, 90, foso]]);
     // 6. cenicero: la almamula entre lomas de ceniza
-    tanda(...TODAS, [['almamula', 4120, 960, 110], ['cenizo', 4460, 900, 160], ['capataz', 4270, 752, 110]]);
-    tanda(...G, [['cenizo', 3700, 820, 60], ['peon', 3420, 1320, 0]]);
+    tanda(...TODAS, [['almamula', 4120, 960, 110, { emboscada: true }], ['cenizo', 4460, 900, 160, { emboscada: true }], ['capataz', 4270, 752, 110]]);
+    tanda(...G, [['cenizo', 3700, 820, 60, { emboscada: true }]]);
     // 7. tableros
     tanda(...TODAS, [['capataz', 2496, 3560, 270]]);
-    tanda(...G, [['peon', 2300, 3420, 300], ['quemado', 1856, 3260, 90]]);
+    tanda(...G, [['peon', 2300, 3420, 300], ['peon', 2640, 3560, 250], ['quemado', 1856, 3260, 90], ['luzmala', 2720, 3250, 230, { emboscada: true }]]);
     tanda(...MA, [['peon', 2720, 3500, 250]]);
     // 7 bis. con la pileta seca, lo último que queda en la sala
     const seca = { grupo: 'seca', aparece: true };
     tanda(...TODAS, [['luzmala', 2700, 2128, 90, { ...seca, ...arriba }], ['quemado', 2400, 2120, 90, seca]]);
-    tanda(...G, [['luzmala', 2016, 1936, 60, seca], ['quemado', 2900, 2510, 90, seca], ['peon', 2750, 2510, 90, seca]]);
+    tanda(...G, [['luzmala', 2400, 2512, 60, { ...seca, ...arriba }], ['quemado', 2900, 2510, 90, seca], ['peon', 2750, 2510, 90, seca]]);
     tanda(...MA, [['capataz', 2560, 1550, 90, { ...seca, ...arriba }]]);
-    tanda(...CP, [['luzmala', 3232, 2704, 180, seca]]);
+    tanda(...CP, [['luzmala', 3424, 2560, 180, { ...seca, ...arriba }]]);
     // 8. playa de tanques: el tercer calderero, con gente
-    tanda(...TODAS, [['calderero', 4320, 3800, 190, { grupo: 'cald3' }], ['peon', 3520, 3640, 180], ['cenizo', 4000, 3800, 180]]);
-    tanda(...G, [['peon', 4330, 3560, 180], ['peon', 3420, 3860, 200], ['luzmala', 3712, 4060, 200], ['capataz', 4500, 4260, 210], ['cenizo', 3800, 4200, 200]]);
+    tanda(...TODAS, [['calderero', 4580, 3790, 190, { grupo: 'cald3', aparece: true }], ['peon', 3520, 3600, 180, { emboscada: true, grupo: 'playa' }], ['cenizo', 4000, 3800, 180, { emboscada: true, grupo: 'playa' }]]);
+    tanda(...G, [['peon', 4330, 3560, 180, { grupo: 'playa' }], ['peon', 3420, 3860, 200], ['capataz', 4500, 4260, 210, { emboscada: true }], ['cenizo', 3800, 4200, 200, { emboscada: true, grupo: 'playa' }]]);
     tanda(...MA, [['capataz', 4610, 3340, 160], ['quemado', 3900, 3300, 180]]);
     tanda(...CP, [['luzmala', 4144, 3700, 200], ['quemado', 4600, 3560, 180], ['peon', 3600, 3300, 180]]);
+    M.alMorir('playa', [['mensaje', 'Algo pesado se mueve cerca del portón.', 3], ['esperar', 0.5], ['despertar', 'cald3']]);
     M.alMorir('cald3', [['abrir', 'p_salida', 'queda'], ['mensaje', 'El portón del este cedió.', 4]]);
 
     // ================= botín =================
     const deja = l => l.forEach(([t, x, y, z]) => M.cosa(t, x, y, z === undefined ? {} : { z }));
     deja([
-      ['balas', 1648, 900], ['metralla', 2000, 700, 16], ['tableta', 1600, 760], ['tableta', 1600, 820], ['guarapo', 2240, 860],
-      ['fogon', 2624, 1330], ['balas_c', 2660, 1300], ['locro', 2660, 1390],
-      ['tableta', 2660, 3040, 128], ['tableta', 2780, 3040, 128], ['chapita', 1824, 1780], ['balas', 3424, 2480], ['remaches', 2400, 2510], ['locro', 3430, 2320],
+      ['tableta', 1648, 900], ['metralla', 2000, 700, 16], ['tableta', 1600, 760], ['tableta', 1600, 820], ['guarapo', 2240, 860],
+      ['fogon', 3424, 1392], ['balas_c', 2660, 1300], ['locro', 2660, 1390],
+      ['tableta', 2660, 3040, 128], ['tableta', 2780, 3040, 128], ['chapita', 1824, 1780], ['balas', 3080, 1764], ['balas', 1560, 2300], ['balas', 2640, 1764], ['locro', 3430, 2320],
       ['locro', 420, 2560], ['botas', 400, 2448, 128], ['balas', 640, 1960], ['chapita', 1600, 2880, 128], ['chapita', 1640, 2880, 128], ['chapita', 1680, 2880, 128], ['remaches', 1640, 2560], ['guarapo', 1640, 2620],
-      ['fogon', 1640, 1420], ['guardamonte', 1632, 1190, -88], ['balas_c', 1580, 1380], ['metralla', 1660, 1500], ['locro', 1600, 1680], ['metralla', 600, 960], ['locro', 1330, 1230], ['locro', 960, 660], ['metralla', 1320, 940],
+      ['fogon', 1640, 1420], ['guardamonte', 1632, 1190, -88], ['poncho', 1632, 1100, -88], ['balas_c', 1580, 1380], ['metralla', 1660, 1500], ['locro', 1600, 1680], ['metralla', 600, 960], ['locro', 1330, 1230], ['locro', 960, 660], ['metralla', 1320, 940],
       ['melaza', 960, 1936, 80],
-      ['fogon', 3680, 1664], ['guardamonte', 3752, 1600], ['locro', 3720, 1580], ['remaches_c', 3760, 1730], ['guarapo', 4680, 2700], ['metralla', 3700, 2900, 128], ['guarapo', 4464, 2640, 160], ['locro', 3700, 2940, 128],
+      ['fogon', 3680, 1664], ['guardamonte', 3752, 1600], ['locro', 3720, 1580], ['remaches_c', 3760, 1730], ['guarapo', 4680, 2700], ['poncho', 3700, 2900, 128], ['guardamonte', 3712, 2970, 128], ['metralla', 4180, 2660], ['guarapo', 4464, 2640, 160], ['locro', 3700, 2940, 128],
       ['balas', 3700, 1200], ['guarapo', 4300, 752], ['locro', 3984, 1560], ['guardamonte', 3984, 1460], ['ficha_verdin', 4320, 1040],
-      ['balas', 2240, 3230], ['locro', 2750, 3300], ['fogon', 2940, 3420],
-      ['balas', 3360, 3700], ['metralla', 3440, 3240], ['guarapo', 3860, 3250], ['locro', 4600, 3340], ['chapita', 4640, 4240], ['remaches', 3500, 4100],
+      ['chapita', 2240, 3230], ['guarapo', 2750, 3300], ['fogon', 2976, 3392],
+      ['balas', 3360, 3700], ['metralla', 3440, 3240], ['locro', 3290, 3400], ['poncho', 3920, 3960], ['guardamonte', 3300, 3460], ['locro', 4600, 3340], ['chapita', 4640, 4240], ['metralla', 3280, 3500],
       // rincones y vales
       ['vale', 2016, 2720], ['peto', 2016, 2690], ['vale', 4480, 2320], ['mate', 4480, 2280], ['vale', 3950, 560], ['yunta', 4020, 560],
       ['vale', 1660, 1816], ['zurron', 1580, 1816], ['vale', 4144, 3420],
@@ -357,16 +362,14 @@ NIVEL({
     pone('antorcha', [[1160, 1160], [1160, 1016], [760, 1160 + 96], [760, 1016 - 96]]);
     pone('bolsas', [[1700, 640], [1740, 644], [2420, 1120], [2460, 1124], [1560, 1220], [1604, 1224], [430, 1920], [480, 1914], [4600, 3260, 48], [4650, 3264, 48], [4540, 4380, 96], [4500, 4384, 96], [3380, 4100], [3380, 4060]]);
     pone('barril', [[1556, 630], [1588, 628], [1880, 676, 16], [1910, 676, 16], [1690, 1916], [3260, 3560], [3262, 3594], [4700, 4180, 96]]);
-    pone('atado', [[3704, 2100], [3706, 2136], [3704, 2480], [3704, 2516], [4740, 2300], [2110, 676, 16]]);
+    pone('atado', [[3704, 2100], [3704, 2480], [4740, 2300], [2110, 676, 16]]);
     pone('tacho', [[240, 2364], [1310, 800], [1780, 1530, 0], [4744, 1800]]);
     pone('valvula', [[1880, 1530, 0], [3466, 3070, 0], [560, 1912], [4744, 2100], [3000, 3490], [1560, 1740]]);
     pone('carro', [[4712, 2560], [3420, 3500], [3780, 740], [4300, 4310]], { ang: 90 });
     pone('huesos', [[960, 640], [820, 720], [1160, 1420], [4110, 900], [3960, 860], [4000, 600], [2016, 2660], [4144, 3360]]);
-    pone('sombrero', [[1010, 640], [4000, 1090], [2300, 2700]]);
     pone('escritorio', [[2230, 3220]], { ang: 90 }); pone('silla', [[2270, 3250]]); pone('reloj', [[2794, 3400]]); pone('candelabro', [[2200, 3560], [2790, 3560]]);
     pone('vela', [[4460, 2360], [1470, 1790], [2016, 2750], [3920, 530], [4180, 3430], [1880, 760, 16]]);
-    pone('cadena', [[2300, 2320], [2900, 2700], [960, 940], [1108, 1088], [812, 1088], [3984, 2000], [3984, 2300]]);
-    pone('gancho', [[2500, 2700], [2800, 1930], [3984, 1700], [2000, 1000]]);
+    pone('cadena', [[2300, 2320], [2900, 2700], [960, 940], [1108, 1088], [812, 1088], [3984, 2000]]);
     // carteles, tizas y manchas
     const cartel = l => l.forEach(([n, x, y, a, z]) => M.calco(n, x, y, a, { z: z || 64 }));
     cartel([['d_tiza_diez', 2368, 800, 270, 56], ['d_cartel_tachos', 2720, 1200, 180, 72], ['d_cartel_calderas', 3488, 1780, 180, 80], ['d_cartel_peligro', 1760, 2180, 0, 72], ['d_planilla', 2816, 3300, 180, 60], ['d_almanaque', 2176, 3260, 0, 60],
