@@ -17,7 +17,7 @@ const ENEMIGOS = {
   almamula: { spr: 'almamula', n: 'Almamula', vida: 420, r: 30, h: 66, ojo: 60, vel: 165, ac: 900, giro: 3.6, masa: 4, dolor: 130, crit: { flanco: 2.5 }, blinda: { mascara: 1 }, trozos: ['g_cuero', 'g_chapa', 'g_brasa', 'g_cadena'], suelta: [['melaza', 0.5]], muerte: 6, zancada: 34 },
   calderero: { spr: 'calderero', n: 'Calderero', vida: 650, r: 34, h: 84, ojo: 70, vel: 72, ac: 400, giro: 2.4, masa: 8, dolor: 220, crit: { horno: 3, valvula: 2.5 }, coraza: 0.6, trozos: ['g_chapa', 'g_chapa', 'g_brea', 'g_brasa'], suelta: [['melaza_c', 1]], muerte: 7, zancada: 22 },
   viuda: { spr: 'viuda', n: 'La Viuda', vida: 520, r: 18, h: 72, ojo: 62, vel: 130, ac: 700, giro: 6, masa: 1, dolor: 90, vuela: 2, crit: { rostro: 2.5 }, trozos: ['g_tela', 'g_tela', 'g_hueso'], suelta: [['centella_c', 1]], muerte: 6, fria: true, zancada: 0 },
-  familiar: { spr: 'familiar', n: 'El Familiar', vida: 4200, r: 58, h: 118, ojo: 100, vel: 175, ac: 700, giro: 2.6, masa: 40, dolor: 1e9, crit: { candado: 1, corazon: 3, ojo: 2 }, trozos: ['g_brea', 'g_cadena', 'g_chapa', 'g_hueso'], suelta: [], muerte: 8, zancada: 60, jefe: true },
+  familiar: { spr: 'familiar', n: 'El Familiar', vida: 3500, r: 58, h: 118, ojo: 100, vel: 175, ac: 700, giro: 2.6, masa: 40, dolor: 1e9, crit: { candado: 1, corazon: 3, ojo: 2 }, trozos: ['g_brea', 'g_cadena', 'g_chapa', 'g_hueso'], suelta: [], muerte: 8, zancada: 60, jefe: true },
 };
 // anim: [cuadro, segundos, accion]. esp: dispersion en radianes
 const MUNICION = { balas: { n: 'balas', max: 200, de: 0 }, metralla: { n: 'metralla', max: 50, de: 0 }, remaches: { n: 'remaches', max: 300, de: 0 }, melaza: { n: 'melaza', max: 30, de: 0 }, centellas: { n: 'centellas', max: 200, de: 0 } };

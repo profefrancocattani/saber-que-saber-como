@@ -1,8 +1,8 @@
 // corre la partida en Node, sin pantalla: que cada enemigo ataque, que el daño y las fotos funcionen, y cuanto cuesta
-import { cargar } from './base.mjs';
+import { cargar, arteReal } from './base.mjs';
 const X = cargar(['0', '1', '4', '5', '6', '18'], ['J', 'IA', 'Jug', 'Arma', 'ARMAS', 'ENEMIGOS', 'Arte', 'Fx', 'NIVELES', 'NIVEL', 'Rng', 'Donde', 'Mapa', 'PROYEC'], false);
 const { J, IA, ENEMIGOS, Arte, NIVEL, Rng, ARMAS } = X; let mal = 0; const ok = (n, c, x = '') => { if (!c) mal++; console.log((c ? 'ok   ' : 'MAL  ') + n + (x !== '' ? '  ' + x : '')); };
-Arte.spr = Arte.spr || {}; const en = (o = {}) => ({ mx: 0, my: 0, corre: true, fuego: false, salto: false, pulso: false, usar: false, ...o });
+Arte.spr = Arte.spr || {}; await arteReal(X); const en = (o = {}) => ({ mx: 0, my: 0, corre: true, fuego: false, salto: false, pulso: false, usar: false, ...o });
 NIVEL({ id: 'arena', nombre: 'Arena', cielo: 'CIELO_QUEMA', musica: 'l1', crear(M) { M.base({ f: 0, c: 256, ft: 'LAJA', ct: 'TECHO_V', w: 'LADRILLO', l: 150 }); M.sec('a', M.rect(-900, -900, 1800, 1800), {}); for (const [x, y] of [[-400, -300], [400, -300], [-400, 300], [400, 300], [0, 420]]) M.hueco(M.rect(x - 32, y - 32, 64, 64)); M.inicio(0, -700, 90); } });
 const nivel = 0; const cuales = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(ENEMIGOS); const SEG = 25;
 for (const tipo of cuales) {

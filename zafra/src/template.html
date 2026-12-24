@@ -85,9 +85,8 @@ input[type=range]::-moz-range-thumb{width:30px;height:38px;background:var(--bras
 .bicho p{font-size:18.5px}.bicho b{font-weight:400;color:var(--brasa2)}
 .lista{display:grid;gap:8px}.lista p{font-size:20px}.lista b{font-weight:400;color:var(--brasa2)}
 /* relato y planilla */
-#p_relato{flex-direction:column;justify-content:center;background:var(--noche)}
-#p_relato canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;opacity:.5}
-#p_relato .txt{position:relative;max-width:660px;display:flex;flex-direction:column;gap:12px}
+#p_relato{flex-direction:column;justify-content:center;background:linear-gradient(90deg,rgba(7,5,11,.93),rgba(7,5,11,.8) 52%,rgba(7,5,11,.22))}
+#p_relato .txt{position:relative;max-width:min(660px,74%);display:flex;flex-direction:column;gap:12px}
 #p_relato .txt p{font-size:25px;line-height:1.22;text-shadow:0 2px 0 #000}
 #p_relato .lug{font-size:20px;color:var(--verdin);letter-spacing:.02em}
 #p_relato .sig{position:absolute;right:calc(22px + var(--ir));bottom:calc(14px + var(--ib))}

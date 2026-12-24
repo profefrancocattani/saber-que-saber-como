@@ -101,7 +101,7 @@ def contornea(idx, color, diag=False, huecos=True):
 # ---------- panel ----------
 AN, AL = 220, 36; CAMPOS = dict(vida=(4, 55), farol=(60, 90), peto=(95, 143), municion=(149, 216)); FILAS = (4, 32); JUNTAS = (57.5, 92.5, 146.0)
 # remaches: tonos de hierro, luz arriba a la izquierda. '.' no toca
-REM4 = [".a8.", "be84", "8953", "1321"]; REM3 = ["bc7", "a84", "421"]; REM2 = ["b7", "63"]
+REM4 = [".97.", "9d84", "7853", ".21."]; REM3 = ["bc7", "a84", "421"]; REM2 = ["b7", "63"]
 def clava(idx, dib, x, y, r="hierro", d=0):
     for j, f in enumerate(dib):
         for i, c in enumerate(f):
@@ -125,14 +125,14 @@ def panel():
     def mancha(lista, fr, sem): return np.max([paso(1.0, 0.45, np.abs(X - c) / l + 0.55 * nubes(X, Y, fr, sem)) for c, l in lista], 0)
     yc = arr + 1.45; rr = 1.45; b = Y - yc; f = (np.abs(b) < rr) & m & (X > 5.6) & (X < W - 5.8); pul = mancha([(17, 9), (39, 7), (101, 8), (127, 5), (153, 9), (187, 10), (209, 5)], 0.3, 74)
     R.pon(3.0 + 0.95 * np.sqrt(np.clip(rr * rr - b * b, 0, None)) + 0.05 * nubes(X, Y, 0.45, 73), f, mezcla(lin("#5c4012"), lin("#a07420"), pul), spec=0.65, gloss=24, metal=0.85)
-    gas = mancha([(46.5, 4), (117, 6), (171, 5)], 0.5, 82); R.tine(f, lin("#3a3b44"), gas * 0.9, metal=0.4, spec=0.3)
+    gas = mancha([(46.5, 4), (117, 6), (171, 5)], 0.5, 82); R.tine(f, lin("#24252d"), gas * 0.92, metal=0.25, spec=0.2)
     ver = mancha([(9, 4), (55, 5), (94, 4), (111, 4), (147, 5), (176, 3), (201, 4)], 0.5, 92) * (0.75 + 0.5 * (b > -0.2)); ver = np.clip(ver, 0, 1); R.tine(f, mezcla(lin("#174f48"), lin("#4aa088"), paso(-0.3, 0.6, nubes(X, Y, 0.7, 93))), ver * 0.92, metal=0.0, spec=0.06)
     # chorreaduras de verdin, y hollin del farol y del uso
     for x, y, l, k in [(57.4, 3.4, 4, .8), (59.4, 11.6, 6, .8), (92.4, 21.4, 6, .7), (147.6, 3.4, 4, .7), (145.4, 11.4, 6, .75), (2.2, 13.6, 6, .6), (W - 1.6, 27.0, 4, .6)]:
         q = (np.abs(X - x) < 0.62) & (Y > y) & (Y < y + l) & m; R.tine(q, lin("#2f7d6d"), k * paso(y + l, y + l * 0.3, Y), metal=0.0, spec=0.05)
     ho = np.clip(np.exp(-((X - 75.5) / 13.0) ** 2) * paso(20, 0, Y) * (0.8 + 0.5 * nubes(X, Y, 0.35, 33)), 0, 0.85); R.tine(m, lin("#050409"), ho, spec=0.05)
     R.luz(exp=1.0, borde=0.40, sombra=7.0); rgb, al, _ = R.baja()
-    idx = a_paleta(rgb, al, normal=np.concatenate([rampas("hierro"), rampas("bronce", desde=1), rampas("verdin", desde=2, hasta=12), rampas("oxido", desde=1, hasta=7), rampas("melaza", desde=1, hasta=7)]), dither=0.0, sharpen=0.35, contrast=1.12, sat=1.05)
+    idx = a_paleta(rgb, al, normal=np.concatenate([rampas("hierro"), rampas("bronce", desde=1), rampas("verdin", desde=2, hasta=12), rampas("oxido", desde=2, hasta=7)]), dither=0.0, sharpen=0.35, contrast=1.12, sat=1.05)
     # fondo de los campos: liso, tonos 1 a 3, mas oscuro contra el labio de arriba y la izquierda. Esquinas de afuera chanfleadas
     yy, xx = np.mgrid[0:H, 0:W]; f0, f1 = FILAS
     for k, (a, b) in CAMPOS.items():
@@ -224,9 +224,9 @@ CORTAS = dict(hi="hierro", hu="hueso", ba="bagazo", cu="cuero", la="ladrillo", o
 def dibujo(filas, tintas):
     c = {".": 0}; [c.__setitem__(p[0], ix(CORTAS[p[2:4]], int(p[4:], 16))) for p in tintas.split()]; w = max(map(len, filas)); return np.array([[c[q] for q in f.ljust(w, ".")] for f in filas], np.uint8)
 CHICOS = {
- "h_ficha_cobre": (["...LLLLO...", ".LLOOOOOoo.", ".LOkkOkkoo.", "LOkLkkkOkod", "LOkkLOokkod", "OOOkOkokood", "OOkkoodkkod", "OokokkkokDd", ".ookkokkdD.", ".ooodddddD.", "...ddddD..."],
-   "L=oxf O=oxd o=oxb d=ox9 D=ox6 k=ox2"),
- "h_ficha_hueso": (["WWWWWWWWWWb", "WybbbbbbbyB", "WbbkbkbkbbB", "WbbkbkbkbbB", "WbbbkkkbbbB", "WbkkwKwkkbB", "WkwwKKKwwkB", "WbkkwKwkkbB", "WbbbkkkbbbB", "WybbbbbbbyB", "bBBBBBBBBBD"],
+ "h_ficha_cobre": (["...LLLLO...", ".LLOkOkOoo.", ".LkkkOkkko.", "LOOkkkkkood", "LkkkLOokkkd", "OOOkO.dkood", "OkkkoddkkkD", "OookkkkkodD", ".okkkokkkD.", ".oookokddD.", "...ddddD..."],
+   "L=oxf O=oxd o=oxb d=ox9 D=ox6 k=ox1"),
+ "h_ficha_hueso": (["WWWWWWWWWWb", "WybbkbkbbyB", "WbkbkbkbkbB", "WbbbbbbbbbB", "WbbkkkkkbbB", "WbkwKKKwkbB", "WkwwKWKwwkB", "WbkwKKKwkbB", "WbbkkkkkbbB", "WybbbbbbbyB", "bBBBBBBBBBD"],
    "W=huf w=huf b=hud B=hu9 D=hu6 k=hu4 K=hu0 y=brb"),
  "h_ficha_verdin": ([".....M.....", "....MVv....", "....MVv....", "...MVkVv...", "...MkykV...", "..MVkykVv..", "..MkyYykV..", ".MVkyYykVv.", ".MVkkykkVv.", "MVVVVVVVVVv", "vvvvvvvvvvd"],
    "M=vef V=vec v=ve9 d=ve6 k=ve2 y=brb Y=brf"),
@@ -238,21 +238,84 @@ CHICOS = {
    "r=sae R=sac S=sa9 k=ca1 L=caa G=ca7 g=ca4 W=huf y=brb Y=br7"),
 }
 ARMAS = [
- ([".....sssbe...............", "...ssbbbe................", "..sbbbd..................", ".ebbbd...................", ".ebbbdd..................", ".ebbbbbddd...............", ".ebbrbbbbbdddd...........", "..ebbbbrbbbbbbddd.CH.....", "..eebbbbbbbbrbbbbdCHhyhh.", "....eeebbbbbbbbbbdCHhyhhh", ".......eeeeeeeeee.Cddyddd"],
-  "s=hif b=hid d=hi8 e=huf r=oxb C=br9 H=cud h=cua d=hi8 y=bae"),
- ([".p.................gg.ww.", "bhhhoOohhhhhhgggggggghw..", "BHHHoOoHHHHHHGWWWWlgHh...", "bhhhoOohhhhhhGddddlGghv..", ".DDD...DDDDDhGllllLGgVWv.", "............hGddddlGhVWWv", ".............gggggghdvWWv", "..............y..t.y.vWWv", "..............y..t.y.vVWW", "...............yyyy...vWv", "......................vv."],
-  "p=hi9 b=nob B=nod h=hi9 H=hic o=oxb O=oxe D=hi6 g=hi8 G=hi6 l=hic L=hid W=hif w=hif d=hi5 t=hi8 y=bra v=huc V=hud"),
+ ([".....sssbe...............", "...ssbbbe................", "..sbbbd..................", ".ebbbd...................", ".ebbbdd..................", ".ebbbbbddd...............", ".ebbbbbbbbdddd...........", "..ebbbbrrbbbbbddd.C......", "..eebbbbrbbbbbbbbdCHHyhy.", "....eeebbbbbbbbbbdChhyhyh", ".......eeeeeeeeee.Cggygyg"],
+  "s=hif b=hid d=hi8 e=huf r=ox9 C=bra H=cud h=cua g=cu6 y=bae"),
+ ([".p.................gg.ww.", "bhhhoOohhhhhhgggggggghw..", "BHHHoOoHHHHHHGIIIIlgHh...", "bhhhoOohhhhhhGddddlGghv..", ".DDD...DDDDDhGllllLGgVWv.", "............hGddddlGhVWWv", ".............gggggghdvWWv", "..............y..t.y.vWWv", "..............y..t.y.vVWW", "...............yyyy...vWv", "......................vv."],
+  "p=hi9 b=nob B=nod h=hi9 H=hic o=oxb O=oxe D=hi6 g=hi8 G=hi6 l=hic L=hid I=hif w=hif d=hi5 t=hi8 y=bra v=huc V=hud W=huf"),
  (["LL.......................", "YYLL............w........", "kkYyL...........gw.......", "kkkYyyLyhhhhyhhhygw......", "kkkYyyyYHHHHYHHHYggrrr...", "KkkYyyyyddddddddyyRrrrrrL", "KKkYyyyrrrrrrrrrRRccRrryY", "KKkYYy..RRRRRRRRR.yRcyyRY", "KKYY..........y.t.yRRRRRY", "YYY............yyy..RRRRy", "y........................"],
   "L=brf Y=bra y=brd k=me1 K=me4 h=hi9 H=hid d=hi5 g=hib w=hif r=cud R=cu9 c=bae t=hi8"),
- (["......oOo...LLL..........", "......OoO..LwwwY.........", ".....HHHH..YwRwY..oOOo...", "......HhgLLgYRYYgLo..ogg.", "fF.yyyHhgLYgYYYYgYY.h..gb", "FwwYyyhhgYYgYYYYgYYhh...b", "fF.yyyHhgYygYyyygyygh..gb", "......HhgyygyyyygyygoogG.", ".......o..dgddBBbddo.....", "........oooo.gBBb........", ".............gBBBb......."],
-  "o=ox9 O=oxe H=hib h=hi7 Y=brc y=br9 d=br6 L=bre W=huf w=hue R=sac g=hid G=hi9 F=fud f=fua b=cu9 B=cu8"),
+ ([".....oOo...LLLL..........", ".....OoOo.LWWWRY.........", "....HHHHH.YWWRWY..oOOo...", ".....Hhh..kYwwyk.oo..Ogg.", "fF.yyyHhgLLgkkLgLL.h.o..b", "FwwYyyHhgYYgYYYgYYhh.g..b", "FwwYyyhhgYYgYYYgYYhh....b", "fF.yyyhhgyygyyygyy.h.g.gB", "......ohgddgdddgdd..oggG.", ".......oooo..gBBb........", ".............g.BBb......."],
+  "o=ox9 O=oxe H=hib h=hi7 Y=brb y=br8 d=br5 L=bre W=huf w=hud R=sac g=hid G=hi9 F=fud f=fua b=cu9 B=cu8 k=me1"),
  (["........hhhhhh...........", "........WjOjjJ...........", "........WOjjOJ...........", "cC......WjjOjJrr.........", "OCCCo.gCyyyyyyRrgCCCCgg..", "FFCCCCgCVCCCCCCCgCVCCgCbB", "FFccccgccccvccccgccccgcbB", "FFdddcgcvcccccccgccccgcbB", "OddddogdddddddddgddddggB.", "dd....bb.......ybBy...BB.", "m.....bb........bBB......"],
   "c=oxb C=oxe d=ox7 O=mef o=ox9 F=fu8 g=hi8 V=vec v=vea h=br8 j=mec J=me8 W=huf y=brb r=sac R=sa9 b=cu8 B=cua m=me5"),
  ([".....yyLLyy..............", "...yyMyMMyMyy............", "..yMmyMWWyMmyy...........", ".LyMMyWkWyWMyYy..........", "LLyyyyyWWyyyyYYcCcCcCyLL.", "yYyMMyWWWyWMyYyCcCcCcYyy.", ".YyMmyMWWyMmyY........g..", "..YYyyMMMyyyY.......hg...", "...YYyyyyyYY.h...ghg.....", ".....YYYYY....ghg........", "........................."],
   "L=brf y=brc Y=br8 M=luc m=lu8 W=luf k=lu2 c=cuc C=cue g=hic h=hi8"),
 ]
 def iconos():
+    """todos con borde oscuro de 1 px: las fichas y mejoras miden 13 x 13, las armas 27 x 13"""
     o = {}
-    for n, (f, t) in CHICOS.items(): o[n] = contornea(np.pad(dibujo(f, t), 1), ix("melaza", 0))
+    for n, (f, t) in list(CHICOS.items()): o[n] = contornea(np.pad(dibujo(f, t), 1), ix("melaza", 0))
     for i, (f, t) in enumerate(ARMAS): o["h_arma%d" % i] = contornea(np.pad(dibujo(f, t), 1), ix("melaza", 0))
     return o
+
+# ---------- guardado y hoja ----------
+def cuadros():
+    """[(nombre, indices, ax, ay)]. El centro de un cuadro impar es el centro del pixel del medio: ancla 6 en 13 px"""
+    c = [("h_panel", panel(), AN / 2, float(AL))] + [("h_farol%d" % n, farol(n), EJE, float(FH)) for n in range(5)]
+    for n, a in iconos().items(): c.append((n, a, 13.5 if n.startswith("h_arma") else 6.0, 6.0))
+    return c
+def guarda(c, base=None):
+    base = base or os.path.join(ROOT, "build/raw/tablero"); shots, arr = [], {}
+    for i, (n, a, ax, ay) in enumerate(c): arr["i%d" % i] = a.astype(np.uint8); shots.append(dict(frame=n, rot=0, rots=1, w=a.shape[1], h=a.shape[0], ax=float(ax), ay=float(ay), off=0, weak=[]))
+    m = dict(name="tablero", ppu=1, shots=shots); arr["meta"] = np.array(json.dumps(m)); np.savez_compressed(base + ".idx.npz", **arr); json.dump(m, open(base + ".json", "w"))
+class Muestra:
+    """imita Tablero.dibujar de src/js/75-hud.js a escala 1"""
+    ARMAS = [None, "balas", "metralla", "remaches", "melaza", "centellas"]
+    def __init__(s, w, h, c):
+        s.im = np.zeros((h, w, 3), np.uint8); s.c = {n: (a, ax, ay) for n, a, ax, ay in c}; s.letra = {}
+        for f in (10, 15): z = np.load(os.path.join(ROOT, "build/raw/letra%d.idx.npz" % f)); m = json.loads(str(z["meta"])); s.letra[f] = {q["frame"]: (z["i%d" % i], q) for i, q in enumerate(m["shots"])}
+    def pone(s, a, x, y, alfa=1.0):
+        assert x == int(x) and y == int(y), ("medio pixel", x, y); x, y = int(x), int(y); h, w = a.shape; H, W = s.im.shape[:2]; y0, x0 = max(0, -y), max(0, -x); q = a[y0:min(h, H - y), x0:min(w, W - x)]; r = s.im[y + y0:y + y0 + q.shape[0], x + x0:x + x0 + q.shape[1]]; r[q > 0] = (P.PAL[q][q > 0] * alfa + r[q > 0] * (1 - alfa)).astype(np.uint8)
+    def img(s, n, x, y): a, ax, ay = s.c[n]; s.pone(a, x - ax, y - ay)
+    def caja(s, x, y, w, h, i, alfa=1.0): r = s.im[int(y):int(y + h), int(x):int(x + w)]; r[:] = (P.PAL[i] * alfa + r * (1 - alfa)).astype(np.uint8)
+    def ancho(s, t, f): return sum(s.letra[f]["u%d" % ord(k)][0].shape[1] - 1 for k in t)
+    def texto(s, t, x, y, f=10, r=None, centro=False):
+        if centro: x -= s.ancho(t, f) / 2
+        x = int(np.floor(x + 0.5))
+        for k in t: a, q = s.letra[f]["u%d" % ord(k)]; a = np.where((a >> 4) == 1, RAMPA[r] + np.maximum(1, a & 15), a).astype(np.uint8) if r else a; s.pone(a, x, y - int(q["ay"])); x += a.shape[1] - 1
+        return x
+    def num(s, n, cx, y, r=None, suf=""): t = str(n); x = cx - (s.ancho(t, 15) + s.ancho(suf, 10)) / 2; x = s.texto(t, x, y, 15, r); s.texto(suf, x, y, 10, r)
+    def llama(s, X, base, vida, t, incl):
+        v = min(1.0, max(0.0, vida / 100)); alto = 0 if vida <= 0 else 4 + v * 9 + np.sin(t * 13) * 0.8 + np.sin(t * 7.3) * 0.8; fy = base - 9; br = 240 if vida > 100 else 224; rd = lambda q: int(np.floor(q + 0.5))
+        for i in range(int(np.ceil(alto))):
+            k = i / max(1, alto); w = rd((1 - k) ** 0.7 * (3.2 + v * 1.8) * (0.7 if i == 0 else 1)); of = rd(k * k * incl * 9 + np.sin(t * 9 + i * 0.7) * k * 1.3); s.caja(X - w + of, fy - i, w * 2, 1, br + min(15, max(2, rd(13 - k * 7))))
+            if w > 2 and k < 0.55: s.caja(X - w + 2 + of, fy - i, w * 2 - 4, 1, br + 15)
+    def tablero(s, x, y, vida=100, peto=45, mun=(200, "CENTELLAS"), t=0.3, incl=0.0, fichas=(), mejoras=(), mate=False):
+        s.img("h_panel", x + AN / 2, y + AL); s.num(vida, x + 29, y + 20, "luzmala" if vida > 100 else "sangre" if vida < 26 else None, "%"); s.texto("VIDA", x + 29, y + 32, 10, "cuero", True); n = 4 if vida <= 0 else 3 if vida < 26 else 2 if vida < 51 else 1 if vida < 76 else 0; b = y + AL - 1; s.img("h_farol%d" % n, x + 75, b); s.llama(x + 75, b, vida, t, incl)
+        if mate: s.caja(x + 74, b - 7, 2, 1, 250)
+        s.num(peto, x + 119, y + 20, "bronce" if peto > 100 else None if peto else "cuero", "%"); s.texto("PETO", x + 119, y + 32, 10, "cuero", True)
+        if mun: s.num(mun[0], x + 183, y + 20); s.texto(mun[1], x + 183, y + 32, 10, "cuero", True)
+        else: s.texto("FILO", x + 183, y + 23, 15, "cuero", True)
+        for k, f in enumerate(fichas): s.img("h_ficha_" + f, x + AN + 5 + 15 * k, y + 18)
+        for k, (f, i, q) in enumerate(mejoras): px = x - 19 - 14 * k; s.img("h_" + f, px, y + 18); s.caja(px - 6, y + 28, 12, 2, 2, 0.7); s.caja(px - 6, y + 28, q, 2, i)
+    def tira(s, cx, y0, on, mun):
+        X = int(cx - 93); Y = y0 - 32
+        for i in range(6):
+            x = X + 31 * i; s.caja(x + 1, Y, 29, 28, 150 if i == on else 2, 0.95 if i == on else 0.72); s.img("h_arma%d" % i, x + 15.5, Y + 9)
+            if mun[i] is not None: s.texto(str(mun[i]), x + 15.5, Y + 27, 10, None if i == on else "cuero" if mun[i] else "sangre", True)
+def pared(nombre, w, h, luz):
+    z = np.load(os.path.join(ROOT, "build/tex", nombre + ".npz"))["idx"]; a = np.tile(z, (h // z.shape[0] + 1, w // z.shape[1] + 1))[:h, :w]; return P.PAL[P.colormap()[luz][a]]
+def hoja(c, sal=None, k=4):
+    W = 344; filas = [("LADRILLO", 9, 82), ("REVOQUE", 14, 52), ("CHAPA", 12, 52), ("TABLAS", 10, 52), ("AZULEJO", 13, 52)]; H = sum(f[2] for f in filas) + 54; M = Muestra(W, H, c); y = 0; x = (W - AN) // 2; ys = []
+    for n, l, h in filas: M.im[y:y + h] = pared(n, W, h, l); y += h; ys.append(y - AL)
+    M.im[y:] = (38, 34, 52)
+    M.tablero(x, ys[0], 100, 45, (200, "CENTELLAS"), 0.3, 0.0, ("cobre", "hueso", "verdin"), (("mate", 170, 9), ("poncho", 214, 6), ("botas", 90, 11)), True); M.tira(W // 2, ys[0], 1, [None, 48, 0, 120, 7, 80])
+    M.tablero(x, ys[1], 72, 0, None, 0.71, 0.5, ("cobre",)); M.tablero(x, ys[2], 38, 200, (300, "REMACHES"), 1.1, -0.6, ("hueso",), (("poncho", 214, 4),)); M.tablero(x, ys[3], 14, 100, (8, "METRALLA"), 1.52, 0.9, ("verdin",), (("botas", 90, 8),)); M.tablero(x, ys[4], 0, 3, (24, "MELAZA"), 0.2, 0.0)
+    y = sum(f[2] for f in filas) + 50; px = 6
+    for n in range(5): M.img("h_farol%d" % n, px + 14, y); px += 31
+    for i, n in enumerate(("h_ficha_cobre", "h_ficha_hueso", "h_ficha_verdin", "h_mate", "h_poncho", "h_botas")): M.img(n, px + 8 + 16 * (i % 3), y - 36 + 18 * (i // 3))
+    px += 54
+    for i in range(6): M.img("h_arma%d" % i, px + 15.5 + 32 * (i % 4 if i < 4 else i - 4), y - 38 + 18 * (i // 4))
+    im = Image.fromarray(M.im); sal = sal or os.path.join(ROOT, "build/hojas/tablero.png"); im.resize((W * k, H * k), 0).save(sal); return im.size, M
+if __name__ == "__main__":
+    c = cuadros(); guarda(c); print("tablero", len(c), "cuadros; hoja", hoja(c)[0])

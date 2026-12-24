@@ -26,7 +26,7 @@ static void tablon(Model& m, const std::string&, float) {
   auto R = mapa(rajadura, 8);
   int MA = m.mat([=](const Ctx& c) {
     Surf s; V3 w = cierra(c.w); Tab t = tabla(w); float sd = h1(t.id, 3001); Veta v = veta(t.u, w.y, 64, sd, 1.0f, 4); float n = F(w, 1 / 16.f, 1 / 16.f, 3020, 3), g = N(w, 2.3f, 2.3f, 3021), tono = h1(t.id, 3022), gris = 0.26f + 0.34f * h1(t.id, 3023);
-    float x = v.t * 0.74f + 0.12f + 0.17f * n + 0.05f * g + 0.17f * (tono - 0.5f); V3 a = rampa(x, {hex(0x2b1a17), hex(0x523326), hex(0x7c5135), hex(0xa87a53)}), b = rampa(x, {hex(0x2c2427), hex(0x524542), hex(0x7a6a60), hex(0xa3917f)}); s.col = mix(a, b, gris);
+    float x = v.t * 0.74f + 0.12f + 0.17f * n + 0.05f * g + 0.17f * (tono - 0.5f); V3 a = rampa(x, {hex(0x2a1b19), hex(0x4e3429), hex(0x775440), hex(0xa27d60)}), b = rampa(x, {hex(0x2c2427), hex(0x524542), hex(0x7a6a60), hex(0xa3917f)}); s.col = mix(a, b, gris);
     float ga = sstep(0.05f, 0.7f, F(w, 1 / 21.f, 1 / 10.f, 3024, 3)); s.col = mix(s.col, s.col * 1.35f + V3(0.012f, 0.010f, 0.008f), ga * 0.6f); s.col = mix(s.col, hex(0x25150f), sat(v.nudo * 1.1f) * 0.72f);
     float bo = std::max(sstep(2.3f, 3.5f, std::fabs(t.u)), sstep(2.0f, 0.4f, std::fabs(t.dc)) * 0.7f); s.col = s.col * (1 - 0.40f * bo); s.col = mix(s.col, hex(0x130d13), std::max(R(w) * 0.85f, sstep(-0.45f, -1.3f, c.w.x)));
     s.spec = 0.05f + 0.10f * ga; s.gloss = 12; s.bump = 0.07f * v.t + 0.02f * g; return s; });
@@ -56,7 +56,7 @@ static void chapa_p(Model& m, const std::string&, float) {
   auto ox = [](V3 w) { float d; eslabones(w, d); float y = std::fabs(dy(w.y)), z = std::fabs(dz(w.z)); return 0.12f * sstep(0.1f, 0.8f, d) - 0.55f * sstep(0.1f, -0.3f, d) + 0.40f * sstep(3.2f, 0.4f, std::min(y, z)) + 0.30f * F(w, 1 / 21.f, 1 / 21.f, 3205, 2) - 0.10f; }; MatFn hi = hierro(hop(0x4c5160, 0.20f, 310, ox));
   int PL = m.mat([=](const Ctx& c) {
     Surf s = hi(c); V3 w = cierra(c.w); float d; eslabones(w, d); float n = F(w, 1 / 22.f, 1 / 22.f, 3210, 3), g = F(w, 0.7f, 0.7f, 3211, 2); float top = sstep(0.05f, -0.30f, d), gra = sstep(0.0f, 0.5f, n + 0.25f * g) * sstep(-0.1f, 0.5f, d);   // grasa en lo hundido
-    s.col = mix(s.col, hex(0x1c1518), gra * 0.62f); s.spec = mixf(s.spec, 0.5f, gra * 0.6f); s.col = mix(s.col, hex(0x9aa0ab) * (0.86f + 0.22f * g + 0.25f * n), top * (0.62f + 0.3f * n)); s.metal = std::max(s.metal, top * 0.6f); s.spec = std::max(s.spec, top * 0.6f); s.gloss = mixf(s.gloss, 26, top); return s; });
+    s.col = mix(s.col, hex(0x1a1418), gra * 0.72f); s.spec = mixf(s.spec, 0.5f, gra * 0.6f); s.col = mix(s.col, hex(0x9aa0ab) * (0.86f + 0.22f * g + 0.25f * n), top * (0.62f + 0.3f * n)); s.metal = std::max(s.metal, top * 0.6f); s.spec = std::max(s.spec, top * 0.6f); s.gloss = mixf(s.gloss, 26, top); return s; });
   grupoFijo(m); m.use(PL); relieve(m, [=](V3 q) { return H(q); }, 1.2f, 1.9f);
   int RE = m.mat(hierro(hop(0x7a808d, 0.22f, 311))); m.use(RE);
   for (float y : {24.f, 40.f, 56.f, 8.f}) for (float z : {0.f}) { remache(m, -0.05f, y, z + 1.7f, 0.75f, 0.5f); remache(m, -0.05f, y, z - 1.7f, 0.75f, 0.5f); }
@@ -85,7 +85,7 @@ static void trampilla(Model& m, const std::string&, float) {
   auto hoja = [](V3 w) { float y = std::fabs(wy(w.y) - 32), z = std::fabs(wz(w.z) - 32); return std::max(std::max(y - 25.6f, 0.45f - y), z - 25.6f); };   // <0 adentro de la hoja
   auto H = mapa([=](V3 w) { float e = hoja(w), d = espiga(w), cu = cuenco(w); float lis = std::max(sstep(-3.0f, -2.2f, e), sstep(1.6f, 0.8f, cu)); float h = 0.55f * sstep(0.30f, -0.30f, d) * (1 - lis); h += 0.40f * sstep(-2.4f, -2.8f, e) * 0 + 0.35f * sstep(0.9f, 0.4f, std::fabs(cu - 0.4f)); h -= 1.9f * sstep(0.1f, -0.9f, cu); h -= 2.4f * sstep(-0.35f, 0.15f, e); return h + 0.18f * F(w, 1 / 20.f, 1 / 20.f, 3400, 2); }, 8);
   std::vector<Gota> v; auto ox = [=](V3 w) { return 0.35f * sstep(-1.8f, -0.2f, hoja(w)) + 0.4f * sstep(0.6f, -0.4f, cuenco(w)); }; auto tono = [](V3 w) { return hex(0x24483f) * (0.95f + 0.35f * F(w, 1 / 18.f, 1 / 18.f, 3401, 3)); }; auto cob = [=](V3 w) { return 1 - 0.97f * sstep(0.12f, -0.30f, espiga(w)) * sstep(-2.2f, -3.0f, hoja(w)) * sstep(1.0f, 1.4f, cuenco(w)); };
-  int PL = m.mat(hondo(pintado(hop(0x5e6473, 0.26f, 330, ox), cob, tono, 0.16f), -3.0f, -1.2f, 0.16f)); grupoFijo(m); m.use(PL); relieve(m, [=](V3 q) { return H(q); }, 1.2f, 1.9f);
+  int PL = m.mat(hondo(pintado(hop(0x5e6473, 0.26f, 330, ox), cob, tono, 0.05f), -3.0f, -1.2f, 0.16f)); grupoFijo(m); m.use(PL); relieve(m, [=](V3 q) { return H(q); }, 1.2f, 1.9f);
   // marco: angulo remachado que forma la grilla del montacargas
   int FR = m.mat(hierro(hop(0x565c6b, 0.32f, 331))), RE = m.mat(hierro(hop(0x7a808e, 0.22f, 332))), AR = m.mat(hierro(hop(0x6f7583, 0.18f, 333))); m.use(FR); grupoFijo(m); m.custom(V3(0, 32, 32), 72, [](V3 q) { float y = std::fabs(dy(q.y)), z = std::fabs(dz(q.z)); float a = caja2(y, q.x + 1.1f, 5.4f, 2.2f, 0.35f), b = caja2(z, q.x + 1.1f, 5.4f, 2.2f, 0.35f); float d = std::min(a, b); float g = std::min(y, z); return std::max(d, -caja2(g, q.x - 1.1f, 0.35f, 0.7f, 0.1f)); });
   m.use(RE); for (int i = 0; i < 8; i++) { float a = i * 8 + 4; remache(m, 1.05f, 0 + 3.0f, a, 1.05f); remache(m, 1.05f, 61.0f, a, 1.05f); remache(m, 1.05f, a, 3.0f, 1.05f); remache(m, 1.05f, a, 61.0f, 1.05f); }
