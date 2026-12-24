@@ -199,7 +199,7 @@ NIVEL({
     igual(gui, 'guarida1', rueda(G, 736), { c: 48, l: 176 });
     igual(gui, 'guarida2', rueda(G, 336), { c: 112, ft: 'LAJA', l: 218 });
     // melaza contra la pared: baja 16 y quema
-    for (const [id, a, b] of [['mel_a', 37.5, 67.5], ['mel_b', 157.5, 202.5], ['mel_c', 292.5, 322.5]]) igual(gui, id, gajo(G, 832, RG, a, b), { f: FG - 16, ft: 'MELAZA', liq: true, dmg: 8, wl: 'ROCA', l: 200, fx: 'pulso' });
+    for (const [id, a, b] of [['mel_a', 37.5, 67.5], ['mel_b', 157.5, 202.5], ['mel_c', 292.5, 322.5]]) igual(gui, id, gajo(G, 832, RG, a, b), { f: FG - 16, ft: 'MELAZA', liq: true, dmg: 8, wl: 'ROCA', l: 200 });
     // cuatro repisas con munición: ahí no llega la onda del piso
     for (const [id, a, b] of [['rep_e', -7.5, 22.5], ['rep_no', 112.5, 142.5], ['rep_so', 217.5, 247.5], ['rep_se', 322.5, 337.5]]) igual(gui, id, gajo(G, 832, RG, a, b), { f: FG + 40, ft: 'LOSA', wl: 'PIEDRA', l: 206 });
     for (let i = 0; i < 8; i++) columna(M.ngon(...pt(G, 520, 22.5 + 45 * i), 72, 8, 22.5), i % 2 ? 'RAICES' : 'ROCA');
@@ -323,10 +323,10 @@ function poblar({ M, dif, pon, pt, POZO, G, FP, FG }) {
   rep(325, 'guarapo'); rep(330, 'melaza'); rep(335, 'remaches_c');
   // al pie de los pilares, para no tener que cruzar todo
   for (let i = 0; i < 12; i++) { M.cosa('guarapo', ...pt(G, i % 2 ? 660 : 380, 15 + 30 * i), i % 3 === 2 ? { max: 1 } : {}); if (i < 8) M.cosa('chapita', ...pt(G, 520, 45 * i)); }
-  for (const [r, g] of [[300, 90], [300, 210], [300, 330], [640, 30], [640, 150], [640, 210], [640, 330]]) M.cosa('locro', ...pt(G, r, g), r > 600 && g > 200 ? { max: 1 } : {});
+  for (const g of [30, 150, 210, 330]) M.cosa('locro', ...pt(G, 640, g), g > 200 ? { max: 1 } : {});
   // El Familiar se come la mitad de cada tiro: la munición tiene que alcanzar para el doble de su vida
   for (const [t, r, g] of [['remaches_c', 420, 0], ['metralla_c', 420, 125], ['remaches_c', 420, 245], ['centella_c', 420, 305]]) M.cosa(t, ...pt(G, r, g));
-  M.cosa('yunta', ...pt(G, 640, 270)); for (const g of [45, 165, 285]) M.cosa('guardamonte', ...pt(G, 430, g)); M.cosa('guardamonte', ...pt(G, 640, 75)); for (const g of [105, 225, 345]) M.cosa('guardamonte', ...pt(G, 430, g), { max: 1 }); pon('guardamonte', [[...pt(G, 620, 200), 0, { max: 0 }]]); pon('metralla', [[...pt(G, 620, 60)], [...pt(G, 620, 300)]], { max: 0 }); pon('tambor', [30, 150, 210, 330].map(g => pt(G, 790, g)));
+  for (const [g, max] of [[0, 1], [90, 2], [180, 1], [270, 3]]) M.cosa('yunta', ...pt(G, 650, g), { max }); for (const g of [45, 165, 285]) M.cosa('guardamonte', ...pt(G, 430, g)); M.cosa('guardamonte', ...pt(G, 640, 75)); for (const g of [105, 225, 345]) M.cosa('guardamonte', ...pt(G, 430, g), { max: 1 }); pon('guardamonte', [[...pt(G, 620, 200), 0, { max: 0 }]]); pon('metralla', [[...pt(G, 620, 60)], [...pt(G, 620, 300)]], { max: 0 }); pon('tambor', [30, 150, 210, 330].map(g => pt(G, 790, g)));
 
   // ---------- 8. la subida ----------
   aviso(2464, -440, 160, 160, 'Rosa, desde arriba: «Estamos los cinco. Subí»', 5);
