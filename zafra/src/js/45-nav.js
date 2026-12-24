@@ -48,6 +48,8 @@ class Nav {
     const F = this.act, D = F.n, Q = this.cubos, nq = Q.length, q = F.q, { ri, rn, rf, rc, din, c: ce, gente, vis } = this, bit = q === 2 ? 2 : 5; let base = this.base, vacias = this.vacias; while (cupo > 0) {
       const l = Q[base % nq]; if (!l.length) { base++; if (++vacias >= nq) { const t = F.d; F.d = F.n; F.n = t; F.listo = true; this.act = null; return; } continue; } vacias = 0; const n = l.pop(); if (D[n] !== base) continue; cupo--; if (base > 6000) continue; const dn = din[n];
       for (let k = ri[n], fin = ri[n + 1]; k < fin; k++) { const f = rf[k]; if (!(f & bit)) continue; const m = rn[k]; if ((dn || din[m]) && !this.pasa(m, n, f, q === 2, false)) continue; const c = ce[m], g = gente[c]; let t = base + rc[k] + (g > 3 ? 15 : g * 5); if (q === 1 && vis[c] === 1) t += 30; if (t < D[m]) { D[m] = t; Q[t % nq].push(m); } } } this.base = base; this.vacias = vacias; }
+  // al volver a una partida los caminos se calculan de cero: la meta vieja ya no sirve
+  olvida() { this.act = null; this.turno = 0; this.meta = -1; this.vi = -1; this.vis.fill(0); this.gente.fill(0); for (const F of this.campos) { F.listo = false; F.d.fill(65535); } }
   // celdas visibles desde quien juega, de a tandas
   mirar(px, py, cupo) {
     if (this.vi < 0) { this.vi = 0; this.vx = ((px - this.W.x0) / 32) | 0; this.vy = ((py - this.W.y0) / 32) | 0; this.vr = 46; }
