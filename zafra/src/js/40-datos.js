@@ -2,7 +2,7 @@
 const DIFIC = [
   { n: 'Changuito', d: 'Para conocer el ingenio. Tiran lento y avisan mucho.', dano: 0.5, ritmo: 1.4, punt: 0.5, tiro: 1, cuerpo: 2, vidaE: 0.8, velP: 0.88, esq: 0.25, botin: 1.35 },
   { n: 'Golondrina', d: 'La noche como se cuenta. Se cubren, rodean y adivinan tu paso.', dano: 1, ritmo: 1, punt: 0.8, tiro: 2, cuerpo: 3, vidaE: 1, velP: 1, esq: 0.55, botin: 1 },
-  { n: 'Machetero', d: 'Más tiradores a la vez y mejor puntería.', dano: 1.25, ritmo: 0.82, punt: 1, tiro: 3, cuerpo: 4, vidaE: 1.1, velP: 1.1, esq: 0.8, botin: 1 },
+  { n: 'Machetero', d: 'Más tiradores a la vez y mejor puntería.', dano: 1.12, ritmo: 0.9, punt: 0.9, tiro: 3, cuerpo: 3, vidaE: 1.08, velP: 1.06, esq: 0.7, botin: 1.1 },
   { n: 'Carne de perro', d: 'El Familiar ya sabe tu nombre.', dano: 1.6, ritmo: 0.66, punt: 1.15, tiro: 5, cuerpo: 6, vidaE: 1.2, velP: 1.22, esq: 0.95, botin: 1.25 },
 ];
 // crit: multiplicador por punto debil. blinda: punto donde el tiro rebota

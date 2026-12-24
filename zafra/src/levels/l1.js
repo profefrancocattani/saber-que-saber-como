@@ -181,8 +181,8 @@ NIVEL({
     // acequia
     E('peon', 3056, 2880, 180); E('luzmala', 3150, 3560, 270, 2, { emboscada: true }); E('luzmala', 3176, 2560, 90, 3);
     // claro: el capataz arriba manda sobre la calle, los perros esperan entre los surcos
-    E('capataz', 2256, 3184, 255, 0, { z: 208, emboscada: true }); E('peon', 2620, 2912, 20); E('peon', 2060, 2960, 300, 0, { emboscada: true }); E('peon', 2360, 2790, 250, 1, { emboscada: true }); E('perro', 2440, 2330, 90, 0, { emboscada: true }); E('perro', 2112, 2440, 80, 2, { emboscada: true });
-    E('quemado', 1920, 2300, 60, 2, { emboscada: true }); E('capataz', 2300, 3500, 270, 3, { z: 208 }); E('perro', 2760, 2420, 60, 3, { emboscada: true });
+    E('capataz', 2256, 3184, 255, 0, { z: 208, emboscada: true }); E('peon', 2620, 2912, 20); E('peon', 2060, 2960, 300, 0, { emboscada: true }); E('peon', 2360, 2790, 250, 1, { emboscada: true }); E('perro', 2440, 2330, 90, 0, { emboscada: true }); E('perro', 2112, 2440, 80, 3, { emboscada: true });
+    E('quemado', 1920, 2300, 60, 3, { emboscada: true }); E('capataz', 2300, 3500, 270, 3, { z: 208 }); E('perro', 2760, 2420, 60, 3, { emboscada: true });
     // galpón
     E('peon', 2430, 3600, 270); E('peon', 2320, 3720, 300, 1);
     // quema: no oyen los tiros de lejos, hay que entrar
@@ -191,19 +191,19 @@ NIVEL({
     // playón, antes de tener la ficha
     E('peon', 760, 2912, 0, 0, { ...ronda([760, 2760], [760, 3060]), emboscada: true }); E('peon', 720, 2400, 45, 1, { emboscada: true });
     // cortinas: los perros abajo, el capataz sobre las vías
-    E('perro', 2208, 1560, 60, 0, { emboscada: true }); E('perro', 2528, 1440, 70, 1, { emboscada: true }); E('capataz', 2700, 1500, 150, 0, ronda([2700, 1500], [2820, 1800])); E('perro', 2060, 1280, 60, 2, { emboscada: true }); E('cenizo', 2440, 1330, 60, 3, { emboscada: true });
+    E('perro', 2208, 1560, 60, 0, { emboscada: true }); E('perro', 2528, 1440, 70, 1, { emboscada: true }); E('capataz', 2700, 1500, 150, 0, ronda([2700, 1500], [2820, 1800])); E('perro', 2060, 1280, 60, 3, { emboscada: true }); E('cenizo', 2440, 1330, 60, 3, { emboscada: true });
     // balanza
     E('peon', 1960, 1040, 60); E('peon', 1500, 720, 45); E('capataz', 2120, 620, 100, 2);
     // al levantar la ficha: quemados desde la caña, por los cuatro costados
     const sale = (tipo, x, y, ang, min, grupo) => E(tipo, x, y, ang, min, { grupo, aparece: true });
-    sale('quemado', 2180, 960, 220, 0, 'quemados'); sale('quemado', 1420, 940, 300, 0, 'quemados'); sale('quemado', 1800, 1130, 270, 1, 'quemados2'); sale('quemado', 2160, 620, 180, 0, 'quemados2'); sale('quemado', 2080, 1100, 250, 2, 'quemados'); sale('capataz', 1760, 1140, 270, 3, 'quemados');
+    sale('quemado', 2180, 960, 220, 0, 'quemados'); sale('quemado', 1420, 940, 300, 0, 'quemados'); sale('quemado', 1800, 1130, 270, 1, 'quemados2'); sale('quemado', 2160, 620, 180, 0, 'quemados2'); sale('quemado', 2080, 1100, 250, 3, 'quemados'); sale('capataz', 1760, 1140, 270, 3, 'quemados');
     M.zona(R(1624, 328, 240, 208), { si: 'ficha:cobre', accion: [['sonido', 'cadena'], ['abrir', 'barrera', 'queda'], ['mensaje', 'El cañaveral se movió. Salí de la casilla.', 4], ['despertar', 'quemados'], ['temblor', 1], ['esperar', 3], ['mensaje', 'Se abrió la barrera del ramal, al oeste.', 4], ['esperar', 7], ['despertar', 'quemados2']] });
     // ramal
     E('peon', 960, 1500, 270); E('perro', 1020, 1880, 270, 1);
     // pelea del portón
     M.zona([[400, 2064], [400, 3504], [1088, 3504], [1200, 3260], [1200, 2564], [1040, 2064]], { si: 'ficha:cobre', accion: [['mensaje', 'Te esperaban en el portón.', 3], ['sonido', 'cadena'], ['despertar', 'final']] });
     sale('capataz', 464, 3304, 0, 0, 'final'); sale('peon', 560, 2720, 20, 0, 'final'); sale('peon', 560, 3120, 340, 0, 'final'); sale('peon', 720, 3440, 300, 1, 'final'); sale('perro', 600, 2240, 60, 1, 'final');
-    sale('capataz', 464, 2520, 0, 2, 'final'); sale('mayordomo', 600, 2912, 0, 3, 'final');
+    sale('capataz', 464, 2520, 0, 3, 'final'); sale('mayordomo', 600, 2912, 0, 3, 'final');
     M.alMorir('final', [['mensaje', 'Silencio. El portón es tuyo.', 4]]);
 
     // ================= mensajes =================

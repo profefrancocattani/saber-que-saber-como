@@ -1,7 +1,7 @@
 // ---------- nivel 3: Los tachos ----------
 // La sala de cocimiento es el centro: una pileta de melaza en tres escalones que se desagota con tres válvulas.
 //   válvula 1 (cristalizadores, oeste)  -> baja la tina A y hunde el cajón que tapa la escalera a la rotonda
-//   válvula 2 (calderas, este)          -> baja la tina B y abre la compuerta 1
+//   válvula 2 (calderas, este)          -> baja la tina B, abre la compuerta 1 y trae al segundo calderero (al caer, abre el foso)
 //   válvula 3 (tableros, norte)         -> baja la tina C, abre la compuerta 2 y la boca de salida
 // Alturas de la sala: 0 el piso, 128 pasarelas y balcones, 448 el techo.
 NIVEL({
@@ -188,7 +188,7 @@ NIVEL({
     // cuatro calderas: bocas de horno al frente y techo transitable
     const CALD = [1568, 1888, 2208, 2528];
     CALD.forEach((y, i) => { M.sec('reflejo', R(4272, y, 80, 224), { ...cal, l: i === 2 ? 84 : 196, fx: i === 2 ? '' : 'fuego' }); M.sec('caldera', R(4352, y, 224, 224), { ...cal, f: 160, ft: 'CHAPA_P', l: 116 }); for (const [a, b] of [[[4352, y], [4352, y + 224]], [[4576, y], [4576, y + 224]], [[4352, y], [4576, y]], [[4352, y + 224], [4576, y + 224]]]) M.pared(a, b, { tex: 'HIERRO' }); });
-    CALD.forEach((y, i) => { if (i === 2) { M.sec('boca_apagada', R(4352, y + 80, 64, 64), { ...cal, f: 32, ft: 'CENIZA', w: 'LADRILLO_H', l: 64 }); M.sec('caldera_fria', R(4416, y + 32, 128, 160), { ...cal, f: 32, ft: 'CENIZA', l: 72, secreto: true }); M.puente('techo_f1', R(4352, y + 80, 64, 64), { alto: 160, grosor: 64, ft: 'CHAPA_P', ct: 'HIERRO', tex: 'HIERRO' }); M.puente('techo_f2', R(4416, y + 32, 128, 160), { alto: 160, grosor: 24, ft: 'CHAPA_P', ct: 'HIERRO', tex: 'HIERRO' }); } else { M.sec('boca_horno', R(4352, y + 16, 16, 192), { ...cal, f: 32, wl: i & 1 ? 'HORNO2' : 'HORNO', l: 236, fx: 'fuego' }); M.puente('frente' + i, R(4352, y + 16, 16, 192), { alto: 160, grosor: 64, ft: 'CHAPA_P', ct: 'HIERRO', tex: 'HIERRO' }); } });
+    CALD.forEach((y, i) => { if (i === 2) { M.sec('boca_apagada', R(4352, y + 80, 64, 64), { ...cal, f: 16, ft: 'CENIZA', w: 'LADRILLO_H', l: 64 }); M.sec('caldera_fria', R(4416, y + 32, 128, 160), { ...cal, f: 32, ft: 'CENIZA', l: 72, secreto: true }); M.puente('techo_f1', R(4352, y + 80, 64, 64), { alto: 160, grosor: 64, ft: 'CHAPA_P', ct: 'HIERRO', tex: 'HIERRO' }); M.puente('techo_f2', R(4416, y + 32, 128, 160), { alto: 160, grosor: 24, ft: 'CHAPA_P', ct: 'HIERRO', tex: 'HIERRO' }); } else { M.sec('boca_horno', R(4352, y + 16, 16, 192), { ...cal, f: 32, wl: i & 1 ? 'HORNO2' : 'HORNO', l: 236, fx: 'fuego' }); M.puente('frente' + i, R(4352, y + 16, 16, 192), { alto: 160, grosor: 64, ft: 'CHAPA_P', ct: 'HIERRO', tex: 'HIERRO' }); } });
     M.escalera('et', 4352, 3008, 's', 9, { ...cal, ancho: 128, huella: 28, z0: 0, ft: 'ESCALON_P' });
     M.montacargas('ele_cal', R(4576, 1600, 96, 96), { ...cal, abajo: 0, arriba: 160, l: 130 });
     [1728, 2080, 2432].forEach((y, i) => M.puente('cruce' + i, R(3872, y, 224, 96), { ...pasarela, alto: 0 }));
@@ -252,7 +252,7 @@ NIVEL({
     // cada válvula deja su tina y las anteriores en el nivel final: el orden en que se usen no importa
     const vaciaA = [['piso', 'tinaA', -72, 40]], vaciaB = [...vaciaA, ['piso', 'tinaB', -136, 40], ['piso', 'comp1', -40, 60]], vaciaC = [...vaciaB, ['piso', 'tinaC', -200, 40], ['piso', 'comp2', -104, 60]];
     M.palanca('v1', 1728, 2768, 180, { tex: 'd_valvula', accion: [...vaciaA, ['piso', 'cajon0', -56, 40], ['piso', 'cajon1', -72, 40], ['piso', 'cajon2', -88, 40], ['abrir', 'p_balO', 'queda'], ['despertar', 'vuelta'], ['temblor', 0.6], ['mensaje', 'Baja la pileta: apareció una escalera al sur.', 4]] });
-    M.palanca('v2', 3648, 3008, 270, { tex: 'd_valvula', accion: [...vaciaB, ['abrir', 'p_balE', 'queda'], ['abrir', 'p_foso', 'queda'], ['temblor', 0.8], ['mensaje', 'Se abrió el foso. Algo sacude la ceniza.', 4], ['esperar', 0.8], ['despertar', 'foso']] });
+    M.palanca('v2', 3648, 3008, 270, { tex: 'd_valvula', accion: [...vaciaB, ['abrir', 'p_balE', 'queda'], ['temblor', 0.8], ['mensaje', 'Bajó la segunda tina. Alguien vino a ver.', 4], ['esperar', 0.8], ['despertar', 'cald2']] });
     M.palanca('v3', 2496, 3680, 270, { tex: 'd_valvula', accion: [...vaciaC, ['abrir', 'p_tabO', 'queda'], ['abrir', 'p_no', 'queda'], ['abrir', 'p_boca', 'queda'], ['temblor', 1], ['mensaje', 'La pileta quedó seca. Hay una boca en el fondo.', 4], ['despertar', 'seca']] });
     M.palanca('pal_cen', 3360, 1312, 0, { accion: [['abrir', 'p_cen', 'queda']] });
 
@@ -291,11 +291,12 @@ NIVEL({
     tanda(...G, [['peon', 3180, 1660, 180, guardia], ['peon', 3420, 1870, 180, guardia]]);
     tanda(...MA, [['capataz', 3040, 2128, 200, { ...guardia, ...arriba }]]);
     tanda(...CP, [['luzmala', 2624, 1550, 180, { ...guardia, ...arriba }]]);
-    // 5. calderas: el segundo calderero tira por encima del foso
-    tanda(...TODAS, [['calderero', 4200, 2020, 200, { grupo: 'cald2' }], ['peon', 3760, 2400, 270], ['quemado', 4200, 2880, 230], ['peon', 4200, 1600, 180], ['capataz', 4460, 2620, 200, { z: 160 }]]);
+    // 5. calderas: la válvula trae al segundo calderero, que tira por encima del foso y guarda su portón
+    tanda(...TODAS, [['calderero', 4200, 2020, 200, { grupo: 'cald2', aparece: true }], ['peon', 3760, 2400, 270], ['quemado', 4200, 2880, 230], ['peon', 4200, 1600, 180], ['capataz', 4460, 2620, 200, { z: 160 }]]);
     
     tanda(...MA, [['capataz', 4460, 1680, 180, { z: 160 }], ['quemado', 4680, 2900, 180]]);
     tanda(...CP, [['luzmala', 4680, 1900, 180]]);
+    M.alMorir('cald2', [['abrir', 'p_foso', 'queda'], ['mensaje', 'Se abrió el foso. Algo sacude la ceniza.', 4], ['esperar', 1], ['despertar', 'foso']]);
     const foso = { grupo: 'foso', aparece: true }, boca = { grupo: 'boca', aparece: true };
     M.zona(R(3872, 2240, 224, 288), { si: 'muertos:foso', accion: [['despertar', 'boca']] });
     tanda(...TODAS, [['cenizo', 3904, 1640, 90, foso], ['cenizo', 3904, 1330, 90, boca]]);
@@ -326,14 +327,14 @@ NIVEL({
     const deja = l => l.forEach(([t, x, y, z]) => M.cosa(t, x, y, z === undefined ? {} : { z }));
     deja([
       ['balas', 1648, 900], ['metralla', 2000, 700, 16], ['tableta', 1600, 760], ['tableta', 1600, 820], ['guarapo', 2240, 860],
-      ['fogon', 2576, 1310], ['balas_c', 2660, 1300], ['locro', 2660, 1390],
+      ['fogon', 2624, 1330], ['balas_c', 2660, 1300], ['locro', 2660, 1390],
       ['tableta', 2660, 3040, 128], ['tableta', 2780, 3040, 128], ['chapita', 1824, 1780], ['balas', 3424, 2480], ['remaches', 2400, 2510], ['locro', 3430, 2320],
-      ['locro', 420, 2560], ['botas', 400, 2448, 128], ['balas', 640, 1960], ['guardamonte', 1640, 2880, 128], ['remaches', 1640, 2560], ['guarapo', 1640, 2620],
-      ['fogon', 1640, 1420], ['metralla', 1660, 1500], ['locro', 1600, 1680], ['balas', 600, 960], ['locro', 1330, 1230], ['locro', 960, 660], ['metralla', 1320, 940],
-      ['remaches_c', 960, 1936, 80],
-      ['fogon', 3650, 1608], ['guardamonte', 3720, 1680], ['locro', 3720, 1580], ['remaches', 3760, 1660], ['guarapo', 4680, 2700], ['balas', 4180, 2700], ['guarapo', 4464, 2640, 160], ['locro', 3700, 2940, 128], ['metralla', 4680, 1700],
-      ['balas', 3700, 1200], ['guarapo', 4300, 752], ['locro', 3424, 1420], ['ficha_verdin', 4320, 1040],
-      ['balas_c', 2240, 3230], ['locro', 2750, 3300], ['fogon', 2940, 3420],
+      ['locro', 420, 2560], ['botas', 400, 2448, 128], ['balas', 640, 1960], ['chapita', 1600, 2880, 128], ['chapita', 1640, 2880, 128], ['chapita', 1680, 2880, 128], ['remaches', 1640, 2560], ['guarapo', 1640, 2620],
+      ['fogon', 1640, 1420], ['guardamonte', 1632, 1190, -88], ['balas_c', 1580, 1380], ['metralla', 1660, 1500], ['locro', 1600, 1680], ['metralla', 600, 960], ['locro', 1330, 1230], ['locro', 960, 660], ['metralla', 1320, 940],
+      ['melaza', 960, 1936, 80],
+      ['fogon', 3680, 1664], ['guardamonte', 3752, 1600], ['locro', 3720, 1580], ['remaches_c', 3760, 1730], ['guarapo', 4680, 2700], ['metralla', 3700, 2900, 128], ['guarapo', 4464, 2640, 160], ['locro', 3700, 2940, 128], ['metralla', 4680, 1700],
+      ['balas', 3700, 1200], ['guarapo', 4300, 752], ['locro', 3984, 1560], ['guardamonte', 3984, 1460], ['ficha_verdin', 4320, 1040],
+      ['balas', 2240, 3230], ['locro', 2750, 3300], ['fogon', 2940, 3420],
       ['balas', 3360, 3700], ['metralla', 3440, 3240], ['guarapo', 3860, 3250], ['locro', 4600, 3340], ['melaza', 4640, 4240], ['remaches', 3500, 4100],
       // rincones y vales
       ['vale', 2016, 2720], ['peto', 2016, 2690], ['vale', 4480, 2320], ['yunta', 4480, 2280], ['vale', 3950, 560], ['mate', 4020, 560],
