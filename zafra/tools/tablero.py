@@ -30,7 +30,7 @@ def paso(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 *
 def mezcla(a, b, t): t = np.asarray(t)[..., None] if np.ndim(t) else t; return np.asarray(a) * (1 - t) + np.asarray(b) * t
 
 # ---------- relieve iluminado ----------
-LUZ = np.array([-0.28, 0.80, 0.58]); LUZ = LUZ / np.linalg.norm(LUZ); C_LUZ = np.array([1.55, 1.42, 1.18]); C_BORDE = np.array([0.34, 0.46, 0.95]); C_CIELO = np.array([0.36, 0.38, 0.52]); C_PISO = np.array([0.24, 0.15, 0.11])
+C_LUZ = np.array([1.55, 1.42, 1.18]); C_BORDE = np.array([0.34, 0.46, 0.95]); C_CIELO = np.array([0.36, 0.38, 0.52]); C_PISO = np.array([0.24, 0.15, 0.11])
 class Relieve:
     """alturas en pixeles finales; x a la derecha, y hacia abajo, z hacia quien mira"""
     def __init__(s, w, h, ss=6):
@@ -44,8 +44,8 @@ class Relieve:
         k = np.where(m, k, 0.0); s.col = s.col * (1 - k[..., None]) + np.asarray(col) * k[..., None]
         if metal is not None: s.metal = s.metal * (1 - k) + metal * k
         if spec is not None: s.spec = s.spec * (1 - k) + spec * k
-    def luz(s, focos=(), exp=1.0, borde=0.9, suelo=-50.0, sombra=14.0):
-        ss = s.ss; z = np.where(s.z < -40, suelo, s.z) if suelo > -40 else s.z; m = s.z > -40; zz = np.where(m, z, np.nan)
+    def luz(s, focos=(), exp=1.0, borde=0.9, suelo=-50.0, sombra=14.0, dir=None):
+        LUZ = np.array([-0.28, 0.80, 0.58] if dir is None else dir, float); LUZ = LUZ / np.linalg.norm(LUZ); ss = s.ss; z = np.where(s.z < -40, suelo, s.z) if suelo > -40 else s.z; m = s.z > -40; zz = np.where(m, z, np.nan)
         def dif(eje):
             a = np.roll(zz, -1, eje); b = np.roll(zz, 1, eje); d = np.where(np.isnan(a), np.where(np.isnan(b), 0, zz - b), np.where(np.isnan(b), a - zz, (a - b) * 0.5)); return np.clip(np.nan_to_num(d) * ss, -6, 6)
         nx, ny = -dif(1), dif(0); l = np.sqrt(nx * nx + ny * ny + 1); n = np.stack([nx / l, ny / l, 1 / l], -1)
@@ -71,6 +71,7 @@ class Relieve:
         """promedia a un pixel final: devuelve rgb uint8, alfa 0..1 y emision 0..255"""
         ss = s.ss; m = (s.z > -40).astype(float); f = lambda a: a.reshape(s.h, ss, s.w, ss, -1).mean((1, 3)); A = f(m[..., None])[..., 0]; C = f(s.rgb * m[..., None]) / np.maximum(A, 1e-6)[..., None]; E = f((s.emit * m)[..., None])[..., 0] / np.maximum(A, 1e-6)
         return np.clip(np.round(P.lin2srgb(C)), 0, 255).astype(np.uint8), A, np.clip(E * 255, 0, 255).astype(np.uint8)
+    def ids(s): c = s.ss // 2; return s.id[c::s.ss, c::s.ss]
 def _caja(a, k):
     """promedio en ventana de 2k+1"""
     for e in (0, 1): p = np.pad(a, [(k + 1, k) if i == e else (0, 0) for i in (0, 1)], mode="edge"); c = np.cumsum(p, e); n = a.shape[e]; a = (np.take(c, np.arange(2 * k + 1, 2 * k + 1 + n), e) - np.take(c, np.arange(0, n), e)) / (2 * k + 1)
@@ -83,45 +84,175 @@ def tubo(R, p0, p1, r, z0=0.0, r1=None):
     """cilindro acostado entre dos puntos: devuelve (altura, mascara, a lo largo, a lo ancho)"""
     p0 = np.array(p0, float); p1 = np.array(p1, float); d = p1 - p0; L = np.linalg.norm(d); d /= L; a = (R.X - p0[0]) * d[0] + (R.Y - p0[1]) * d[1]; b = (R.X - p0[0]) * -d[1] + (R.Y - p0[1]) * d[0]; rr = r if r1 is None else r + (r1 - r) * np.clip(a / L, 0, 1); q = rr * rr - b * b; return z0 + np.sqrt(np.maximum(q, 0)), (q > 0) & (a >= 0) & (a <= L), a, b
 def cupula(R, x, y, r, alto=None, z0=0.0): d2 = (R.X - x) ** 2 + (R.Y - y) ** 2; k = (alto or r) / r; return z0 + k * np.sqrt(np.maximum(r * r - d2, 0)), d2 < r * r
-def torno(R, eje, perfil, z0=0.0, aplasta=1.0):
-    """superficie de revolucion de eje vertical. perfil: lista de (y, medio ancho)"""
-    ys = np.array([p[0] for p in perfil], float); ws = np.array([p[1] for p in perfil], float); w = np.interp(R.Y, ys, ws); q = w * w - (R.X - eje) ** 2; return z0 + aplasta * np.sqrt(np.maximum(q, 0)), (q > 0) & (R.Y >= ys[0]) & (R.Y <= ys[-1])
+def torno(R, eje, perfil, z0=0.0, aplasta=1.0, X=None, Y=None):
+    """superficie de revolucion de eje vertical. perfil: lista de (y, medio ancho). X, Y: coordenadas ya deformadas (abollado, torcido)"""
+    X = R.X if X is None else X; Y = R.Y if Y is None else Y
+    ys = np.array([p[0] for p in perfil], float); ws = np.array([p[1] for p in perfil], float); w = np.interp(Y, ys, ws); q = w * w - (X - eje) ** 2; return z0 + aplasta * np.sqrt(np.maximum(q, 0)), (q > 0) & (Y >= ys[0]) & (Y <= ys[-1])
+def contornea(idx, color, diag=False, huecos=True):
+    """borde oscuro de 1 px. Con huecos=False solo bordea por fuera y deja limpios los agujeros cerrados"""
+    a = np.pad(idx > 0, 1); v = a[:-2, 1:-1] | a[2:, 1:-1] | a[1:-1, :-2] | a[1:-1, 2:]
+    if diag: v = v | a[:-2, :-2] | a[:-2, 2:] | a[2:, :-2] | a[2:, 2:]
+    if not huecos:
+        f = np.zeros_like(a); f[0] = f[-1] = f[:, 0] = f[:, -1] = True; n = -1
+        while f.sum() != n: n = f.sum(); f[1:] |= f[:-1]; f[:-1] |= f[1:]; f[:, 1:] |= f[:, :-1]; f[:, :-1] |= f[:, 1:]; f &= ~a
+        v = v & f[1:-1, 1:-1]
+    o = idx.copy(); o[(idx == 0) & v] = color; return o
 
 # ---------- panel ----------
-CAMPOS = dict(vida=(4, 55), farol=(60, 90), peto=(95, 143), municion=(149, 200)); FILAS = (4, 32); JUNTAS = (58.0, 93.0, 146.5)
+AN, AL = 220, 36; CAMPOS = dict(vida=(4, 55), farol=(60, 90), peto=(95, 143), municion=(149, 216)); FILAS = (4, 32); JUNTAS = (57.5, 92.5, 146.0)
+# remaches: tonos de hierro, luz arriba a la izquierda. '.' no toca
+REM4 = [".a8.", "be84", "8953", "1321"]; REM3 = ["bc7", "a84", "421"]; REM2 = ["b7", "63"]
+def clava(idx, dib, x, y, r="hierro", d=0):
+    for j, f in enumerate(dib):
+        for i, c in enumerate(f):
+            if c != "." and 0 <= y + j < idx.shape[0] and 0 <= x + i < idx.shape[1] and idx[y + j, x + i]: idx[y + j, x + i] = ix(r, max(1, int(c, 16) + d))
 def panel():
-    W, H = 204, 36; R = Relieve(W, H); X, Y = R.X, R.Y
-    # contorno cortado a machete: tramos rectos con algun escalon, esquinas voladas
+    W, H = AN, AL; R = Relieve(W, H); X, Y = R.X, R.Y
+    # contorno cortado a machete: tramos rectos con escalones, esquinas voladas de un golpe
     def borde(v, pts): a = np.array(pts, float); return np.interp(v, a[:, 0], a[:, 1])
-    arr = borde(X, [(0, 7), (1.2, 5.2), (5.6, 0.7), (6, 0.35), (21, 0.05), (21.6, 0.9), (24, 1.5), (25, 0.5), (47, 0.1), (47.5, 0.75), (62, 0.3), (88, 0.05), (89, 0.6), (112, 0.1), (113, 0.9), (131, 0.45), (132, 1.6), (133.5, 0.4), (158, 0.05), (158.6, 0.8), (178, 0.2), (196.6, 0.1), (197.2, 0.9), (202, 5.4), (204, 8.4)])
-    aba = borde(X, [(0, 30.6), (3.6, 35.2), (18, 35.95), (19, 35.2), (40, 35.8), (66, 35.95), (67, 35.1), (69, 35.9), (104, 35.6), (105, 35.95), (139, 35.9), (140, 35.1), (171, 35.7), (172, 35.95), (186, 35.3), (199.4, 35.8), (202.6, 32.6), (204, 30)])
-    izq = borde(Y, [(0, 0), (6, 0.5), (12, 0.05), (12.5, 0.9), (22, 0.3), (23, 0.05), (30, 0.5), (36, 0.2)]); der = borde(Y, [(0, 204), (7, 203.6), (15, 203.95), (15.5, 203.1), (17, 203.6), (27, 203.95), (28, 203.2), (36, 203.8)])
-    d = np.minimum(np.minimum(Y - arr, aba - Y) * 0.94, np.minimum(X - izq, der - X)); m = d > 0
-    # chapa: canto redondeado, abolladuras suaves
-    z = 2.2 + 1.1 * np.sqrt(np.clip(1 - (1 - np.clip(d / 1.1, 0, 1)) ** 2, 0, 1)) + 0.22 * nubes(X, Y, 0.16, 3) + 0.05 * nubes(X, Y, 0.9, 9)
+    arr = borde(X, [(0, 7.4), (6.2, 0.5), (22, 0.05), (22.4, 1.05), (31, 0.7), (31.4, 0.1), (47, 0.05), (47.5, 1.1), (62, 0.3), (88, 0.05), (89, 0.1), (109, 0.1), (109.4, 1.05), (118, 0.9), (131, 0.1), (131.5, 1.95), (133.5, 0.9), (134, 0.1), (164, 0.05), (164.4, 1.05), (177, 0.8), (177.4, 0.1), (199, 0.1), (199.5, 1.05), (203, 0.1), (213.4, 0.4), (220, 7.8)])
+    aba = borde(X, [(0, 29.8), (5.4, 35.9), (18, 35.95), (18.4, 35.0), (33, 35.0), (33.4, 35.95), (66, 35.95), (66.4, 35.05), (74, 35.05), (74.4, 35.95), (104, 35.6), (105, 35.95), (139, 35.95), (139.4, 35.05), (152, 35.05), (152.4, 35.95), (191, 35.95), (191.4, 35.05), (204, 35.05), (204.4, 35.95), (214.6, 35.9), (220, 29.4)])
+    izq = borde(Y, [(0, 0.05), (12, 0.05), (12.4, 1.05), (19, 1.05), (19.4, 0.05), (36, 0.05)]); der = borde(Y, [(0, W - 0.05), (14.4, W - 0.05), (15, W - 1.05), (17.2, W - 1.05), (17.6, W - 0.05), (36, W - 0.05)])
+    d = np.minimum(np.minimum(Y - arr, aba - Y) * 0.75, np.minimum(X - izq, der - X)); m = d > 0
+    z = 2.2 + 0.9 * np.sqrt(np.clip(1 - (1 - np.clip(d / 1.2, 0, 1)) ** 2, 0, 1)) + 0.20 * nubes(X, Y, 0.16, 3) + 0.05 * nubes(X, Y, 0.9, 9)
     for (a, b) in CAMPOS.values():   # campos hundidos con labio biselado
-        q = np.maximum(np.maximum(a - X, X - (b + 1)), np.maximum(FILAS[0] - Y, Y - (FILAS[1] + 1))); z -= 2.4 * paso(0.95, 0.0, q)
-    n = nubes(X, Y, 0.22, 21); col = mezcla(lin("#34363f"), lin("#5b5f6a"), paso(-0.5, 0.7, n + 0.35 * nubes(X, Y, 0.9, 5))); R.pon(z, m, col, spec=0.55, gloss=20, metal=0.55)
-    ox = paso(0.16, 0.42, nubes(X, Y, 0.17, 44) + 0.25 * nubes(X, Y, 0.8, 45)); R.tine(m & (ox > 0), mezcla(lin("#3c1a12"), lin("#7a3416"), paso(-0.4, 0.5, nubes(X, Y, 0.7, 46))), ox * 0.75, metal=0.0, spec=0.05)
-    # flejes de las juntas: una tira apenas mas alta, con canto propio
-    for c, an in zip(JUNTAS, (1.55, 1.55, 1.95)):
-        q = np.abs(X - c); f = (q < an) & (Y > 3) & m; R.pon(3.15 + 0.35 * np.sqrt(np.clip(1 - (q / an) ** 4, 0, 1)) + 0.06 * nubes(X, Y, 0.5, 61), f, mezcla(lin("#3f424d"), lin("#666b77"), paso(-0.5, 0.6, nubes(X, Y, 0.35, 62))), spec=0.6, gloss=24, metal=0.6)
-    # filete de bronce: media cana gastada que sigue el borde de arriba
-    yc = arr + 1.55 + 0.18 * nubes(X, X * 0, 0.12, 71); rr = 1.42 + 0.16 * nubes(X, X * 0, 0.3, 72); b = Y - yc; f = (np.abs(b) < rr) & m & (X > 3.0) & (X < 201.0); zf = 3.0 + 1.05 * np.sqrt(np.clip(rr * rr - b * b, 0, None)) + 0.08 * nubes(X, Y, 0.6, 73); g = R.pon(zf, f, mezcla(lin("#8a6416"), lin("#c79a2c"), paso(-0.6, 0.5, nubes(X, Y * 0.4, 0.3, 74))), spec=1.0, gloss=34, metal=1.0)
-    gas = paso(0.24, 0.40, nubes(X, Y * 0.25, 0.11, 81) + 0.2 * nubes(X, Y, 0.9, 82)); R.tine(f & (gas > 0), lin("#53535a"), gas * 0.9, metal=0.6, spec=0.5)
-    ver = paso(0.20, 0.42, nubes(X, Y * 0.5, 0.14, 97) + 0.3 * nubes(X, Y, 0.8, 92) + 0.10 * (b > 0.2)); R.tine(f & (ver > 0), mezcla(lin("#1f6a5e"), lin("#5fb79b"), paso(-0.3, 0.6, nubes(X, Y, 0.7, 93))), ver * 0.92, metal=0.0, spec=0.08)
-    # remaches
-    for x, y, r in [(c, y, 1.45) for c in JUNTAS for y in (8.0, 20.4)] + [(c, 33.9, 1.3) for c in JUNTAS] + [(2.35, 11.0, 1.3), (2.35, 26.4, 1.3), (202.35, 11.6, 1.25), (202.35, 25.8, 1.25)] + [(x, 34.35, 0.95) for x in (12, 24, 36, 48, 69, 81, 104, 115, 126, 137, 158, 169, 180, 191)]:
-        z1, m1 = cupula(R, x, y, r, r * 0.95, 3.1); R.pon(z1, m1, lin("#767b86"), spec=0.9, gloss=30, metal=0.7)
-        a = np.hypot(X - x - 0.2, Y - y - 0.5); R.tine((a > r) & (a < r + 0.55) & m & (Y > y), lin("#0c0a10"), 0.6)
-    # chorreaduras de verdin y hollin
-    for x, y, l, k in [(56.9, 9.6, 8, .8), (92.4, 21.9, 7, .7), (147.4, 9.4, 10, .75), (2.6, 12.4, 8, .6), (202.2, 27.0, 6, .7), (38.5, 3.2, 1.4, .8), (124, 3.2, 1.2, .8)]:
-        q = (np.abs(X - x - 0.25 * ruido(Y, Y * 0, 0.5, 5)) < 0.62) & (Y > y) & (Y < y + l) & m; R.tine(q, lin("#3f9681"), k * paso(y + l, y + l * 0.3, Y), metal=0.0, spec=0.08)
-    ho = np.clip(np.exp(-((X - 75.5) / 15.0) ** 2) * paso(15, 0, Y) * (0.75 + 0.5 * nubes(X, Y, 0.35, 33)), 0, 0.85); R.tine(m, lin("#07060a"), ho, spec=0.05)
-    R.luz(exp=0.92, borde=0.75, suelo=-50, sombra=7.0); rgb, al, _ = R.baja()
-    idx = a_paleta(rgb, al, normal=np.concatenate([rampas("hierro"), rampas("bronce"), rampas("verdin", desde=2, hasta=13), rampas("oxido", hasta=9), rampas("cuero", hasta=8), rampas("melaza", hasta=8)]), dither=0.012, sharpen=0.45, contrast=1.12, sat=1.1)
-    # fondo de los campos: liso, tonos 1 a 3, mas oscuro contra el labio de arriba y la izquierda
+        q = np.maximum(np.maximum(a - X, X - (b + 1)), np.maximum(FILAS[0] - Y, Y - (FILAS[1] + 1))); z -= 2.0 * paso(0.95, 0.0, q)
+    n = nubes(X, Y, 0.22, 21); R.pon(z, m, mezcla(lin("#15161d"), lin("#2c2e38"), paso(-0.5, 0.7, n + 0.35 * nubes(X, Y, 0.9, 5))), spec=0.30, gloss=14, metal=0.30)
+    ox = paso(0.14, 0.42, nubes(X, Y, 0.17, 44) + 0.25 * nubes(X, Y, 0.8, 45)); R.tine(m & (ox > 0), mezcla(lin("#220d0a"), lin("#4a1d0e"), paso(-0.4, 0.5, nubes(X, Y, 0.7, 46))), ox * 0.7, metal=0.0, spec=0.03)
+    for c, an in zip(JUNTAS, (2.0, 2.0, 2.5)):   # flejes de las juntas, mas negros hacia abajo
+        q = np.abs(X - c - 0.5); f = (q < an) & (Y > 3) & m; R.pon(3.0 + 0.55 * np.sqrt(np.clip(1 - (q / an) ** 4, 0, 1)) + 0.05 * nubes(X, Y, 0.5, 61), f, mezcla(lin("#2b2d37"), lin("#16171e"), paso(6, 30, Y + 5 * nubes(X, Y, 0.3, 62))), spec=0.35, gloss=18, metal=0.35)
+    # filete de bronce: media cana gastada que sigue el borde de arriba. Desgaste, verdin y un machetazo puestos a mano
+    def mancha(lista, fr, sem): return np.max([paso(1.0, 0.45, np.abs(X - c) / l + 0.55 * nubes(X, Y, fr, sem)) for c, l in lista], 0)
+    yc = arr + 1.45; rr = 1.45; b = Y - yc; f = (np.abs(b) < rr) & m & (X > 5.6) & (X < W - 5.8); pul = mancha([(17, 9), (39, 7), (101, 8), (127, 5), (153, 9), (187, 10), (209, 5)], 0.3, 74)
+    R.pon(3.0 + 0.95 * np.sqrt(np.clip(rr * rr - b * b, 0, None)) + 0.05 * nubes(X, Y, 0.45, 73), f, mezcla(lin("#5c4012"), lin("#a07420"), pul), spec=0.65, gloss=24, metal=0.85)
+    gas = mancha([(46.5, 4), (117, 6), (171, 5)], 0.5, 82); R.tine(f, lin("#3a3b44"), gas * 0.9, metal=0.4, spec=0.3)
+    ver = mancha([(9, 4), (55, 5), (94, 4), (111, 4), (147, 5), (176, 3), (201, 4)], 0.5, 92) * (0.75 + 0.5 * (b > -0.2)); ver = np.clip(ver, 0, 1); R.tine(f, mezcla(lin("#174f48"), lin("#4aa088"), paso(-0.3, 0.6, nubes(X, Y, 0.7, 93))), ver * 0.92, metal=0.0, spec=0.06)
+    # chorreaduras de verdin, y hollin del farol y del uso
+    for x, y, l, k in [(57.4, 3.4, 4, .8), (59.4, 11.6, 6, .8), (92.4, 21.4, 6, .7), (147.6, 3.4, 4, .7), (145.4, 11.4, 6, .75), (2.2, 13.6, 6, .6), (W - 1.6, 27.0, 4, .6)]:
+        q = (np.abs(X - x) < 0.62) & (Y > y) & (Y < y + l) & m; R.tine(q, lin("#2f7d6d"), k * paso(y + l, y + l * 0.3, Y), metal=0.0, spec=0.05)
+    ho = np.clip(np.exp(-((X - 75.5) / 13.0) ** 2) * paso(20, 0, Y) * (0.8 + 0.5 * nubes(X, Y, 0.35, 33)), 0, 0.85); R.tine(m, lin("#050409"), ho, spec=0.05)
+    R.luz(exp=1.0, borde=0.40, sombra=7.0); rgb, al, _ = R.baja()
+    idx = a_paleta(rgb, al, normal=np.concatenate([rampas("hierro"), rampas("bronce", desde=1), rampas("verdin", desde=2, hasta=12), rampas("oxido", desde=1, hasta=7), rampas("melaza", desde=1, hasta=7)]), dither=0.0, sharpen=0.35, contrast=1.12, sat=1.05)
+    # fondo de los campos: liso, tonos 1 a 3, mas oscuro contra el labio de arriba y la izquierda. Esquinas de afuera chanfleadas
     yy, xx = np.mgrid[0:H, 0:W]; f0, f1 = FILAS
     for k, (a, b) in CAMPOS.items():
-        t = 1.25 + 1.1 * ((yy - f0) / (f1 - f0)) + 0.55 * nubes(xx, yy * 1.6, 0.05, 130 + a); t = np.where((yy <= f0 + 1) | (xx <= a), 1, np.clip(np.round(t), 1, 3)).astype(int); g = (xx >= a) & (xx <= b) & (yy >= f0) & (yy <= f1); r = "noche" if k == "farol" else "hierro"; idx[g] = (RAMPA[r] + np.minimum(t, 2 if k == "farol" else 3))[g]
+        t = 1.35 + 1.15 * ((yy - f0) / (f1 - f0)) + 0.5 * nubes(xx, yy * 1.6, 0.05, 130 + a); t = np.where((yy <= f0 + 1) | (xx <= a), 1, np.clip(np.round(t), 1, 3)).astype(int); g = (xx >= a) & (xx <= b) & (yy >= f0) & (yy <= f1)
+        if k == "vida": g &= (xx - a) + np.minimum(yy - f0, f1 - yy) >= 2
+        if k == "municion": g &= (b - xx) + np.minimum(yy - f0, f1 - yy) >= 2
+        if k == "farol": t = np.minimum(t, 2)
+        idx[g] = (RAMPA["hierro"] + t)[g]
+    # filo vivo en los cortes de las esquinas de arriba
+    for y in range(10):
+        for x in list(range(0, 9)) + list(range(W - 9, W)):
+            if idx[y, x] and (y == 0 or not idx[y - 1, x]) and (x == 0 or x == W - 1 or not idx[y, x - 1] or not idx[y, x + 1]): idx[y, x] = ix("hierro", 11 if x < 20 else 9)
+    # remaches por encima de todo, lejos de numeros y palabras
+    for c in (56, 91, 144): clava(idx, REM4, c, 7); clava(idx, REM4, c, 18)
+    for y in (9, 23): clava(idx, REM3, 0, y); clava(idx, REM3, W - 3, y, d=-1)
+    for x in (10, 25, 40, 57, 70, 80, 92, 104, 119, 134, 146, 160, 175, 190, 205): clava(idx, REM2, x, 33)
     return idx
+
+# ---------- farol de querosen ----------
+# 28 x 46, eje entre las columnas 13 y 14, ancla (14, 46). El codigo dibuja la llama desde la fila 37 hacia arriba.
+FW, FH, EJE = 28, 46, 14.0; HUECO = (6, 21, 21, 37)   # columnas y filas del hueco que tiene que quedar libre
+def farol(n):
+    R = Relieve(FW, FH, 8); X, Y = R.X, R.Y; suc = [0.0, 0.10, 0.45, 0.66, 0.97][n]; bri = [1.0, 0.75, 0.5, 0.35, 0.12][n]
+    bronce = mezcla(lin("#6e4a10"), lin("#c9962a"), paso(-0.6, 0.5, nubes(X, Y, 0.35, 5))); hierro = lin("#3c3f4a")
+    def laton(k=1.0): return dict(col=bronce * k, spec=1.1 * bri + 0.1, gloss=30, metal=0.95 * (0.35 + 0.65 * bri))
+    # tapa: en los estados 3 y 4 esta torcida y hundida de un lado
+    gi = [0, 0, 0, 0.16, -0.24][n]; dx = [0, 0, 0, 0.9, -1.6][n]; dy = [0, 0, 0, 0.7, 2.0][n]; Xt = (X - EJE - dx) * np.cos(gi) + (Y - 12 - dy) * np.sin(gi) + EJE; Yt = -(X - EJE - dx) * np.sin(gi) + (Y - 12 - dy) * np.cos(gi) + 12
+    # asa: alambre en arco con manguito de madera
+    ax, by, cx, cy = [(11.4, 13.6, 14.0, 15.6), (11.4, 13.6, 14.0, 15.6), (11.4, 13.4, 14.0, 15.6), (11.2, 12.0, 14.9, 15.8), (11.0, 5.2, 14.4, 16.2)][n]
+    e = np.hypot((X - cx) / ax, (Y - cy) / by); da = (e - 1) / np.maximum(np.hypot((X - cx) / ax ** 2, (Y - cy) / by ** 2) / np.maximum(e, 1e-6), 1e-6); ma = (np.abs(da) < 0.78) & (Y < cy + 0.6); R.pon(-3.0 + np.sqrt(np.maximum(0.78 ** 2 - da ** 2, 0)), ma, hierro * 1.25, spec=0.9 * bri + 0.15, gloss=26, metal=0.6)
+    if n < 4: ty = cy - by; z, m, a, b = tubo(R, (cx - 4.2, ty + 0.35), (cx + 4.2, ty + 0.35 + [0, 0, 0, 0.9, 0][n]), 1.45, -2.4); R.pon(z, m, mezcla(lin("#4a2616"), lin("#8a5230"), paso(-0.5, 0.5, nubes(X, Y * 3, 0.5, 8))), spec=0.35, gloss=14, id=2)
+    # caños laterales, del tanque a la tapa
+    for x, sg in ((2.5, 1), (25.5, -1)):
+        z, m, _, _ = tubo(R, (x, 41.6), (x, 17.4), 1.42, -0.6); R.pon(z, m, **laton(0.92)); z, m, _, _ = tubo(R, (x, 17.6), (x + sg * 6.2, 13.2), 1.42, -0.6); R.pon(z, m, **laton(0.92)); z, m = cupula(R, x, 17.5, 1.42, 1.42, -0.6); R.pon(z, m, **laton(0.92))
+        z, m = cupula(R, x, 24.0, 1.75, 1.5, 0.2); m &= np.abs(Y - 24.0) < 0.6; R.pon(z, m, **laton(1.1)); z, m = cupula(R, x, 34.0, 1.75, 1.5, 0.2); m &= np.abs(Y - 34.0) < 0.6; R.pon(z, m, **laton(1.1))
+    # cuello con respiraderos, tapa, perilla y aro de arriba
+    z, m = torno(R, EJE, [(12.0, 5.6), (17.6, 6.3)], 0, 0.8); R.pon(z, m, **laton(0.85)); hol = np.min([np.hypot((X - x) / 0.95, (Y - 15.1) / 1.05) for x in (10.0, 14.0, 18.0)], 0) < 1; R.tine(m & hol, lin("#050308"), 1.0, metal=0.0, spec=0.0)
+    z, m = torno(R, EJE, [(7.2, 1.3), (7.9, 3.2), (9.6, 6.2), (11.0, 7.9), (11.9, 8.7), (12.9, 8.4), (13.3, 7.4)], 1.2, 0.8, Xt, Yt); R.pon(z, m, **laton())
+    z, m = cupula(R, EJE + dx + 5.4 * np.sin(gi), 12 + dy - 5.4 * np.cos(gi), 1.45, 1.45, 3.0); R.pon(z, m, **laton(1.1))
+    z, m = torno(R, EJE, [(17.0, 8.6), (17.5, 9.8), (18.4, 10.0), (19.05, 9.3)], 1.0, 0.8); R.pon(z, m, **laton())
+    # tanque, aro del quemador, tapon de carga y perilla de la mecha
+    z, m = torno(R, EJE, [(38.0, 8.6), (38.4, 9.3), (39.2, 9.3), (39.6, 8.4), (39.9, 9.4), (40.5, 11.7), (41.4, 12.6), (43.4, 12.95), (44.4, 12.6), (45.0, 11.6)], 0, 0.75); R.pon(z, m, **laton())
+    z, m = torno(R, EJE, [(41.7, 13.0), (42.5, 13.0)], 0.25, 0.75); R.pon(z, m, **laton(1.15))
+    z, m = cupula(R, 21.0, 40.2, 1.7, 1.4, 5.0); R.pon(z, m, **laton(1.05))
+    if n >= 3: q = np.hypot((X - 7.2) / 3.0, (Y - 42.9) / 1.5); R.z -= 1.1 * paso(1, 0.2, q) * (R.z > -40)
+    # hollin: sube por la tapa y los caños; en el 4 lo cubre todo
+    ho = suc * np.clip(0.55 + 0.9 * nubes(X, Y, 0.28, 40 + n) + 0.55 * paso(24, 8, Y), 0, 1); ho = np.maximum(ho, suc * 0.86) if n == 4 else ho; R.tine(R.z > -40, lin("#08070b"), ho, spec=0.04, metal=0.1)
+    if n in (2, 3): ve = paso(0.18, 0.4, nubes(X, Y, 0.4, 70)) * 0.7; R.tine((R.z > -40) & (Y > 16), lin("#2f7d6d"), ve, metal=0.0, spec=0.05)
+    R.luz(exp=[0.95, 0.92, 0.88, 0.82, 0.80][n], borde=0.5, sombra=5.0, dir=(-0.62, 0.60, 0.55)); rgb, al, _ = R.baja(); q = dict(dither=0.0, sharpen=0.35, contrast=1.14, sat=1.1)
+    idx = a_paleta(rgb, al, normal=np.concatenate([rampas("bronce"), rampas("hierro", hasta=[13, 13, 11, 9, 7][n]), rampas("melaza", hasta=9)] + ([rampas("verdin", hasta=10)] if n in (2, 3) else [])), **q); g = R.ids() == 2; idx[g] = a_paleta(rgb, al, normal=rampas("cuero"), **q)[g]
+    vidrio(idx, n); return contornea(idx, ix("melaza", 0), huecos=False)
+def traza(idx, pts, r="noche"):
+    for x, y, t in pts: idx[y, x] = ix(r, t)
+def vidrio(idx, n):
+    """globo de vidrio y sus daños, pixel por pixel. Interior: noche 1 a 3"""
+    izq = dict(zip(range(21, 38), (6, 9, 12, 14, 15, 14, 12, 10, 9, 8, 7, 6, 6, 5, 5, 5, 4))); der = dict(zip(range(21, 38), (4, 4, 5, 5, 5, 5, 6, 7, 9, 10, 10, 9, 8, 7, 6, 5, 4))); ap = [0, 1, 4, 5, 6][n]
+    for y in range(19, 38):
+        a = {19: 7, 20: 6}.get(y, 5); b = FW - 1 - a
+        for x in range(4, 24):
+            if x < a or x > b: idx[y, x] = ix("hierro", 1)
+            elif x == a: idx[y, x] = ix("noche", max(2, {19: 4, 20: 5}.get(y) or izq[y] - ap))
+            elif x == b: idx[y, x] = ix("noche", max(2, {19: 3, 20: 4}.get(y) or der[y] - ap // 2))
+            else: idx[y, x] = ix("noche", 1 if y < 25 or n == 4 else 2)
+    if n < 2:
+        for y in range(23, 33): idx[y, 7] = ix("noche", 3)      # reflejo tenue por dentro del vidrio
+        for y in range(29, 35): idx[y, 20] = ix("noche", 3)
+    if n in (1, 2): traza(idx, [(22, 22, 15), (21, 23, 15), (20, 24, 14), (20, 25, 12), (19, 26, 15), (20, 27, 13), (20, 28, 12), (19, 29, 12), (19, 30, 9), (19, 23, 9), (21, 29, 10), (22, 30, 14)])
+    if n in (2, 3): traza(idx, [(5, 35, 15), (6, 34, 14), (7, 33, 13), (7, 32, 12), (8, 31, 15), (7, 30, 13), (7, 29, 12), (6, 28, 13), (5, 27, 15), (8, 34, 9), (8, 29, 8)])
+    if n == 3:   # falta el vidrio de la esquina de arriba a la derecha
+        for y, a in zip(range(19, 29), (18, 19, 19, 20, 20, 21, 20, 21, 21, 22)):
+            for x in range(a, 24): idx[y, x] = ix("hierro", 1)
+        traza(idx, [(17, 19, 13), (18, 20, 15), (18, 21, 12), (19, 22, 15), (19, 23, 13), (20, 24, 15), (19, 25, 13), (20, 26, 15), (20, 27, 12), (21, 28, 15), (22, 29, 14)])
+    if n == 4:   # solo quedan astillas, la mecha quemada y un hilo de humo
+        for y in range(19, 38):
+            for x in range(4, 24): idx[y, x] = ix("noche" if 6 <= x <= 21 else "hierro", 1)
+        for filo, dentro in (([(5, 30), (6, 32), (7, 33), (8, 35), (9, 37)], [(5, y) for y in range(31, 38)] + [(6, y) for y in range(33, 38)] + [(7, y) for y in range(34, 38)] + [(8, 36), (8, 37)]), ([(22, 33), (21, 34), (20, 34), (19, 36), (18, 37)], [(22, y) for y in range(34, 38)] + [(21, y) for y in range(35, 38)] + [(20, 35), (20, 36), (20, 37), (19, 37)]), ([(6, 23), (7, 21), (8, 20)], [(6, 20), (6, 21), (6, 22), (7, 19), (7, 20), (8, 19)])):
+            traza(idx, [(x, y, 3) for x, y in dentro]); traza(idx, [(x, y, 9 + (x * y) % 4) for x, y in filo])
+        traza(idx, [(13, 37, 4), (14, 37, 3), (13, 36, 3), (14, 36, 2), (13, 35, 6)], "hierro"); traza(idx, [(14, 33, 4), (14, 32, 4), (13, 31, 4), (13, 30, 3), (13, 29, 3), (14, 28, 3), (14, 27, 2), (15, 26, 2)], "ceniza")
+    if n >= 2:   # hollin pegado arriba del vidrio
+        for y in range(19, 26):
+            for x in range(5, 23):
+                if 1 <= int(idx[y, x]) - RAMPA["noche"] <= 5 and nubes(np.array([x * 1.0]), np.array([y * 1.0]), 0.45, 200)[0] + (24 - y) * 0.16 > 0.25: idx[y, x] = ix("hierro", 1)
+    # mirilla del quemador: ahi titila la luz del mate cebado (columnas 13 y 14, fila 39)
+    traza(idx, [(12, 39, 3), (13, 39, 1), (14, 39, 1), (15, 39, 3)], "hierro")
+
+# ---------- iconos pixel por pixel ----------
+# cada letra es rampa + tono en hexadecimal; '.' = transparente. El borde oscuro de 1 px lo agrega contornea()
+CORTAS = dict(hi="hierro", hu="hueso", ba="bagazo", cu="cuero", la="ladrillo", ox="oxido", sa="sangre", me="melaza", br="bronce", ve="verdin", ca="canaveral", no="noche", ce="ceniza", fu="brasa", lu="luzmala")
+def dibujo(filas, tintas):
+    c = {".": 0}; [c.__setitem__(p[0], ix(CORTAS[p[2:4]], int(p[4:], 16))) for p in tintas.split()]; w = max(map(len, filas)); return np.array([[c[q] for q in f.ljust(w, ".")] for f in filas], np.uint8)
+CHICOS = {
+ "h_ficha_cobre": (["...LLLLO...", ".LLOOOOOoo.", ".LOkkOkkoo.", "LOkLkkkOkod", "LOkkLOokkod", "OOOkOkokood", "OOkkoodkkod", "OokokkkokDd", ".ookkokkdD.", ".ooodddddD.", "...ddddD..."],
+   "L=oxf O=oxd o=oxb d=ox9 D=ox6 k=ox2"),
+ "h_ficha_hueso": (["WWWWWWWWWWb", "WybbbbbbbyB", "WbbkbkbkbbB", "WbbkbkbkbbB", "WbbbkkkbbbB", "WbkkwKwkkbB", "WkwwKKKwwkB", "WbkkwKwkkbB", "WbbbkkkbbbB", "WybbbbbbbyB", "bBBBBBBBBBD"],
+   "W=huf w=huf b=hud B=hu9 D=hu6 k=hu4 K=hu0 y=brb"),
+ "h_ficha_verdin": ([".....M.....", "....MVv....", "....MVv....", "...MVkVv...", "...MkykV...", "..MVkykVv..", "..MkyYykV..", ".MVkyYykVv.", ".MVkkykkVv.", "MVVVVVVVVVv", "vvvvvvvvvvd"],
+   "M=vef V=vec v=ve9 d=ve6 k=ve2 y=brb Y=brf"),
+ "h_mate": (["........wYy", ".......w...", "......gY...", ".wGGgGwg...", "wWWWWWgg...", ".LLbbbBd...", "LLbbbbBBd..", "LkbkbkBkd..", "bbkbkbkBD..", ".bbbBBBD...", "..wggghh..."],
+   "w=hie W=hif g=hia h=hi7 G=cae Y=bre y=bra L=bad b=bab B=ba8 d=ba6 D=ba4 k=ba3"),
+ "h_poncho": (["..o.....c..", ".....o.....", "...CCwwCc..", ".CCCCWwCCwo", "CCCCcWwCcwO", "kkkkkkkkkkk", "oCCCcWwCcwo", ".CCCcWwCcwO", "kkkkkkkkkkk", "oCCccWwccwO", ".cddcwwddo."],
+   "C=ceb c=ce9 d=ce7 w=cee W=huf k=ce2 o=fub O=fu8"),
+ "h_botas": ([".rRRR.rRRR.", ".RkkS.RkkS.", ".LGGg.LGGg.", ".LGGg.LGGg.", ".LGGg.LGGg.", ".LGGg.LGGg.", ".GGgg.GGgg.", "GWGGgGWGGg.", "WWGGgWWGGg.", "GGGggGGGgg.", "yyyyYyyyyY."],
+   "r=sae R=sac S=sa9 k=ca1 L=caa G=ca7 g=ca4 W=huf y=brb Y=br7"),
+}
+ARMAS = [
+ ([".....sssbe...............", "...ssbbbe................", "..sbbbd..................", ".ebbbd...................", ".ebbbdd..................", ".ebbbbbddd...............", ".ebbrbbbbbdddd...........", "..ebbbbrbbbbbbddd.CH.....", "..eebbbbbbbbrbbbbdCHhyhh.", "....eeebbbbbbbbbbdCHhyhhh", ".......eeeeeeeeee.Cddyddd"],
+  "s=hif b=hid d=hi8 e=huf r=oxb C=br9 H=cud h=cua d=hi8 y=bae"),
+ ([".p.................gg.ww.", "bhhhoOohhhhhhgggggggghw..", "BHHHoOoHHHHHHGWWWWlgHh...", "bhhhoOohhhhhhGddddlGghv..", ".DDD...DDDDDhGllllLGgVWv.", "............hGddddlGhVWWv", ".............gggggghdvWWv", "..............y..t.y.vWWv", "..............y..t.y.vVWW", "...............yyyy...vWv", "......................vv."],
+  "p=hi9 b=nob B=nod h=hi9 H=hic o=oxb O=oxe D=hi6 g=hi8 G=hi6 l=hic L=hid W=hif w=hif d=hi5 t=hi8 y=bra v=huc V=hud"),
+ (["LL.......................", "YYLL............w........", "kkYyL...........gw.......", "kkkYyyLyhhhhyhhhygw......", "kkkYyyyYHHHHYHHHYggrrr...", "KkkYyyyyddddddddyyRrrrrrL", "KKkYyyyrrrrrrrrrRRccRrryY", "KKkYYy..RRRRRRRRR.yRcyyRY", "KKYY..........y.t.yRRRRRY", "YYY............yyy..RRRRy", "y........................"],
+  "L=brf Y=bra y=brd k=me1 K=me4 h=hi9 H=hid d=hi5 g=hib w=hif r=cud R=cu9 c=bae t=hi8"),
+ (["......oOo...LLL..........", "......OoO..LwwwY.........", ".....HHHH..YwRwY..oOOo...", "......HhgLLgYRYYgLo..ogg.", "fF.yyyHhgLYgYYYYgYY.h..gb", "FwwYyyhhgYYgYYYYgYYhh...b", "fF.yyyHhgYygYyyygyygh..gb", "......HhgyygyyyygyygoogG.", ".......o..dgddBBbddo.....", "........oooo.gBBb........", ".............gBBBb......."],
+  "o=ox9 O=oxe H=hib h=hi7 Y=brc y=br9 d=br6 L=bre W=huf w=hue R=sac g=hid G=hi9 F=fud f=fua b=cu9 B=cu8"),
+ (["........hhhhhh...........", "........WjOjjJ...........", "........WOjjOJ...........", "cC......WjjOjJrr.........", "OCCCo.gCyyyyyyRrgCCCCgg..", "FFCCCCgCVCCCCCCCgCVCCgCbB", "FFccccgccccvccccgccccgcbB", "FFdddcgcvcccccccgccccgcbB", "OddddogdddddddddgddddggB.", "dd....bb.......ybBy...BB.", "m.....bb........bBB......"],
+  "c=oxb C=oxe d=ox7 O=mef o=ox9 F=fu8 g=hi8 V=vec v=vea h=br8 j=mec J=me8 W=huf y=brb r=sac R=sa9 b=cu8 B=cua m=me5"),
+ ([".....yyLLyy..............", "...yyMyMMyMyy............", "..yMmyMWWyMmyy...........", ".LyMMyWkWyWMyYy..........", "LLyyyyyWWyyyyYYcCcCcCyLL.", "yYyMMyWWWyWMyYyCcCcCcYyy.", ".YyMmyMWWyMmyY........g..", "..YYyyMMMyyyY.......hg...", "...YYyyyyyYY.h...ghg.....", ".....YYYYY....ghg........", "........................."],
+  "L=brf y=brc Y=br8 M=luc m=lu8 W=luf k=lu2 c=cuc C=cue g=hic h=hi8"),
+]
+def iconos():
+    o = {}
+    for n, (f, t) in CHICOS.items(): o[n] = contornea(np.pad(dibujo(f, t), 1), ix("melaza", 0))
+    for i, (f, t) in enumerate(ARMAS): o["h_arma%d" % i] = contornea(np.pad(dibujo(f, t), 1), ix("melaza", 0))
+    return o

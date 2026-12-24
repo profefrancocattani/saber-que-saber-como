@@ -144,13 +144,14 @@ function chirrido(b, t, d, r, g, m, o) {
 // Voz de criatura: pulso de garganta con aspereza y soplo, por formantes que se mueven.
 // f altura; env forma 0..1; niv nivel eficaz máximo; F [[frecuencia, q, ganancia], ...]
 // o.sop soplo, o.ton voz (1), o.asp aspereza, o.jit temblor, o.vib/o.vf, o.sat, o.k escala los formantes
-function voz(b, t, d, f, env, niv, F, o) {
+function* voz(b, t, d, f, env, niv, F, o) {
   o = o || NADA;
   const i0 = max(0, t * SR | 0), n = min(d * SR | 0, b.length - i0); if (n <= 0) return;
   const T = temp(n), nf = F.length, sop = o.sop || 0, ton = o.ton === undefined ? 1 : o.ton, asp = o.asp || 0, jit = o.jit || 0, vib = o.vib || 0, esc = o.k || 1, iS = 1 / SR;
   const s1 = new Float64Array(nf), s2 = new Float64Array(nf), c1 = new Float64Array(nf), c2 = new Float64Array(nf), c3 = new Float64Array(nf), kg = new Float64Array(nf);
   let ph = 0, f0 = cur(f, 0, 1), a0 = cur(env, 0), mul = 1, sig = 1, alt = 0, r = az() * 65536 | 0, fv = 0;
   for (let i = 0; i < n; i += BL) {
+    if (i && !(i & 4095)) yield;                                  // las voces largas se calculan en tramos
     const m = min(BL, n - i), t1 = (i + BL) * iS, a1 = cur(env, t1); let f1 = cur(f, t1, 1);
     if (vib) { fv += PI2 * cur(o.vf || 5.5, t1) * BL * iS; f1 *= 1 + cur(vib, t1) * sin(fv); }
     for (let k = 0; k < nf; k++) {
@@ -488,14 +489,14 @@ fx('chispazo', .36, -16, function* (b, v) {
 
 // ---------------------------------------------- Quien juega
 const porc = (c, k) => typeof c === 'number' ? c * k : c.map((x, i) => i & 1 ? x * k : x);      // escala los valores de una curva
-fx('paso', .2, -25, function* (b, v) {
+fx('paso', .2, -21, function* (b, v) {
   const k = [1, .9, 1.08, .96][v];
   yield osc(b, 0, .06, [0, 180 * k, .03, 96], .7, { at: .0015, tau: .013 });
   yield ruido(b, 0, .07, 0, 1250 * k, .8, .75, { at: .001, tau: .012 });
   yield granos(b, .002, .08, 26, 1500, 6000, .0013, .6, { ses: 1.4 });                  // tierra y bagazo
   yield ruido(b, .05 + v * .006, .08, 1, 2300 * k, .9, .32, { at: .008, tau: .016 });     // arrastra la suela
 }, { v: 4, r: .06 });
-fx('paso_chapa', .34, -23, function* (b, v) {
+fx('paso_chapa', .34, -20, function* (b, v) {
   const k = [1, 1.09, .93, 1.04][v];
   yield osc(b, 0, .07, [0, 190 * k, .03, 105], .7, { at: .001, tau: .015 });
   yield modos(b, .001, .5, [296 * k, .055, 1, 512 * k, .048, .85, 843 * k, .038, .7, 1390 * k, .028, .55, 2280 * k, .018, .4, 3610 * k, .01, .3]);
@@ -504,7 +505,7 @@ fx('paso_chapa', .34, -23, function* (b, v) {
   yield* sala(b, .22, .26, 2600);
 }, { v: 4, r: .05 });
 fx('salto', .3, -20, function* (b) {
-  yield voz(b, 0, .17, [0, 205, .05, 258, .16, 190], [0, 0, .014, 1, .07, .55, .16, 0], .34, [[520, 4, 1], [1150, 5, .55], [2550, 6, .3]], { sop: .9, jit: .04 });
+  yield* voz(b, 0, .17, [0, 205, .05, 258, .16, 190], [0, 0, .014, 1, .07, .55, .16, 0], .34, [[520, 4, 1], [1150, 5, .55], [2550, 6, .3]], { sop: .9, jit: .04 });
   yield ruido(b, .02, .22, 1, [0, 700, .1, 1600, .2, 900], 1.2, [0, 0, .06, .3, .2, 0]);     // ropa
   yield granos(b, 0, .03, 9, 1500, 5000, .0015, .28);
 });
@@ -514,18 +515,18 @@ fx('caida', .36, -16, function* (b) {
   yield satura(b, 1.8);
   yield granos(b, .003, .12, 34, 1400, 6000, .0015, .8, { ses: 1.5 });
   yield eslabones(b, .03, .12, 5, 2300, .014, .24);                                      // hebilla y machete
-  yield voz(b, .035, .18, [0, 190, .15, 140], [0, 0, .02, 1, .16, 0], .2, [[430, 4, 1], [1050, 5, .6], [2400, 6, .4]], { sop: 1.4 });
+  yield* voz(b, .035, .18, [0, 190, .15, 140], [0, 0, .02, 1, .16, 0], .2, [[430, 4, 1], [1050, 5, .6], [2400, 6, .4]], { sop: 1.4 });
 });
 fx('dolor', .4, -12, function* (b, v) {
   const A = [[[0, 700, .3, 560], 5, 1], [[0, 1250, .3, 1050], 6, .7], [2650, 7, .4], [3700, 7, .2]], U = [[[0, 480, .3, 400], 5, 1], [[0, 1000, .3, 820], 6, .6], [2500, 7, .3]];
-  if (v === 0) yield voz(b, 0, .32, [0, 205, .035, 268, .12, 236, .3, 158], [0, 0, .008, 1, .07, .7, .16, .32, .31, 0], .5, A, { sop: .35, asp: .22, jit: .05, sat: 1.4 });
-  if (v === 1) yield voz(b, 0, .27, [0, 236, .03, 288, .26, 176], [0, 0, .008, 1, .06, .62, .14, .25, .26, 0], .5, U, { sop: .5, asp: .3, jit: .06, sat: 1.6 });
-  if (v === 2) { yield voz(b, 0, .36, [0, 180, .05, 222, .34, 150], [0, 0, .01, 1, .1, .8, .2, .35, .35, 0], .5, U, { sop: .45, asp: .45, jit: .09, sat: 2 }); yield ruido(b, .03, .3, 1, 5200, 2, [0, 0, .05, .14, .28, 0]); }
+  if (v === 0) yield* voz(b, 0, .32, [0, 205, .035, 268, .12, 236, .3, 158], [0, 0, .008, 1, .07, .7, .16, .32, .31, 0], .5, A, { sop: .35, asp: .22, jit: .05, sat: 1.4 });
+  if (v === 1) yield* voz(b, 0, .27, [0, 236, .03, 288, .26, 176], [0, 0, .008, 1, .06, .62, .14, .25, .26, 0], .5, U, { sop: .5, asp: .3, jit: .06, sat: 1.6 });
+  if (v === 2) { yield* voz(b, 0, .36, [0, 180, .05, 222, .34, 150], [0, 0, .01, 1, .1, .8, .2, .35, .35, 0], .5, U, { sop: .45, asp: .45, jit: .09, sat: 2 }); yield ruido(b, .03, .3, 1, 5200, 2, [0, 0, .05, .14, .28, 0]); }
   yield (osc(b, 0, .08, [0, 190, .04, 95], .5, { at: .001, tau: .018 }), ruido(b, 0, .05, 0, 1500, .8, .45, { at: .001, tau: .01 }));   // el golpe
   yield* sala(b, .14, .2, 2800);
 }, { v: 3 });
 fx('muerte', 1.75, -11, function* (b) {
-  yield voz(b, 0, .95, [0, 230, .06, 290, .3, 236, .9, 96], [0, 0, .01, 1, .12, .85, .35, .5, .6, .42, .92, 0], .5, [[[0, 720, .9, 420], 5, 1], [[0, 1250, .9, 850], 6, .65], [2600, 7, .35]], { sop: .5, asp: .35, jit: .1, sat: 1.8 });
+  yield* voz(b, 0, .95, [0, 230, .06, 290, .3, 236, .9, 96], [0, 0, .01, 1, .12, .85, .35, .5, .6, .42, .92, 0], .5, [[[0, 720, .9, 420], 5, 1], [[0, 1250, .9, 850], 6, .65], [2600, 7, .35]], { sop: .5, asp: .35, jit: .1, sat: 1.8 });
   yield ruido(b, .35, .8, 1, [0, 1700, .7, 700], 1.6, [0, 0, .2, .28, .75, 0]);                // se va el aire
   yield (osc(b, .74, .3, [0, 150, .04, 78, .25, 50], 1.1, { at: .002, tau: .06 }), ruido(b, .74, .2, 0, [0, 1300, .15, 500], .8, .8, { at: .001, tau: .035 }));
   yield granos(b, .745, .25, 26, 900, 4500, .002, .4, { ses: 1.6 });
@@ -566,8 +567,8 @@ fx('ficha', .5, -17, function* (b) {
 }, { r: .02 });
 fx('poder', 1.5, -12, function* (b) {
   // llamado de erke que se infla y una escala de cuerda que sube encima
-  yield voz(b, 0, .95, [0, 104, .1, 110, .9, 110], [0, 0, .1, .5, .5, 1, .8, .8, .95, 0], .42, [[[0, 380, .6, 720], 3, 1], [[0, 800, .6, 1500], 4, .7], [2400, 5, .35]], { jit: .012, vib: .008, vf: 6, sat: 2.4 });
-  yield voz(b, .05, .9, [0, 160, .1, 164.8], [0, 0, .15, .4, .5, 1, .85, 0], .24, [[[0, 420, .6, 800], 3, 1], [1600, 4, .6]], { jit: .012, sat: 1.6 });
+  yield* voz(b, 0, .95, [0, 104, .1, 110, .9, 110], [0, 0, .1, .5, .5, 1, .8, .8, .95, 0], .42, [[[0, 380, .6, 720], 3, 1], [[0, 800, .6, 1500], 4, .7], [2400, 5, .35]], { jit: .012, vib: .008, vf: 6, sat: 2.4 });
+  yield* voz(b, .05, .9, [0, 160, .1, 164.8], [0, 0, .15, .4, .5, 1, .85, 0], .24, [[[0, 420, .6, 800], 3, 1], [1600, 4, .6]], { jit: .012, sat: 1.6 });
   let i = 0; for (const f of [220, 261.6, 311.1, 329.6, 440, 523.3, 622.3, 659.3, 880]) yield cuerda(b, .3 + .058 * i++, f, .7, .34 + i * .03, { br: .85, rt: .9, du: 7000 });
   yield* vidrio(b, .75, .72, 1318.5, [0, 0, .06, 1, .3, .5, .7, 0], .1);
   yield* sala(b, .3, .8, 4000);
@@ -576,7 +577,7 @@ fx('secreto', 1.55, -13, function* (b) {
   // la escala de vidala, con su cuarta filosa, y un eco
   const f = [659.3, 622.3, 493.9, 523.3, 440, 659.3];
   for (let i = 0; i < 6; i++) yield cuerda(b, i * .105 + (i > 4 ? .05 : 0), f[i], .75, .6, { br: .7, rt: 1.1, du: 5000 });
-  yield voz(b, .1, 1.2, [0, 220, 1.2, 220], [0, 0, .5, 1, 1.15, 0], .09, [[420, 5, 1], [820, 6, .5], [2500, 7, .15]], { vib: .008, vf: 5, sop: .3 });
+  yield* voz(b, .1, 1.2, [0, 220, 1.2, 220], [0, 0, .5, 1, 1.15, 0], .09, [[420, 5, 1], [820, 6, .5], [2500, 7, .15]], { vib: .008, vf: 5, sop: .3 });
   yield (() => { const D = .21 * SR | 0; for (let i = D; i < b.length; i++) b[i] += b[i - D] * .36; })();
   yield* sala(b, .3, .9, 3600);
 }, { r: 0 });
@@ -672,7 +673,7 @@ fx('portal', 1.7, -10, function* (b) {
 fx('fija', .8, -13, function* (b) {
   // cuerda frotada que se tensa: sube y tiembla cada vez más rápido
   const f = [0, 440, .35, 660, .72, 1244, .8, 1318], e = [0, 0, .06, .35, .7, 1, .76, 1, .8, 0];
-  yield voz(b, 0, .8, f, e, .32, [[1200, 1.4, 1], [2600, 2.5, .8], [4200, 3, .5]], { jit: .012, vib: [0, .004, .7, .02], vf: [0, 9, .7, 24] });
+  yield* voz(b, 0, .8, f, e, .32, [[1200, 1.4, 1], [2600, 2.5, .8], [4200, 3, .5]], { jit: .012, vib: [0, .004, .7, .02], vf: [0, 9, .7, 24] });
   yield osc(b, 0, .8, porc(f, 1.5), porc(e, .16), { w: 3 });
   yield modos(b, .755, .4, [2637, .012, 1, 3951, .009, .7]);
 }, { r: 0 });
@@ -762,7 +763,7 @@ fx('peon_muere', 1.5, -12, function* (b, v) {
   yield granos(b, .85, .5, 16, 900, 4000, .0024, .3, { ses: 1.5 });
   yield* sala(b, .22, .5, 2800);
 }, { v: 2 });
-fx('peon_idle', 1, -21, function* (b, v) {
+fx('peon_idle', 1, -18, function* (b, v) {
   yield chirrido(b, .02, .5, v ? [0, 34, .5, 13] : [0, 11, .5, 30], .7, FIBRA, { env: [0, .6, .3, 1, .5, .5], f: v ? [0, 1.1, .5, .8] : [0, .75, .5, 1.05] });
   yield* soplo(b, .3, .65, [0, 190, .3, 236, .65, 176], [0, 0, .25, 1, .65, 0], .5);
   yield granos(b, .55, .4, 9, 800, 3200, .0026, .4);
@@ -777,7 +778,7 @@ function* silba(b, t, d, f, env, a) {
 // cada sílaba: [inicio, duración, altura, primer formante]. La boca casi cerrada: poco agudo y mucha ese
 function* masca(b, t, sil, a, k) {
   for (const [u, d, f, g] of sil) {
-    yield voz(b, t + u, d, [0, f * 1.06, d * .3, f * 1.12, d, f * .88], [0, 0, .014, 1, d * .6, .8, d, 0], a, [[[0, g, d, g * .82], 5, 1], [[0, 1420 * k, d, 1250 * k], 8, .34], [2500 * k, 8, .3], [3400, 9, .16]], { asp: .28, jit: .045, sat: 1.8, sop: .12 });
+    yield* voz(b, t + u, d, [0, f * 1.06, d * .3, f * 1.12, d, f * .88], [0, 0, .014, 1, d * .6, .8, d, 0], a, [[[0, g, d, g * .82], 5, 1], [[0, 1420 * k, d, 1250 * k], 8, .34], [2500 * k, 8, .3], [3400, 9, .16]], { asp: .28, jit: .045, sat: 1.8, sop: .12 });
     yield ruido(b, t + u + d * .72, .085, 1, enl(5200, 6400), 3.2, [0, 0, .03, a * .75, .085, 0]);
   }
 }
@@ -795,19 +796,19 @@ fx('capataz_ataca', .75, -11, function* (b) {
 });
 fx('capataz_dolor', .46, -14, function* (b, v) {
   const k = v ? 1.12 : 1;
-  yield voz(b, 0, .32, [0, 168 * k, .04, 206 * k, .3, 112 * k], [0, 0, .008, 1, .12, .7, .32, 0], .5, [[[0, 420, .3, 300], 5, 1], [[0, 1500, .3, 1250], 8, .4], [2600, 8, .3]], { asp: .4, jit: .08, sat: 2.2, sop: .15 });
+  yield* voz(b, 0, .32, [0, 168 * k, .04, 206 * k, .3, 112 * k], [0, 0, .008, 1, .12, .7, .32, 0], .5, [[[0, 420, .3, 300], 5, 1], [[0, 1500, .3, 1250], 8, .4], [2600, 8, .3]], { asp: .4, jit: .08, sat: 2.2, sop: .15 });
   yield ruido(b, .06, .32, 1, [0, 6000, .3, 5000], 3, [0, 0, .06, .34, .3, 0]);
   yield ruido(b, 0, .05, 0, 1400, .8, .4, { at: .001, tau: .01 });
   yield* sala(b, .18, .25, 3600);
 }, { v: 2 });
 fx('capataz_muere', 1.6, -12, function* (b) {
-  yield voz(b, 0, .85, [0, 188, .08, 206, .4, 128, .85, 62], [0, 0, .01, 1, .3, .75, .85, 0], .5, [[[0, 480, .8, 290], 5, 1], [[0, 1500, .8, 1050], 8, .4], [2500, 8, .25]], { asp: .5, jit: .1, sat: 2.2, sop: .18 });
+  yield* voz(b, 0, .85, [0, 188, .08, 206, .4, 128, .85, 62], [0, 0, .01, 1, .3, .75, .85, 0], .5, [[[0, 480, .8, 290], 5, 1], [[0, 1500, .8, 1050], 8, .4], [2500, 8, .25]], { asp: .5, jit: .1, sat: 2.2, sop: .18 });
   yield* silba(b, .5, .95, [0, 2350, .15, 2500, .5, 1500, .95, 560], [0, 0, .06, .9, .5, .6, .95, 0], .5);      // el silbido se le cae
   yield ruido(b, .25, 1.1, 1, [0, 6000, 1, 3600], 2.4, [0, 0, .15, .26, 1.05, 0], { am: .4, af: 9 });
   yield (osc(b, .98, .25, [0, 150, .04, 80, .2, 52], .8, { at: .002, tau: .05 }), eslabones(b, 1, .2, 6, 2100, .015, .2));
   yield* sala(b, .3, .6, 3600);
 });
-fx('capataz_idle', 1.35, -21, function* (b, v) {
+fx('capataz_idle', 1.35, -18, function* (b, v) {
   if (v) { yield* silba(b, 0, .3, [0, 1480, .1, 1560, .3, 1480], [0, 0, .06, 1, .3, 0], .45); yield* silba(b, .34, .22, [0, 1760, .2, 1720], [0, 0, .05, 1, .22, 0], .4); yield* silba(b, .6, .55, [0, 1320, .3, 1390, .55, 1240], [0, 0, .08, 1, .55, 0], .42); }
   else yield* masca(b, 0, [[0, .13, 104, 320], [.16, .1, 112, 380], [.29, .16, 98, 300], [.55, .11, 116, 400], [.69, .24, 92, 310]], .5, 1);
   yield* sala(b, .2, .35, 3200);
@@ -815,7 +816,7 @@ fx('capataz_idle', 1.35, -21, function* (b, v) {
 
 // Perro: gruñido y ladrido con la cadena siempre encima
 function* ladra(b, t, k, a) {
-  yield voz(b, t, .2, [0, 150 * k, .025, 330 * k, .08, 250 * k, .19, 120 * k], [0, 0, .008, 1, .07, .8, .2, 0], a, [[[0, 480, .04, 800, .19, 440], 3.5, 1], [[0, 1150, .04, 1500, .19, 1000], 4.5, .8], [2700, 5, .45], [3900, 5, .25]], { sop: .6, asp: .4, jit: .08, sat: 2.6, k });
+  yield* voz(b, t, .2, [0, 150 * k, .025, 330 * k, .08, 250 * k, .19, 120 * k], [0, 0, .008, 1, .07, .8, .2, 0], a, [[[0, 480, .04, 800, .19, 440], 3.5, 1], [[0, 1150, .04, 1500, .19, 1000], 4.5, .8], [2700, 5, .45], [3900, 5, .25]], { sop: .6, asp: .4, jit: .08, sat: 2.6, k });
   yield ruido(b, t, .03, 0, 2200, .8, a * .7, { at: .0006, tau: .007 });
 }
 fx('perro_ve', .85, -10, function* (b) {
@@ -825,26 +826,26 @@ fx('perro_ve', .85, -10, function* (b) {
   yield* sala(b, .26, .4, 3000);
 });
 fx('perro_ataca', .7, -11, function* (b) {
-  yield voz(b, 0, .42, [0, 82, .2, 118, .4, 190], [0, 0, .05, .6, .3, 1, .42, 0], .55, [[[0, 380, .38, 820], 3, 1], [[0, 1000, .38, 1700], 4, .8], [2700, 5, .5]], { asp: .75, jit: .16, sop: .7, sat: 3 });
+  yield* voz(b, 0, .42, [0, 82, .2, 118, .4, 190], [0, 0, .05, .6, .3, 1, .42, 0], .55, [[[0, 380, .38, 820], 3, 1], [[0, 1000, .38, 1700], 4, .8], [2700, 5, .5]], { asp: .75, jit: .16, sop: .7, sat: 3 });
   yield (modos(b, .43, .9, [1700, .007, 1, 2600, .006, .8, 4100, .004, .6, 900, .008, .7]), osc(b, .43, .1, [0, 190, .04, 95], .8, { at: .001, tau: .022 }));    // dentellada
   yield eslabones(b, .08, .5, 14, 2500, .02, .3);
   yield* sala(b, .2, .3, 3000);
 });
 fx('perro_dolor', .45, -14, function* (b, v) {
   const k = v ? 1.15 : 1;
-  yield voz(b, 0, .32, [0, 430 * k, .04, 930 * k, .12, 800 * k, .3, 360 * k], [0, 0, .008, 1, .12, .8, .32, 0], .5, [[[0, 900, .3, 700], 3, 1], [1850, 4, .6], [3100, 5, .4]], { asp: .12, jit: .03, sop: .2, sat: 1.4, vib: .02, vf: 14 });
+  yield* voz(b, 0, .32, [0, 430 * k, .04, 930 * k, .12, 800 * k, .3, 360 * k], [0, 0, .008, 1, .12, .8, .32, 0], .5, [[[0, 900, .3, 700], 3, 1], [1850, 4, .6], [3100, 5, .4]], { asp: .12, jit: .03, sop: .2, sat: 1.4, vib: .02, vf: 14 });
   yield eslabones(b, .01, .3, 7, 2600, .022, .34);
   yield* sala(b, .2, .3, 3200);
 }, { v: 2 });
 fx('perro_muere', 1.45, -12, function* (b) {
-  yield voz(b, 0, .75, [0, 520, .08, 860, .35, 700, .75, 230], [0, 0, .01, 1, .35, .6, .75, 0], .42, [[[0, 950, .7, 600], 3, 1], [1800, 4, .55], [3000, 5, .35]], { asp: .15, jit: .04, sop: .25, sat: 1.5, vib: [0, .015, .7, .06], vf: 11 });
-  yield voz(b, .5, .75, [0, 105, .7, 48], [0, 0, .12, 1, .75, 0], .4, [[[0, 480, .7, 280], 3, 1], [1050, 4, .6], [2500, 5, .35]], { asp: .7, jit: .15, sop: .8, sat: 2.4 });
+  yield* voz(b, 0, .75, [0, 520, .08, 860, .35, 700, .75, 230], [0, 0, .01, 1, .35, .6, .75, 0], .42, [[[0, 950, .7, 600], 3, 1], [1800, 4, .55], [3000, 5, .35]], { asp: .15, jit: .04, sop: .25, sat: 1.5, vib: [0, .015, .7, .06], vf: 11 });
+  yield* voz(b, .5, .75, [0, 105, .7, 48], [0, 0, .12, 1, .75, 0], .4, [[[0, 480, .7, 280], 3, 1], [1050, 4, .6], [2500, 5, .35]], { asp: .7, jit: .15, sop: .8, sat: 2.4 });
   yield eslabones(b, .55, .75, 34, 2200, .03, .5, { ses: 1.5 });                                                        // la cadena se desparrama
   yield (osc(b, .62, .25, [0, 160, .04, 82, .2, 54], .9, { at: .002, tau: .05 }), ruido(b, .62, .1, 0, 1200, .8, .5, { at: .001, tau: .02 }));
   yield* sala(b, .24, .5, 3000);
 });
-fx('perro_idle', 1.2, -21, function* (b, v) {
-  if (v) yield voz(b, 0, .9, [0, 58, .4, 74, .9, 54], [0, 0, .25, 1, .6, .8, .9, 0], .5, [[420, 3, 1], [1000, 4, .6], [2400, 5, .4]], { asp: .8, jit: .14, sop: .5, sat: 2.4 });
+fx('perro_idle', 1.2, -18, function* (b, v) {
+  if (v) yield* voz(b, 0, .9, [0, 58, .4, 74, .9, 54], [0, 0, .25, 1, .6, .8, .9, 0], .5, [[420, 3, 1], [1000, 4, .6], [2400, 5, .4]], { asp: .8, jit: .14, sop: .5, sat: 2.4 });
   else for (let i = 0; i < 5; i++) yield ruido(b, .02 + i * .2, .15, 1, i & 1 ? [0, 1000, .14, 700] : [0, 1300, .14, 1900], 1.7, [0, 0, .04, i & 1 ? .8 : .55, .15, 0]);     // jadeo
   yield eslabones(b, v ? .3 : .1, .8, 7, 2500, .024, .5);
 }, { v: 2 });
@@ -882,7 +883,7 @@ fx('luzmala_muere', 1.7, -12, function* (b) {
   yield granos(b, .12, 1, 40, 4000, 9500, .003, .3, { ses: 1.6 });
   yield* sala(b, .36, .8, 5200);
 });
-fx('luzmala_idle', 1.7, -23, function* (b) {
+fx('luzmala_idle', 1.7, -20, function* (b) {
   yield* vidrio(b, 0, 1.65, [0, 523, .8, 540, 1.65, 519], [0, 0, .6, 1, 1.1, .8, 1.65, 0], .4);
   yield* vidrio(b, .3, 1.2, [0, 740, 1.2, 733], [0, 0, .5, 1, 1.2, 0], .2);
 }, { r: .06 });
@@ -892,11 +893,11 @@ const HIERRO = (b, t, f, a) => { modos(b, t, a, [f, .12, 1, f * 1.71, .1, .85, f
 const RELINCHO = [[1050, 2.6, 1], [1950, 3.5, .85], [3300, 5, .55], [4600, 5, .25]];
 function* resopla(b, t, d, a) {                                     // aire por los belfos
   yield ruido(b, t, d, 1, [0, 1000, d, 620], 1, [0, 0, .03, a, d * .6, a * .7, d, 0], { am: .9, af: [0, 29, d, 20] });
-  yield voz(b, t, d, [0, 74, d, 52], [0, 0, .03, 1, d, 0], a * .4, [[330, 3, 1], [900, 4, .5]], { asp: .6, jit: .2, sop: .4, sat: 2 });
+  yield* voz(b, t, d, [0, 74, d, 52], [0, 0, .03, 1, d, 0], a * .4, [[330, 3, 1], [900, 4, .5]], { asp: .6, jit: .2, sop: .4, sat: 2 });
 }
 fx('almamula_ve', 1.35, -10, function* (b) {
   yield HIERRO(b, .005, 620, .35);
-  yield voz(b, .02, 1.12, [0, 520, .12, 1020, .3, 1110, .7, 860, 1.12, 430], [0, 0, .02, .8, .15, 1, .6, .75, 1.12, 0], .55, RELINCHO, { vib: [0, .03, .2, .11, 1, .13], vf: [0, 15, 1.1, 11], sop: .3, asp: .14, jit: .05, sat: 1.9 });
+  yield* voz(b, .02, 1.12, [0, 520, .12, 1020, .3, 1110, .7, 860, 1.12, 430], [0, 0, .02, .8, .15, 1, .6, .75, 1.12, 0], .55, RELINCHO, { vib: [0, .03, .2, .11, 1, .13], vf: [0, 15, 1.1, 11], sop: .3, asp: .14, jit: .05, sat: 1.9 });
   yield HIERRO(b, .56, 700, .4);
   yield HIERRO(b, .98, 590, .3);
   yield* sala(b, .3, .55, 3600);
@@ -906,25 +907,25 @@ fx('almamula_ataca', .85, -11, function* (b) {
   yield (osc(b, .33, .25, [0, 210, .03, 100, .2, 58], 1.2, { at: .001, tau: .05 }), ruido(b, .33, .1, 0, 2200, .8, .8, { at: .0006, tau: .02 }));     // patada de hierro
   yield HIERRO(b, .331, 540, .8);
   yield satura(b, 1.6);
-  yield voz(b, .36, .3, [0, 900, .06, 1180, .3, 640], [0, 0, .02, 1, .3, 0], .28, RELINCHO, { vib: .1, vf: 14, sop: .3, sat: 1.6 });
+  yield* voz(b, .36, .3, [0, 900, .06, 1180, .3, 640], [0, 0, .02, 1, .3, 0], .28, RELINCHO, { vib: .1, vf: 14, sop: .3, sat: 1.6 });
   yield* sala(b, .28, .4, 3400);
 });
 fx('almamula_dolor', .5, -14, function* (b, v) {
   const k = v ? 1.12 : 1;
-  yield voz(b, 0, .36, [0, 900 * k, .05, 1400 * k, .15, 1150 * k, .36, 640 * k], [0, 0, .01, 1, .15, .7, .36, 0], .5, RELINCHO, { vib: .09, vf: 17, sop: .25, asp: .2, jit: .05, sat: 1.8 });
+  yield* voz(b, 0, .36, [0, 900 * k, .05, 1400 * k, .15, 1150 * k, .36, 640 * k], [0, 0, .01, 1, .15, .7, .36, 0], .5, RELINCHO, { vib: .09, vf: 17, sop: .25, asp: .2, jit: .05, sat: 1.8 });
   yield HIERRO(b, .012, 760 * k, .4);
   yield* sala(b, .24, .35, 3600);
 }, { v: 2 });
 fx('almamula_muere', 1.9, -11, function* (b) {
-  yield voz(b, 0, 1.25, [0, 700, .1, 1180, .4, 980, .8, 520, 1.25, 170], [0, 0, .02, 1, .5, .75, 1.25, 0], .5, RELINCHO.map(([f, q, g]) => [[0, f, 1.2, f * .55], q, g]), { vib: [0, .08, 1.2, .16], vf: [0, 15, 1.2, 5.5], sop: .35, asp: .25, jit: .07, sat: 2 });
+  yield* voz(b, 0, 1.25, [0, 700, .1, 1180, .4, 980, .8, 520, 1.25, 170], [0, 0, .02, 1, .5, .75, 1.25, 0], .5, RELINCHO.map(([f, q, g]) => [[0, f, 1.2, f * .55], q, g]), { vib: [0, .08, 1.2, .16], vf: [0, 15, 1.2, 5.5], sop: .35, asp: .25, jit: .07, sat: 2 });
   yield (osc(b, .92, .35, [0, 170, .04, 84, .3, 48], 1.2, { at: .001, tau: .08 }), ruido(b, .92, .15, 0, 1700, .8, .8, { at: .001, tau: .03 }));
   yield HIERRO(b, .925, 430, .7);
   yield eslabones(b, .95, .7, 16, 1500, .05, .45, { ses: 1.6 });
   yield HIERRO(b, 1.17, 610, .35);
   yield* sala(b, .3, .7, 3200);
 });
-fx('almamula_idle', 1.25, -20, function* (b, v) {
-  if (v) { yield voz(b, .02, .55, [0, 420, .2, 560, .55, 380], [0, 0, .1, 1, .55, 0], .3, RELINCHO, { vib: .08, vf: 12, sop: .5, sat: 1.4 }); yield* resopla(b, .6, .45, .6); }
+fx('almamula_idle', 1.25, -17, function* (b, v) {
+  if (v) { yield* voz(b, .02, .55, [0, 420, .2, 560, .55, 380], [0, 0, .1, 1, .55, 0], .3, RELINCHO, { vib: .08, vf: 12, sop: .5, sat: 1.4 }); yield* resopla(b, .6, .45, .6); }
   else yield* resopla(b, .1, .6, .9);
   for (const t of v ? [.3, .72] : [.02, .5, .78, .97]) yield HIERRO(b, t, en(900, 1250), .16);                                            // muerde el freno
   yield* sala(b, .16, .3, 3200);
@@ -958,7 +959,7 @@ fx('calderero_dolor', .65, -13, function* (b, v) {
   yield modos(b, 0, .7, [214 * k, .1, 1, 377 * k, .09, .9, 640 * k, .08, .8, 1015 * k, .065, .65, 1720 * k, .045, .5, 2830 * k, .03, .35]);
   yield (ruido(b, 0, .012, 2, 2600, .7, .8, { at: .0003, tau: .002 }), osc(b, 0, .12, [0, 170, .04, 88], .7, { at: .001, tau: .03 }));
   yield ruido(b, .02, .5, 2, [0, 3000, .4, 5200], .8, .55, { at: .012, tau: .1 });
-  yield voz(b, .02, .4, [0, 96, .1, 110, .4, 70], [0, 0, .04, 1, .4, 0], .3, [[210, 3, 1], [520, 4, .6], [1100, 5, .3]], { asp: .5, jit: .1, sat: 2.2 });
+  yield* voz(b, .02, .4, [0, 96, .1, 110, .4, 70], [0, 0, .04, 1, .4, 0], .3, [[210, 3, 1], [520, 4, .6], [1100, 5, .3]], { asp: .5, jit: .1, sat: 2.2 });
   yield* sala(b, .26, .4, 3000);
 }, { v: 2 });
 fx('calderero_muere', 2.3, -9, function* (b) {
@@ -972,7 +973,7 @@ fx('calderero_muere', 2.3, -9, function* (b) {
   yield (metal(b, 1.36, 310, .07, .28, 7, 1.12), metal(b, 1.5, 290, .06, .18, 7, 1.12));
   yield* sala(b, .32, .9, 2600);
 });
-fx('calderero_idle', 1.45, -19, function* (b, v) {
+fx('calderero_idle', 1.45, -16, function* (b, v) {
   const T = v ? [0, .42, .84] : [0, .62];
   yield ruido(b, 0, 1.4, 1, 82, 1.4, [0, 0, .3, .9, 1, .8, 1.4, 0], { am: .8, af: 9 });
   for (const t of T) { yield (osc(b, t, .2, [0, 120, .05, 62], .7, { at: .003, tau: .045 }), modos(b, t, .25, TANQUE)); yield ruido(b, t + .02, .36, 1, [0, 1500, .3, 3200], 1, [0, 0, .04, .8, .34, 0]); }
@@ -983,38 +984,38 @@ fx('calderero_idle', 1.45, -19, function* (b, v) {
 function* susurro(b, t, n, a, k) {
   for (let i = 0; i < n; i++) {
     const d = en(.1, .19), f1 = enl(340, 820) * k, f2 = enl(1000, 2400) * k;
-    yield voz(b, t, d, 100, [0, 0, .012, 1, d * .5, .6, d, 0], a * en(.6, 1), [[[0, f1, d, f1 * en(.7, 1.4)], 7, 1], [[0, f2, d, f2 * en(.75, 1.3)], 9, 1], [3300 * k, 8, .6]], { ton: 0, sop: 1 });
+    yield* voz(b, t, d, 100, [0, 0, .012, 1, d * .5, .6, d, 0], a * en(.6, 1), [[[0, f1, d, f1 * en(.7, 1.4)], 7, 1], [[0, f2, d, f2 * en(.75, 1.3)], 9, 1], [3300 * k, 8, .6]], { ton: 0, sop: 1 });
     if (az() < .65) yield ruido(b, t + d * .7, .08, 1, enl(5200, 7800), 3, [0, 0, .015, a * 1.1, .08, 0]);
     t += d * en(.75, 1.1);
   }
 }
 fx('viuda_ve', 1.1, -11, function* (b) {
   yield* susurro(b, .01, 5, .5, 1);
-  yield voz(b, .01, .75, [0, 466, .4, 440, .75, 392], [0, 0, .01, 1, .3, .6, .75, 0], .24, [[620, 6, 1], [1250, 7, .5], [2800, 8, .4]], { sop: .8, vib: .012, vf: 6, jit: .02 });
+  yield* voz(b, .01, .75, [0, 466, .4, 440, .75, 392], [0, 0, .01, 1, .3, .6, .75, 0], .24, [[620, 6, 1], [1250, 7, .5], [2800, 8, .4]], { sop: .8, vib: .012, vf: 6, jit: .02 });
   yield* sala(b, .6, .75, 4200);
   yield b.reverse();
 });
 fx('viuda_ataca', .72, -11, function* (b) {
-  yield voz(b, .005, .5, [0, 1050, .1, 880, .5, 420], [0, 0, .006, 1, .15, .65, .5, 0], .5, [[[0, 1000, .5, 620], 4, 1], [[0, 2000, .5, 1400], 5, .7], [3400, 6, .5]], { sop: .9, asp: .3, jit: .07, sat: 2 });
+  yield* voz(b, .005, .5, [0, 1050, .1, 880, .5, 420], [0, 0, .006, 1, .15, .65, .5, 0], .5, [[[0, 1000, .5, 620], 4, 1], [[0, 2000, .5, 1400], 5, .7], [3400, 6, .5]], { sop: .9, asp: .3, jit: .07, sat: 2 });
   yield* susurro(b, .01, 3, .45, 1.15);
   yield* sala(b, .55, .55, 4600);
   yield b.reverse();
 });
 fx('viuda_dolor', .42, -14, function* (b, v) {
   const k = v ? 1.16 : 1;
-  yield voz(b, .01, .28, [0, 720 * k, .27, 410 * k], [0, 0, .008, 1, .27, 0], .4, [[900 * k, 5, 1], [1700 * k, 6, .7], [3200, 7, .5]], { sop: 1.2, asp: .3, jit: .08, sat: 1.6 });
+  yield* voz(b, .01, .28, [0, 720 * k, .27, 410 * k], [0, 0, .008, 1, .27, 0], .4, [[900 * k, 5, 1], [1700 * k, 6, .7], [3200, 7, .5]], { sop: 1.2, asp: .3, jit: .08, sat: 1.6 });
   yield ruido(b, .01, .16, 1, [0, 7000, .15, 4800], 2.4, .8, { at: .004, tau: .04 });
   yield* sala(b, .5, .34, 4600);
   yield b.reverse();
 }, { v: 2 });
 fx('viuda_muere', 1.9, -12, function* (b) {
   yield* susurro(b, 0, 7, .42, .95);
-  yield voz(b, .02, 1.4, [0, 640, .4, 520, 1.4, 175], [0, 0, .06, 1, .6, .7, 1.4, 0], .35, [[[0, 800, 1.3, 420], 5, 1], [[0, 1500, 1.3, 900], 6, .6], [3000, 7, .4]], { sop: .8, asp: .2, jit: .06, vib: [0, .01, 1.4, .06], vf: 5.5, sat: 1.4 });
+  yield* voz(b, .02, 1.4, [0, 640, .4, 520, 1.4, 175], [0, 0, .06, 1, .6, .7, 1.4, 0], .35, [[[0, 800, 1.3, 420], 5, 1], [[0, 1500, 1.3, 900], 6, .6], [3000, 7, .4]], { sop: .8, asp: .2, jit: .06, vib: [0, .01, 1.4, .06], vf: 5.5, sat: 1.4 });
   yield* sala(b, .6, 1, 4000);
   // empieza al derecho y termina dada vuelta: se la traga su propio eco
   yield (() => { const n = b.length, c = b.slice().reverse(); for (let i = 0; i < n; i++) { const u = min(1, max(0, (i / n - .3) / .42)); b[i] = b[i] * cos(u * 1.571) + c[i] * sin(u * 1.571); } })();
 });
-fx('viuda_idle', 1.25, -21, function* (b, v) {
+fx('viuda_idle', 1.25, -18, function* (b, v) {
   yield* susurro(b, .02, v ? 7 : 5, .5, v ? 1.12 : .95);
   yield* sala(b, .45, .55, 4200);
   yield b.reverse();
@@ -1023,8 +1024,8 @@ fx('viuda_idle', 1.25, -21, function* (b, v) {
 // El Familiar: rugido enorme, con garganta que late, y cadenas de ancla por encima
 const FAUCES = [[[0, 170, .5, 260], 2.6, 1], [[0, 400, .5, 610], 3.2, .95], [[0, 860, .5, 1150], 4.5, .55], [2100, 5, .22]];
 function* ruge(b, t, d, f, env, a, k) {
-  yield voz(b, t, d, f, env, a, FAUCES, { asp: .5, jit: .09, sop: .28, sat: 2.8, k });
-  yield voz(b, t, d, porc(f, 1.51), env, a * .5, FAUCES, { asp: .65, jit: .14, sop: .12, sat: 2.4, k: k * 1.12 });
+  yield* voz(b, t, d, f, env, a, FAUCES, { asp: .5, jit: .09, sop: .28, sat: 2.8, k });
+  yield* voz(b, t, d, porc(f, 1.51), env, a * .5, FAUCES, { asp: .65, jit: .14, sop: .12, sat: 2.4, k: k * 1.12 });
   yield osc(b, t, d, porc(f, 1.01), porc(env, a * .7), { at: .01, sal: .05, jit: .04 });
 }
 const ANCLA = (b, t, d, n, a, o) => eslabones(b, t, d, n, 760, .085, a, o);
@@ -1060,9 +1061,9 @@ fx('familiar_muere', 3.3, -7, function* (b) {
   yield (GOLPE(b, 1.87, 1), ANCLA(b, 1.88, .4, 9, 1)); yield ANCLA(b, 2.3, .7, 9, .6, { ses: 1.5 });
   yield* sala(b, .36, 1.2, 2500, .015);
 });
-fx('familiar_idle', 2, -17, function* (b) {
+fx('familiar_idle', 2, -14, function* (b) {
   yield ruido(b, 0, .85, 1, [0, 240, .8, 480], 1.8, [0, 0, .45, .8, .85, 0], { am: .5, af: 21 });                    // respira
-  yield voz(b, .85, 1.05, [0, 54, .3, 48, 1.05, 34], [0, 0, .12, 1, .6, .7, 1.05, 0], .55, FAUCES, { asp: .7, jit: .15, sop: .6, sat: 2.4, k: .85 });
+  yield* voz(b, .85, 1.05, [0, 54, .3, 48, 1.05, 34], [0, 0, .12, 1, .6, .7, 1.05, 0], .55, FAUCES, { asp: .7, jit: .15, sop: .6, sat: 2.4, k: .85 });
   yield (GOLPE(b, .3, .35), ANCLA(b, .34, .5, 4, .5)); yield ANCLA(b, 1.1, .7, 5, .45);
   yield* sala(b, .3, .8, 2400);
 });
@@ -1290,12 +1291,12 @@ ins('violin', TR[1] + .02, -15, function* (b) {
 ins('coro', 2, -15, function* (b) {
   // cinco gargantas graves, cada una con su deriva
   const O = [[430, 5, 1], [800, 6, .55], [2450, 8, .16], [3100, 9, .08]];
-  for (const [z, k, g] of [[1, 1, .3], [1.0045, .94, .26], [.9958, 1.07, .26], [1.0018, .88, .22], [.5, .9, .2]]) yield voz(b, 0, 9, [0, 107 * z, .18, 110 * z], [0, 0, .22, 1], g, O, { k, jit: .006, vib: .004, vf: en(4.2, 5.8), sop: .22 });
+  for (const [z, k, g] of [[1, 1, .3], [1.0045, .94, .26], [.9958, 1.07, .26], [1.0018, .88, .22], [.5, .9, .2]]) yield* voz(b, 0, 9, [0, 107 * z, .18, 110 * z], [0, 0, .22, 1], g, O, { k, jit: .006, vib: .004, vf: en(4.2, 5.8), sop: .22 });
   yield (filtro(b, 'hp', 60, .7), bucle(b, .75, 1.98, .5));
 }, { b: 45, bu: [.75, 1.98] });
 ins('erke', 1.5, -13, function* (b) {
   // caña de cuatro metros con bocina de cuero: solo armónicos naturales, labio que raspa
-  yield voz(b, 0, 9, [0, 100, .05, 107, .13, 110.25], [0, 0, .05, .8, .12, 1, .3, .85], .5, [[[0, 260, .12, 460], 2.4, 1], [[0, 600, .12, 980], 3, .75], [1850, 4, .35], [2900, 5, .15]], { jit: .012, asp: .16, sop: .12, sat: 2 });
+  yield* voz(b, 0, 9, [0, 100, .05, 107, .13, 110.25], [0, 0, .05, .8, .12, 1, .3, .85], .5, [[[0, 260, .12, 460], 2.4, 1], [[0, 600, .12, 980], 3, .75], [1850, 4, .35], [2900, 5, .15]], { jit: .012, asp: .16, sop: .12, sat: 2 });
   yield bucle(b, .6, 1.48, .3);
 }, { b: midi(110.25), bu: [.6, 1.48] });
 
@@ -1388,7 +1389,7 @@ const VENTANA = .245, CADA = 25, TOPE = 40;           // segundos de adelanto (a
 // Distorsión con algo de rectificado: agrega la octava de arriba sin gastar notas
 const DIST = (() => { const c = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = i / 512 - 1; c[i] = .8 * (Math.tanh(9 * x + .25) - Math.tanh(.25)) + .4 * Math.tanh(5 * abs(x)); } return c; })();
 function Musica(cx, salida) {
-  const R = { fijos: 0, vivos: [], maximo: 0, notas: 0, salteadas: 0, falta: {}, tarde: 0, margen: 9 };       // medidores para las pruebas
+  const R = { fijos: 0, vivos: [], maximo: 0, notas: 0, salteadas: 0, falta: {}, tarde: 0, margen: 9, atraso: 0 };       // medidores para las pruebas
   const viejas = []; let can = null, intT = 0, intS = 0, disP = -1;
   const fijo = n => { R.fijos++; return n; }, gan = v => { const g = fijo(cx.createGain()); g.gain.value = v; return g; };
   const sal = salida, lado = p => { const e = panear(cx, p); R.fijos += e.n; e.sal.connect(sal); return e.ent; };
@@ -1402,7 +1403,7 @@ function Musica(cx, salida) {
   function purga(t) {
     for (let i = R.vivos.length - 1; i >= 0; i--) if (R.vivos[i].fin < t) { R.vivos[i].s.disconnect(); R.vivos.splice(i, 1); }
     for (let i = viejas.length - 1; i >= 0; i--) if (viejas[i].fin < t) { for (const k in viejas[i].ch) suelta(viejas[i].ch, k); viejas.splice(i, 1); }
-    if (can) for (const k in can.ch) if (can.ch[k].fin < t - 1.5) suelta(can.ch, k);               // canal callado: devuelve su nodo
+    if (can) for (const k in can.ch) if (can.ch[k].fin < t - .8) suelta(can.ch, k);                // canal callado: devuelve su nodo
   }
   const suelta = (ch, k) => { ch[k].g.disconnect(); R.fijos--; delete ch[k]; };
   function tocar(nom, espera) {
@@ -1463,7 +1464,7 @@ function Musica(cx, salida) {
         const q = (t - u) / can.p.dp; if (e.m !== null && (e.d - q) * can.p.dp > .5) suena(Object.assign({}, e, { d: e.d - q, h: e.h - q }), t + .004); else R.tarde++;      // una nota larga entra con lo que le queda
         continue;
       }
-      suena(e, max(u + (Math.random() - .5) * .006, t + .003));                                     // mano humana: ±3 ms
+      R.atraso = max(R.atraso, t + .003 - u); suena(e, max(u + (Math.random() - .5) * .006, t + .003));                                     // mano humana: ±3 ms
     }
   }
   return { tocar, tick, R, total, intensidad(v) { intT = min(1, max(0, v || 0)); }, get nombre() { return can && can.p.nom; }, get lugar() { return can && can.p.orden[can.i].k; }, ya(v) { intS = intT = v; } };
@@ -1541,8 +1542,8 @@ PISTAS.l1 = {
       aro: '............|X.x.x.X.x.x.|............|X.x.X.x.X.x.|..x...x...x.|..x...x...x.|............|............', palmas: '............|......X.....|............|X...X...X...|............|X...X...X...|X...X...X...|X...X.......',
       redoble: '............|X.x.x.X.x.x.|............|X.x.X.x.X.x.|......X.....|....X...X...|X.xxX.xxX.xx|X...X.......', bajo: "e1:2!' .:10 | .:12 | e1:2!' .:10 | .:12 | e1:6! e1:6 | e1:4! g1 a1 | bb1:4! a1 g1 | b1:4! bb1 .:4", guita: '.:72 bb2:4!_ a2_ g2_ | b2:4!_ bb2_ .:4' },
     // la copla vuelve más arriba y con charango repicado
-    F: { de: 'C', hierro: 'x...........', aro: '............|..x...x.....', filosa: 'g4:6! e4:4 g4:2 | a4:4 f#4 a4 | b4:6! a4:4 g4:2 | e4:8 f#4:2 g4 | g4:6! e5:4 c5:2 | a4:4 d5 a4 | b4:6! a4:4 f#4:2 | d#4:4 f#4 b4',
-      charango: 'c5:1, e5, g4:2, c5:1, e5, g4:2, c5, e5, | d5:1, f#5, a4:2, d5:1, f#5, a4:2, d5, f#5, | b4:1, e5, g4:2, b4:1, e5, g4:2, b4, e5, | b4:1, e5, g4:2, b4:1, e5, g4:2, b4, e5, | c5:1, e5, g4:2, c5:1, e5, g4:2, c5, e5, | d5:1, f#5, a4:2, d5:1, f#5, a4:2, d5, f#5, | b4:1, d#5, f#4:2, b4:1, d#5, f#4:2, b4, d#5, | b4:1, d#5, f#4:2, b4:1, d#5, f#4:2, b4, d#5,' },
+    F: { de: 'C', hierro: 'x...........|............', palmas: '....x.......', aro: '............|..x...x.....', filosa: 'g4:6! e4:4 g4:2 | a4:4 f#4 a4 | b4:6! a4:4 g4:2 | e4:8 f#4:2 g4 | g4:6! e5:4 c5:2 | a4:4 d5 a4 | b4:6! a4:4 f#4:2 | d#4:4 f#4 b4',
+      charango: 'c5:1, e5, g4:2, c5:1, e5, g4:2, c5, e5, | d5:1, f#5, a4:2, d5:1, f#5, a4:2, d5, f#5, | b4:1, e5, g4:2, b4:1, e5, g4:2, b4, e5, | b4:1, e5, g4:2, b4:1, e5, g4:2, b4, e5, | c5:1, e5, g4:2, c5:1, e5, g4:2, c5, e5, | d5:1, f#5, a4:2, d5:1, f#5, a4:2, d5, f#5, | b4:1, d#5, f#4:2, b4:1, d#5, f#4:2, b4, d#5, | f#4:2, b4, d#5, b4, d#5, f#5,' },
     // lo más bravo: el riff se corre medio tono (fa) y trepa
     G: { c: 8, bombo: 'X.x.X.x.X.x.|X...X...X.x.', aro: '..x...x...x.', palmas: '............|X...X...X...', redoble: '....X...X...|X...X...X...', hierro: 'x...x...x...',
       bajo: 'e1:2! e1 f1:4! e1:2 e1 | g1:4! f1 e1 | e1:2! e1 f1:4! e1:2 e1 | a1:4! bb1 b1 | e1:2! e1 f1:4! e1:2 e1 | g1:4! f1 e1 | c2:6! b1:6 | bb1:6! b1:6',
@@ -1662,7 +1663,7 @@ PISTAS.l5 = {
   ppm: 50, div: 4, eco: 3, dis: [0, .25], vuelta: 1, vol: 1.2,
   can: {
     viento: ['viento', 1.27, 0, ''], cadena: ['cadena', .95, 1, ''], bombo: ['bombo', 1.01, 0, 'ps'], bombb: ['bombo', .76, 0, 'is'], caja: ['caja', 1.41, -1, 'e'], cadenas: ['cadenas', 1.90, 1, 'e'], hierro: ['hierro', 1.61, -1, 'e', -12],
-    bajo: ['bajo', .53, 0, 'pd'], coro: ['coro', 1.01, 0, 'e'], corb: ['coro', .98, 1, 'e'], erke: ['erke', .89, -1, 'e'], quena: ['quenaRota', .67, 1, 'ie'],
+    bajo: ['bajo', .53, 0, 'pd'], coro: ['coro', 1.01, 0, 'e'], corb: ['coro', 1.35, 1, 'e'], erke: ['erke', .89, -1, 'e'], quena: ['quenaRota', .67, 1, 'ie'],
   },
   sec: {
     I: { c: 2, viento: 'c4:24', bombo: 'Xo..........|Xo....Xo....', cadenas: '............|..........o.', bombb: '...Xo....Xo.' },
@@ -1749,8 +1750,8 @@ const ZM = 'f#4:6! a4:2 b4:4 | a4:2 f#4:6 d4:4 | e4:6! g4:2 b4:4 | c#5:2 b4:6 a4
 PISTAS.final = {
   ppm: 54, div: 6, eco: 4, dis: [0, .1], vuelta: 1, vol: 1.25,
   can: {
-    viento: ['viento', .63, 0, ''], grillos: ['grillos', 1.00, 0, ''], bombo: ['bombo', .69, 0, 'ps'], aro: ['aro', 1.00, 1, ''], caja: ['caja', 1.3, -1, 'i'], bordona: ['punteo', 1.13, 0, 'p'], rasg: [RAS, 1.26, -1, ''],
-    punteo: ['punteo', 2.54, 1, 'e'], puntb: ['punteo', 1.56, -1, 'e'], quena: ['quena', .89, 0, 'e'], violin: ['violin', .60, -1, 'e'], charango: ['charango', 1.7, 1, 'ie'],
+    viento: ['viento', .63, 0, ''], grillos: ['grillos', 1.00, 0, ''], bombo: ['bombo', .69, 0, 'ps'], aro: ['aro', 1.00, 1, ''], caja: ['caja', 2.2, -1, 'i'], bordona: ['punteo', 1.13, 0, 'p'], rasg: [RAS, 1.26, -1, ''],
+    punteo: ['punteo', 2.54, 1, 'e'], puntb: ['punteo', 1.56, -1, 'e'], quena: ['quena', .89, 0, 'e'], violin: ['violin', .60, -1, 'e'], charango: ['charango', 3, 1, 'ie'],
   },
   sec: {
     I: { c: 2, v: [.45, .75], viento: 'c4:24', grillos: 'c4:24', punteo: 'd3:2 a3 d4 f#4 d4 a3 | a2:2 e3 a3 c#4 e4:4,', bombo: '............|........o...' },
@@ -1831,7 +1832,7 @@ const ES = { g: 1, p: 0, f: 10500 };
 function espacio(x, y) {
   const dx = x - lx, dy = y - ly, d = hypot(dx, dy), u = min(1, max(0, (d - 160) / 1340)), cerca = min(1, d / 120);
   ES.g = (1 - u) * (1 - u) * 1.2; ES.p = 0; ES.f = 10500 * pow(.24, u);
-  if (d > 1) { const r = atan2(dy, dx) - la, c = cos(r); ES.p = -sin(r) * .85 * cerca; if (c < 0) ES.f *= 1 + .62 * c * cerca; }
+  if (d > 1) { const r = atan2(dy, dx) - la, c = cos(r); ES.p = -sin(r) * .85 * cerca; if (c < 0) ES.f *= 1 + .72 * c * cerca; }
   return ES;
 }
 function saca(v) { const i = voces.indexOf(v); if (i >= 0) voces.splice(i, 1); try { v.s.disconnect(); v.g.disconnect(); if (v.f) v.f.disconnect(); if (v.p) v.p.suelta(); } catch (e) { /* ya estaba suelta */ } }
@@ -1852,6 +1853,7 @@ function enciende(nom, x, y, esp, vol, rate, lazo, ui) {
   if (E) { v.f = cx.createBiquadFilter(); v.f.type = 'lowpass'; v.f.Q.value = .5; v.f.frequency.value = v.fc = E.f; v.p = panear(cx, v.pan = E.p); s.connect(v.f); v.f.connect(g); g.connect(v.p.ent); v.p.sal.connect(busFx); }
   else { s.connect(g); g.connect(busFx); }
   if (lazo) { s.loop = true; g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(gan, t, .09); s.start(t, Math.random() * bs[i].duration * .98); }
+  else if (d.l || d.lz) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gan, t + .012); g.gain.setTargetAtTime(0, v.fin - .3, .07); s.start(t); }      // un continuo tocado suelto entra y sale suave
   else { g.gain.value = gan; s.start(t); }
   s.onended = () => saca(v); voces.push(v); return v;
 }

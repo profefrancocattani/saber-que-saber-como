@@ -223,7 +223,7 @@ static void andar(Pos& p, int i) {   // marcha pesada: siempre tres patas en el 
 static Pos posar(const std::string& f) {
   Pos p; char c = f[0]; int n = f.size() > 1 ? f[1] - '0' : 0;
   if (c == 'w') andar(p, n);
-  if (c == 'a' && n == 0) { p.pe = V3(24, 0, 66); p.pP = 10; p.ca = V3(-47, 0, 71); p.cP = 2; p.nE = 6; p.hP = 14; p.boca = 27; p.llama = 0.55f; p.pie[0] = V3(48, 33, 0); p.pie[1] = V3(44, -33, 0); p.oL = p.oR = 5; p.fase = 5; p.fuego = 1.2f; }
+  if (c == 'a' && n == 0) { p.pe = V3(24, 0, 66); p.pP = 10; p.ca = V3(-47, 0, 71); p.cP = 2; p.nE = 6; p.hP = 14; p.boca = 30; p.llama = 0.80f; p.pie[0] = V3(48, 33, 0); p.pie[1] = V3(44, -33, 0); p.oL = p.oR = 5; p.fase = 5; p.fuego = 1.2f; }
   if (c == 'a' && n == 1) { p.pe = V3(33, 0, 71); p.pP = -4; p.ca = V3(-42, 0, 68); p.nE = 30; p.hP = -7; p.boca = 50; p.llama = 1; p.pie[0] = V3(50, 33, 0); p.pie[1] = V3(46, -33, 0); p.fase = 6; p.fuego = 1.35f; }
   if (c == 'a' && n == 2) { p.pe = V3(23, -7, 81); p.pP = -18; p.pR = 13; p.pY = -12; p.ca = V3(-43, -3, 64); p.cP = -12; p.nE = 22; p.nY = 10; p.hP = 9; p.hR = 13; p.boca = 32; p.pie[0] = V3(57, 53, 121); p.pz[0] = -52; p.gz[0] = 12; p.abre[0] = 1.35f; p.codo[0] = V3(-0.6f, 1.0f, -0.6f); p.pie[1] = V3(36, -29, 0); p.fase = 7; }
   if (c == 'a' && n == 3) { p.pe = V3(37, 4, 58); p.pP = 17; p.pR = -10; p.pY = -8; p.ca = V3(-43, 0, 76); p.cP = 8; p.nE = 22; p.hP = 13; p.hR = -12; p.hY = 5; p.boca = 26; p.pie[0] = V3(88, 21, 0); p.pie[1] = V3(33, -32, 0); p.gz[0] = 2; p.abre[0] = 1.4f; p.oL = 7; p.fase = 8; }
@@ -235,7 +235,7 @@ static Pos posar(const std::string& f) {
     if (n == 0) { p.pe = V3(17, -4, 78); p.pP = -20; p.pR = 9; p.pY = -9; p.ca = V3(-46, 0, 62); p.cP = -12; p.nE = 44; p.hP = -34; p.hR = -20; p.boca = 46; p.pie[0] = V3(50, 42, 24); p.pz[0] = 20; p.fuego = 1.6f; p.ojo = 1.15f; }
     if (n == 1) { p.pe = V3(27, 6, 60); p.pP = 6; p.pR = -13; p.pY = 7; p.ca = V3(-45, 0, 67); p.cR = 5; p.nE = 26; p.hP = 20; p.hR = 16; p.boca = 30; p.pie[0] = V3(38, 40, 0); p.pie[1] = V3(56, -36, 0); p.fuego = 0.62f; p.ojo = 0.9f; }
     if (n == 2) { p.pe = V3(33, 3, 43); p.pP = 13; p.pR = -6; p.ca = V3(-42, 0, 58); p.cP = 8; p.nE = 4; p.hP = 24; p.hR = 22; p.hY = 6; p.boca = 26; p.pie[0] = V3(58, 46, 0); p.pie[1] = V3(60, -42, 0); p.gz[0] = 25; p.gz[1] = -20; p.fuego = 0.34f; p.ojo = 0.7f; }
-    if (n >= 3) { p.pe = V3(32, 2, 37); p.pP = 5; p.pR = -5; p.ca = V3(-40, 0, 32); p.cP = -4; p.nE = -44; p.hP = 9; p.hR = 15; p.hY = 5; p.boca = 17; p.pie[0] = V3(66, 49, 0); p.pie[1] = V3(64, -46, 0); p.pie[2] = V3(-28, 46, 0); p.pie[3] = V3(-30, -46, 0); p.gz[0] = 32; p.gz[1] = -28; p.gz[2] = 40; p.gz[3] = -40; p.cola = V3(-88, 18, 6); p.fuego = n == 3 ? 0.14f : 0.05f; p.ojo = 0; } }
+    if (n >= 3) { p.pe = V3(32, 2, 42); p.pP = 5; p.pR = -5; p.ca = V3(-40, 0, 34); p.cP = -4; p.nE = -52; p.hP = 9; p.hR = 15; p.hY = 5; p.boca = 17; p.pie[0] = V3(66, 49, 0); p.pie[1] = V3(64, -46, 0); p.pie[2] = V3(-28, 46, 0); p.pie[3] = V3(-30, -46, 0); p.gz[0] = 32; p.gz[1] = -28; p.gz[2] = 40; p.gz[3] = -40; p.cola = V3(-88, 18, 6); p.fuego = n == 3 ? 0.14f : 0.05f; p.ojo = 0; } }
   return p;
 }
 
@@ -268,8 +268,11 @@ static void bestia(Model& m, const Pos& p) {
     m.weakPoint("corazon", cb(V3(52, 0, 50)), 12); }
 
   // ----- collar y candado -----
-  if (p.duro) { V3 cc = n0 + nd * 12.5f, ab = norm(V3(0, 0, -0.85f) + cu->C.r * V3(0.45f, 0, 0)); ab = norm(ab - nd * dot(ab, nd)); float R = 21.5f; collar(m, M, cc, frameZ(nd, ab), R);
-    M3 K = rotZ(p.pY + p.nY * 0.5f) * rotX(p.vaiven * 4) * rotY(std::min(12.f, -p.pP * 0.4f)); V3 o = cc + ab * (R + 2.5f) + V3(0, 0, -0.5f) + K * V3(2.8f, 0, -9.4f); o.z = std::max(o.z, 10.f); candado(m, M, o, K, 0); m.light(o + K * V3(14, 5, 9), V3(1, 0.92f, 0.75f), 22, 0.75f); m.weakPoint("candado", o, 9); }
+  if (p.duro) { V3 cc = n0 + nd * (12.5f + (p.nE > -10 ? 7.5f * sat((26 - p.nE) / 26) : 0)), ab = norm(V3(0, 0, -0.85f) + cu->C.r * V3(0.45f, 0, 0)); ab = norm(ab - nd * dot(ab, nd)); float R = 21.5f; collar(m, M, cc, frameZ(nd, ab), R);
+    M3 K = rotZ(p.pY + p.nY * 0.5f) * rotX(p.vaiven * 4) * rotY(std::min(12.f, -p.pP * 0.4f)); V3 o = cc + ab * (R + 2.5f) + V3(0, 0, -0.5f) + K * V3(2.8f, 0, -9.4f); o.z = std::max(o.z, 10.f);
+    V3 o0 = o, ad = cu->C.r * V3(1, 0, 0); for (int j = 0; j < 40 && cu->casco(cu->rest(o)) < 6.4f; j++) o += ad;   // siempre por fuera de la reja
+    if (len(o - o0) > 3) { V3 a = cc + ab * (R + 1) + nd * 4, b = o + K * V3(0, 0, 21), d = b - a; int ne = std::max(1, (int)std::lround(len(d) / 7.f)); std::vector<V3> v; for (int j = 0; j <= ne; j++) v.push_back(a + d * ((float)j / ne)); m.group(); m.use(M.HIE); for (int j = 0; j < ne; j++) { V3 e = norm(v[j + 1] - v[j]); V3 w = norm(cross(e, V3(0.2f, 1, 0.1f))); if (j & 1) w = cross(w, e); eslabon(m, (v[j] + v[j + 1]) * 0.5f, e, w, 2.0f, 2.6f, 1.3f); } }
+    candado(m, M, o, K, 0); m.light(o + K * V3(14, 5, 9), V3(1, 0.92f, 0.75f), 22, 0.75f); m.weakPoint("candado", o, 9); }
 
   // ----- patas -----
   for (int i = 0; i < 4; i++) { bool del = i < 2; float sd = i & 1 ? -1.f : 1.f, g = del ? 1 : 0.92f, ab = p.abre[i]; int se = 1000 + i * 50; M3 PZ = rotZ(p.gz[i] + (del ? p.pY : p.cY) * 0.6f) * rotY(p.pz[i]); V3 pie = p.pie[i], mu, co, ho;
@@ -287,7 +290,7 @@ static void bestia(Model& m, const Pos& p) {
     m.group(1); m.use(M.MECHA); V3 atr = del ? cu->C.r * V3(-1, 0, 0) : cu->P.r * V3(-1, 0, 0); V3 hb = del ? co : mu; for (int j = 0; j < 3; j++) { V3 b = hb + V3(0, sd * (j - 1) * 4, 5 - j * 3.f); racimo(m, b, norm(atr + V3(0, sd * (j - 1) * 0.3f, -0.45f - 0.25f * j)), del ? 18 + 4 * hash1(se + j) : 14, 2.6f, se + j); }
     // grillete con la cadena cortada
     V3 a = del ? co : mu, b = del ? mu : pie + PZ * V3(-2, 0, 7), x = norm(b - a), c = del ? mix(a, b, 0.78f) : mix(a, b, 0.45f); float R = del ? 11.8f : 10.0f; grillete(m, M, c, x, V3(0, sd, 0), R);
-    std::vector<V3> v{c + frameZ(x, V3(0, sd, 0)) * V3(R + 1.5f, 0, 0) + atr * 2}; V3 caida = norm(V3(atr.x * 0.25f + p.vaiven * 0.04f, sd * 0.35f, -1)); for (int j = 0; j < 4; j++) { V3 q = v.back(), dd = caida; if (q.z - 8.6f < 2.4f) dd = norm(V3(atr.x * 0.8f, sd * 0.7f, (2.4f - q.z) / 8.6f)); v.push_back(q + dd * 8.6f); } m.group(); cadena(m, v, V3(0.3f, sd, 0.2f), 2.6f, 3.0f, 1.35f);
+    std::vector<V3> v{c + frameZ(x, V3(0, sd, 0)) * V3(R + 1.5f, 0, 0) + atr * 2}; V3 caida = norm(V3(atr.x * 0.25f + p.vaiven * 0.04f, sd * 0.35f, -1)); for (int j = 0; j < 4; j++) { V3 q = v.back(), dd = caida; if (q.z - 8.6f < 3.6f) dd = norm(V3(atr.x * 0.8f, sd * 0.7f, (3.6f - q.z) / 8.6f)); v.push_back(q + dd * 8.6f); } m.group(); cadena(m, v, V3(0.3f, sd, 0.2f), 2.6f, 3.0f, 1.35f);
   }
 
   // ----- cabeza -----
@@ -349,18 +352,18 @@ static void bestia(Model& m, const Pos& p) {
 static void restos(Model& m, int n) {   // hierros, canias y hojas que quedan sobre la brea. n = 5, 6, 7
   Mats M = materiales(m); float t = (n - 5) * 0.5f; auto P = [&](V3 a, V3 b) { return mix(a, b, t); }; auto D = [&](V3 a, V3 b) { return norm(mix(a, b, t)); };
   // rejilla caida sobre el monton de ceniza
-  { V3 c = P(V3(24, -6, 18), V3(-6, -10, 6.4f)); M3 F = frameZ(D(V3(0.85f, 0.1f, 0.5f), V3(0.62f, 0.10f, 1)), V3(0, 1, 0)); m.group(0.5f); m.use(M.REJ); m.custom(c, 23, [=](V3 q) { V3 l = F.inv(q - c); float d = std::max(std::fabs(caja2(l.x, l.y, 17, 12, 7)) - 1.6f, std::fabs(l.z) - 1.9f); d = std::min(d, capd(l, V3(0, -12, 0), V3(0, 12, 0), 1.7f, 1.7f)); for (int i = -1; i <= 1; i++) d = std::min(d, capd(l, V3(-16, i * 6.f, 0), V3(16, i * 6.f, 0), 1.35f, 1.35f)); return d; }); }
+  { V3 c = P(V3(24, -6, 18), V3(-6, -10, 6.2f)); M3 F = frameZ(D(V3(0.85f, 0.1f, 0.5f), V3(0.32f, 0.08f, 1)), V3(0, 1, 0)); m.group(0.5f); m.use(M.REJ); m.custom(c, 23, [=](V3 q) { V3 l = F.inv(q - c); float d = std::max(std::fabs(caja2(l.x, l.y, 17, 12, 7)) - 1.6f, std::fabs(l.z) - 1.9f); d = std::min(d, capd(l, V3(0, -12, 0), V3(0, 12, 0), 1.7f, 1.7f)); for (int i = -1; i <= 1; i++) d = std::min(d, capd(l, V3(-16, i * 6.f, 0), V3(16, i * 6.f, 0), 1.35f, 1.35f)); return d; }); }
   m.group(1.5f); ceniza(m, P(V3(24, -6, 6), V3(10, -8, 2.0f)), P(V3(13, 18, 10), V3(13, 22, 5.6f)), n == 5 ? 0.9f : (n == 6 ? 0.75f : 0.6f), n);
   // collar volcado y candado abierto
-  { V3 ax = D(V3(0.75f, 0.35f, 0.62f), V3(0.10f, 0.14f, 1)); collar(m, M, P(V3(8, 31, 17), V3(-7, 37, 3.6f)), frameZ(ax, V3(1, 0.3f, 0)), 19); }
-  candado(m, M, P(V3(40, 24, 11), V3(22, 27, 5.8f)), rotZ(mixf(12, 24, t)) * rotY(-mixf(18, 68, t)) * rotX(mixf(6, 14, t)), 70);
+  { V3 ax = D(V3(0.75f, 0.35f, 0.62f), V3(0.05f, 0.05f, 1)); collar(m, M, P(V3(8, 31, 17), V3(-7, 37, 5.0f)), frameZ(ax, V3(1, 0.3f, 0)), 19); }
+  candado(m, M, P(V3(40, 24, 11), V3(24, 25, 5.4f)), rotZ(mixf(12, 28, t)) * rotY(-mixf(18, 80, t)) * rotX(mixf(6, 4, t)), mixf(70, 18, t));
   // canias
   struct K { V3 a5, d5, a7, d7; float L, R; int tipo; }; static const K ks[] = {{{-14, -16, 14}, {-0.3f, -0.7f, 0.65f}, {-12, -30, 4.5f}, {-0.15f, -1, 0.10f}, 27, 2.6f, 2}, {{-20, 10, 17}, {-0.2f, 0.25f, 1}, {-16, 4, 5}, {-0.1f, 0.95f, 0.12f}, 30, 2.4f, 0}, {{2, -27, 11}, {0.1f, -0.8f, 0.45f}, {8, -37, 4}, {0.35f, -1, 0.06f}, 20, 2.5f, 1}, {{-12, 26, 12}, {-0.2f, 0.8f, 0.6f}, {-15, 40, 4}, {0.1f, 1, 0.08f}, 22, 2.4f, 3}, {{12, 40, 6}, {0.3f, 0.9f, 0.3f}, {13, 44, 3}, {0.4f, 1, 0.04f}, 17, 2.3f, 2}};
   int i = 0; for (auto& k : ks) { cania(m, M, P(k.a5, k.a7), D(k.d5, k.d7), k.L, k.R, k.tipo, i + 60, 1.5f); i++; }
   // cadenas y grilletes
   auto vibora = [&](V3 o, V3 d, int k, float amp, float fa) { std::vector<V3> v; V3 s = norm(cross(V3(0, 0, 1), d)); for (int j = 0; j <= k; j++) v.push_back(o + d * (j * 8.4f) + s * (amp * std::sin(j * 0.9f + fa))); return v; };
   m.group(1.2f); m.use(M.HIE); cadena(m, vibora(V3(20, -22, 5.2f), norm(V3(0.10f, -1, -0.03f)), 5, 3.5f, 0.4f), V3(0, 0, 1), 2.8f, 3.2f, 1.5f); m.group(1.2f); cadena(m, vibora(V3(-2, 14, 5.8f), norm(V3(0.2f, 1, -0.03f)), 5, 3.0f, 2.0f), V3(0, 0, 1), 2.8f, 3.2f, 1.5f);
-  grillete(m, M, P(V3(24, -42, 9), V3(18, -47, 4.4f)), D(V3(0.5f, 0.6f, 0.6f), V3(0.2f, 0.12f, 1)), V3(1, 0, 0), 9.5f); grillete(m, M, P(V3(10, 53, 9), V3(6, 57, 4.2f)), D(V3(0.6f, -0.5f, 0.6f), V3(0.15f, -0.2f, 1)), V3(1, 0, 0), 9.0f);
+  grillete(m, M, P(V3(24, -42, 9), V3(18, -47, 5.2f)), D(V3(0.5f, 0.6f, 0.6f), V3(0.08f, 0.05f, 1)), V3(1, 0, 0), 9.5f); grillete(m, M, P(V3(10, 53, 9), V3(6, 57, 5.0f)), D(V3(0.6f, -0.5f, 0.6f), V3(0.06f, -0.08f, 1)), V3(1, 0, 0), 9.0f);
   // machetes sueltos
   Bone W; std::vector<Hoja> h; static const float hy[7] = {-15, -28, 7, 33, -52, 14, 47}, hx[7] = {24, 12, 26, 24, 8, -3, 20}, ha[7] = {20, -50, 70, -25, 110, 160, 65}; for (int j = 0; j < 7; j++) { V3 d(std::sin(rad(ha[j])), std::cos(rad(ha[j])), 0.10f + 0.25f * (1 - t)); h.push_back(hoja(W, V3(hx[j], hy[j], 5.0f), d, V3(0.35f, 0, 1), 13 - j * 0.6f, 3.1f)); } machetes(m, h);
 }

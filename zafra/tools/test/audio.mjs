@@ -93,6 +93,28 @@ export const GRUPOS = {
 for (const e of ESP) GRUPOS[e] = ACC.map(a => e + '_' + a).join(' ');
 for (const k in GRUPOS) GRUPOS[k] = GRUPOS[k].split(' ');
 
+// Terminan de golpe a propósito: la carga y la cuerda se cortan con el disparo, la viuda muerde las sílabas, los otros son chasquidos
+const CORTE = /^(farol_carga|fija|viuda_|ui_mover|chispazo|cambio)/;
+
+// ¿Se distinguen las especies con los ojos cerrados? Huella de cada voz: 14 bandas, forma en el tiempo, aspereza y temblor
+function huella(b, sr) {
+  const N = 1024, B = new Float64Array(14), env = []; let lg = 0, pl = 0, cu = 0;
+  for (let c = 0; c < b.length; c += 256) { const P = espectro(b, c, N); let e = 0; for (let i = 2; i < P.length; i++) { const f = i * sr / N, k = Math.floor(14 * Math.log(f / 60) / Math.log(11000 / 60)); if (k >= 0 && k < 14) B[k] += P[i]; e += P[i]; lg += Math.log(P[i] + 1e-14); pl += P[i]; cu++; } env.push(Math.sqrt(e)); }
+  const mB = Math.max(...B), v = [...B].map(x => Math.max(-40, 10 * Math.log10(x / mB + 1e-9)) / 8), mE = Math.max(...env);
+  for (let k = 0; k < 8; k++) { const a = env.slice(k * env.length / 8 | 0, Math.max(1, (k + 1) * env.length / 8 | 0)); v.push(Math.max(-30, dB(a.reduce((x, y) => x + y, 0) / a.length / mE)) / 10); }
+  const med = env.reduce((x, y) => x + y, 0) / env.length, fr = sr / 256;      // temblor de volumen entre 3 y 40 vibraciones por segundo
+  for (const f of [3, 5, 8, 13, 21, 34]) { let c = 0, z = 0; env.forEach((x, i) => { const w = (x - med) * (.5 - .5 * Math.cos(2 * Math.PI * i / env.length)); c += w * Math.cos(2 * Math.PI * f * i / fr); z += w * Math.sin(2 * Math.PI * f * i / fr); }); v.push(Math.min(2.5, Math.hypot(c, z) / env.length / med * 12)); }
+  v.push(Math.log10(Math.exp(lg / cu) / (pl / cu) + 1e-8) / 1.2, b.length / sr); return v;
+}
+function especies(I, sr, fallas) {
+  console.log('\nespecies: par más parecido en cada acción (la referencia es la distancia entre variantes de una misma especie)');
+  const H = {}, D = (a, b) => Math.sqrt(a.reduce((t, x, i) => t + (x - b[i]) ** 2, 0)); let igual = [];
+  for (const e of ESP) for (const a of ACC) H[e + '_' + a] = I.BANCO[e + '_' + a].map(s => huella(I.muestras(s), sr));
+  for (const e of ESP) for (const a of ['dolor', 'muere']) { const h = H[e + '_' + a]; for (let i = 1; i < h.length; i++) igual.push(D(h[0], h[i])); }
+  const ref = igual.reduce((a, b) => a + b, 0) / igual.length; console.log(`  referencia ${ref.toFixed(2)} (máxima ${Math.max(...igual).toFixed(2)})`);
+  for (const a of ACC) { let p = [1e9]; for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) for (const x of H[ESP[i] + '_' + a]) for (const y of H[ESP[j] + '_' + a]) { const d = D(x, y); if (d < p[0]) p = [d, ESP[i], ESP[j]]; } console.log(`  ${a.padEnd(6)} ${p[1]} / ${p[2]}: ${p[0].toFixed(2)}, ${(p[0] / ref).toFixed(1)} veces la referencia`); if (p[0] < ref * 1.3) fallas.push(`${a}: ${p[1]} y ${p[2]} se confunden`); }
+}
+
 function hoja(nombre, items, sr) { // items: [{t, b, m}]
   const CW = 300, CH = 216, COL = Math.min(4, items.length), FIL = Math.ceil(items.length / COL), L = new Lienzo(COL * CW + 8, FIL * CH + 8);
   items.forEach(({ t, b, m }, i) => {
@@ -123,12 +145,12 @@ function principal() {
     for (const n of noms) {
       if (!I.BANCO[n]) continue;
       I.BANCO[n].forEach((s, v) => {
-        const b = I.muestras(s), m = medir(b, sr), lz = !!I.FX[n]?.l;
+        const b = I.muestras(s), m = medir(b, sr), lz = !!(I.FX[n]?.l || I.FX[n]?.lz);
         console.log(`${n.padEnd(20)} ${v + 1}/${I.BANCO[n].length} ${m.dur.toFixed(2).padStart(6)} ${m.util.toFixed(2).padStart(5)} ${m.pico.toFixed(2).padStart(5)} ${dB(m.rms).toFixed(1).padStart(5)} ${dB(m.max50).toFixed(1).padStart(5)} ${m.cen.toFixed(0).padStart(5)} ${(m.grave * 100).toFixed(0).padStart(4)}% ${(m.medio * 100).toFixed(0).padStart(4)}% ${(m.agudo * 100).toFixed(0).padStart(4)}% ${m.plano.toExponential(0).padStart(7)} ${(I.TIEMPO[n] / I.BANCO[n].length).toFixed(1).padStart(5)}`);
         if (!(m.pico > .01) || !isFinite(m.rms)) fallas.push(`${n}: mudo o roto`);
         if (m.pico > .98) fallas.push(`${n}: pico ${m.pico.toFixed(3)}`);
         if (Math.abs(m.dc) > .01) fallas.push(`${n}: continua ${m.dc.toFixed(3)}`);
-        if (!lz) { if (m.ini > .02) fallas.push(`${n}: clic al inicio ${m.ini.toFixed(3)}`); if (m.fin > .004) fallas.push(`${n}: clic al final ${m.fin.toFixed(3)}`); const q = m.env.slice(-4, -1); if (Math.max(...q) > Math.max(...m.env) * .1) aviso.push(`${n}: cola cortada (${dB(Math.max(...q) / Math.max(...m.env)).toFixed(0)} dB al final)`); }
+        if (!lz) { if (m.ini > .02) fallas.push(`${n}: clic al inicio ${m.ini.toFixed(3)}`); if (m.fin > .004) fallas.push(`${n}: clic al final ${m.fin.toFixed(3)}`); const q = m.env.slice(-4, -1); if (Math.max(...q) > Math.max(...m.env) * .1 && !CORTE.test(n)) aviso.push(`${n}: cola cortada (${dB(Math.max(...q) / Math.max(...m.env)).toFixed(0)} dB al final)`); }
         else { let salto = 0, tipico = 0; for (let i = 1; i < b.length; i++) tipico = Math.max(tipico, Math.abs(b[i] - b[i - 1])); salto = Math.abs(b[0] - b[b.length - 1]); if (salto > tipico) fallas.push(`${n}: salto en la costura`); }
         if (v === 0 || sel.length) items.push({ t: n + (I.BANCO[n].length > 1 ? ` ${v + 1}/${I.BANCO[n].length}` : ''), b, m });
         if (ops.includes('--wav')) wav(path.join(SALIDA, `fx_${n}_${v + 1}.wav`), [b], sr);
@@ -136,9 +158,11 @@ function principal() {
     }
     if (items.length && !ops.includes('--sin-hoja')) console.log('hoja', hoja(g, items, sr));
   }
+  if (!sel.length) especies(I, sr, fallas);
   const fxMs = Object.entries(I.TIEMPO).filter(([n]) => I.FX[n]).reduce((a, [, t]) => a + t, 0), seg = Object.entries(I.BANCO).filter(([n]) => I.FX[n]).reduce((a, [, l]) => a + l.reduce((x, s) => x + I.muestras(s).length, 0), 0) / sr;
   console.log(`\nefectos: ${Object.keys(I.FX).length}, ${seg.toFixed(1)} s de sonido en ${fxMs.toFixed(0)} ms (primera pasada en frío: ${frio.toFixed(0)} ms con instrumentos). Memoria total ${(bytes / 1048576).toFixed(2)} MB`);
   if (bytes > 14 * 1048576) fallas.push('más de 14 MB'); if (frio > 2500) fallas.push('más de 2,5 s de cálculo');
+  console.log('pasos más largos (ms): ' + Object.entries(I.PASO).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([n, t]) => `${n} ${t.toFixed(1)}`).join(', '));
   // tandas cortas: ¿prepare(ms) respeta el límite?
   for (const ms of [4, 8, 16]) { const S = cargar(), ds = []; let ant = 0; while (!S.ready) { const a = performance.now(), p = S.prepare(ms); ds.push(performance.now() - a); if (p < ant - 1e-9) fallas.push('el progreso retrocede'); ant = p; } ds.sort((a, b) => a - b); console.log(`prepare(${ms}): ${ds.length} llamadas, mediana ${ds[ds.length >> 1].toFixed(1)} ms, p95 ${ds[ds.length * .95 | 0].toFixed(1)}, peor ${ds[ds.length - 1].toFixed(1)}`); }
   for (const a of aviso) console.log('aviso:', a);

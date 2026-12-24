@@ -4,11 +4,11 @@
 using namespace sc;
 static void build(Model& m, const std::string& f, float) {
   // pose del arma: pixel del eje a la altura del tambor, distancia, giro, cabeceo, ladeo
-  float px = 246, py = 227, dx = 40, yaw = 4.5f, pit = 6, rol = 6, mart = 40; V3 codo(28, -23, -25); bool amart = false, fuego = false;
+  float px = 246, py = 232, dx = 38.2f, yaw = 4.5f, pit = 6, rol = 6, mart = 40; V3 codo(28, -24.2f, -24.4f); bool amart = false, fuego = false;
   if (f == "f0") { py = 222; dx = 38.2f; pit = 11; mart = 0; fuego = true; }
   if (f == "f1") { py = 201; dx = 36.4f; pit = 32; mart = 0; yaw = 7; rol = 10; codo = V3(26, -22, -24); }
   if (f == "f2") { py = 213; dx = 38.2f; pit = 18; mart = 0; yaw = 5.5f; rol = 8; codo = V3(27, -22, -25); }
-  if (f == "c0") { py = 222; dx = 39.2f; pit = 10; mart = 14; rol = 11; amart = true; }
+  if (f == "c0") { py = 232; dx = 37.8f; pit = 8; mart = 14; rol = 11; amart = true; }
   Bone W; W.r = rotZ(yaw) * rotY(-pit) * rotX(rol); W.o = enPixel(px, py, dx); auto w = [&](float x, float y, float z) { return W(x, y, z); }; auto D = [&](float x, float y, float z) { return W.dir(V3(x, y, z)); };
   auto loc = [W](V3 q) { return W.r.inv(q - W.o); };
 
