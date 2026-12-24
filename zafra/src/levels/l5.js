@@ -33,7 +33,7 @@ NIVEL({
     // =====================================================================
     // 1. la escotilla y la nave de los nichos (z 96 a 0)
     // =====================================================================
-    const esco = M.sec('escotilla', [[640, 4192], [704, 4128], [896, 4128], [960, 4192], [960, 4352], [896, 4416], [704, 4416], [640, 4352]], { f: 96, c: 232, l: 128 });
+    const esco = M.sec('escotilla', [[640, 4192], [704, 4128], [896, 4128], [960, 4192], [960, 4352], [896, 4416], [704, 4416], [640, 4352]], { f: 96, c: 232, l: 150 });
     igual(esco, 'escotilla_l', M.ngon(752, 4272, 88, 8, 22.5), { l: 206 });
     M.pared([640, 4192], [640, 4352], { tex: 'TABLAS' });
     M.sec('raices0', rect(960, 4208, 112, 128), { f: 96, c: 216, w: 'RAICES', l: 120 });
@@ -62,7 +62,7 @@ NIVEL({
     M.sec('vano_n', rect(2368, 4128, 32, 112), { f: 0, c: 112, w: 'PIEDRA' });
     M.sec('paso_n', [[2400, 4128], [2400, 4240], [2560, 4256], [2608, 4208], [2592, 3984], [2464, 3984], [2464, 4128]], { c: 144, w: 'RAICES', l: 116 });
     const vest = M.sec('vestibulo', [[2400, 3644], [2432, 3612], [2688, 3612], [2736, 3660], [2736, 3936], [2688, 3984], [2400, 3984]], { c: 192, l: 136 });
-    igual(vest, 'vestibulo_l', M.ngon(2656, 3808, 72, 8, 22.5), { l: 208, fx: 'fuego' });
+    igual(vest, 'vestibulo_l', M.ngon(2536, 3776, 88, 8, 22.5), { l: 208, fx: 'fuego' });
 
     // =====================================================================
     // 2. el pozo: pasarela en espiral de z 0 a -384
@@ -131,10 +131,10 @@ NIVEL({
     M.escalera('subec', 3424, 2512, 'o', 6, { ...CEL, ancho: 96, dz: -16, z0: -272, wl: 'ESCALON_P', l: 104 });
     // lado: 1 celdas del norte, -1 celdas del sur
     const celda = (id, x, lado, p = {}) => { const y = lado > 0 ? 2640 : 2208, r = (a, h) => lado > 0 ? y + a : y - a - h, P = { f: -384, c: -256, ft: 'LAJA', w: 'PIEDRA', l: 88 };
-      M.sec(id, rect(x, r(24, 144), 160, 144), { ...P, l: 72, ...p });
+      M.sec(id, rect(x, r(32, 136), 160, 136), { ...P, l: 72, ...p });
       M.sec(id + 'm', rect(x + 16, r(0, 8), 128, 8), P);
-      M.sec(id + 'v', rect(x + 112, r(8, 16), 32, 16), { ...P, f: -352, wl: 'PIEDRA' }); M.linea([x + 112, r(16, 0)], [x + 144, r(16, 0)], { tex: 'REJA', alto: 96, bala: false });
-      M.puerta(id + 'p', rect(x + 16, r(8, 16), 96, 16), { f: -384, ft: 'LAJA', tex: 'REJA', modo: 'accion', espera: 0, tag: 'rejas' }); };
+      M.sec(id + 'v', rect(x + 112, r(8, 24), 32, 24), { ...P, f: -352, c: -296, wl: 'PIEDRA' }); M.linea([x + 112, r(16, 0)], [x + 144, r(16, 0)], { tex: 'REJA', alto: 56, bala: false });
+      M.puerta(id + 'p', rect(x + 16, r(8, 24), 96, 24), { f: -384, ft: 'LAJA', tex: 'REJA', modo: 'accion', espera: 0, tag: 'rejas' }); };
     celda('cn1', 3440, 1); celda('cn2', 3632, 1); celda('cs1', 3248, -1); celda('cs2', 3440, -1, { l: 184 }); celda('cs3', 3632, -1);
     M.sec('boquete', [[3600, 2072], [3632, 2064], [3632, 2136], [3600, 2128]], { f: -384, c: -304, ft: 'TIERRA', l: 100 });
     for (const [x, y] of [[3376, 2288], [3680, 2352], [3824, 2288]]) columna(rect(x, y, 48, 48), 'PIEDRA');
@@ -181,8 +181,9 @@ NIVEL({
     // 6. la antesala (z -416)
     // =====================================================================
     M.sec('umbral_v', rect(2496, 2516, 128, 48), { f: FP, c: -256, w: 'PIEDRA', l: 152 });
-    M.puerta('verdin', rect(2496, 2492, 128, 24), { f: FP, tex: 'PUERTA_VERDIN', llave: 'verdin', espera: 0 });
+        M.puerta('verdin', rect(2496, 2492, 128, 24), { f: FP, tex: 'PUERTA_VERDIN', llave: 'verdin', espera: 0 });
     M.sec('umbral_a', rect(2496, 2460, 128, 32), { f: -400, c: -256, w: 'PIEDRA', l: 128 });
+    M.puerta('reja_v', rect(2496, 2460, 128, 24), { f: -400, tex: 'REJA', modo: 'accion', espera: 0 });
     const ant = M.sec('antesala', [[2384, 2112], [2464, 2032], [2656, 2032], [2736, 2112], [2736, 2380], [2656, 2460], [2464, 2460], [2384, 2380]], { f: -416, c: -240, w: 'PIEDRA', l: 140 });
     igual(ant, 'antesala_l', M.ngon(2560, 2256, 104, 12), { l: 216, fx: 'fuego' });
     for (const [id, x] of [['al_o', 2336], ['al_e', 2736]]) M.sec(id, rect(x, 2176, 48, 160), { f: -408, c: -304, ft: 'TABLON', w: 'TABLAS', l: 180 });
@@ -191,14 +192,14 @@ NIVEL({
     // 7. la guarida
     // =====================================================================
     const G = [2560, 1024], RG = 960, FG = -448;
-    const gui = M.sec('guarida', rueda(G, RG), { f: FG, c: -16, l: 126 });
-    igual(gui, 'guarida1', rueda(G, 736), { c: 48, l: 142 });
-    igual(gui, 'guarida2', rueda(G, 336), { c: 112, ft: 'LAJA', l: 184 });
+    const gui = M.sec('guarida', rueda(G, RG), { f: FG, c: -16, l: 156 });
+    igual(gui, 'guarida1', rueda(G, 736), { c: 48, l: 176 });
+    igual(gui, 'guarida2', rueda(G, 336), { c: 112, ft: 'LAJA', l: 218 });
     // melaza contra la pared: baja 16 y quema
     for (const [id, a, b] of [['mel_a', 37.5, 67.5], ['mel_b', 157.5, 202.5], ['mel_c', 292.5, 322.5]]) igual(gui, id, gajo(G, 832, RG, a, b), { f: FG - 16, ft: 'MELAZA', liq: true, dmg: 8, wl: 'ROCA', l: 200, fx: 'pulso' });
     // cuatro repisas con munición: ahí no llega la onda del piso
     for (const [id, a, b] of [['rep_e', -7.5, 22.5], ['rep_no', 112.5, 142.5], ['rep_so', 217.5, 247.5], ['rep_se', 322.5, 337.5]]) igual(gui, id, gajo(G, 832, RG, a, b), { f: FG + 40, ft: 'LOSA', wl: 'PIEDRA', l: 206 });
-    for (let i = 0; i < 6; i++) columna(M.ngon(...pt(G, 520, 30 + 60 * i), 72, 8, 22.5), i % 2 ? 'RAICES' : 'ROCA');
+    for (let i = 0; i < 6; i++) columna(M.ngon(...pt(G, 520, 60 * i), 72, 8, 22.5), i % 2 ? 'RAICES' : 'ROCA');
     for (const g of [-37.5, 22.5, 82.5, 97.5, 142.5, 202.5, 262.5]) M.pared(pt(G, RG, g), pt(G, RG, g + 15), { tex: 'RAICES' });
     M.sec('paso_g', rect(2496, 1976, 128, 56), { f: -432, c: -304, w: 'PIEDRA' });
     M.puerta('porton', rect(2496, 1992, 128, 24), { f: -432, tex: 'PORTON', espera: 4 });
@@ -230,7 +231,7 @@ function poblar({ M, dif, pon, pt, POZO, G, FP, FG }) {
   M.inicio(720, 4272, 0);
 
   // ---------- 1. escotilla y nave ----------
-  pon('tableta', [[1010, 4272], [1060, 4272], [1200, 4240], [1200, 4150]]);
+  pon('chapita', [[1010, 4272], [1060, 4272], [1200, 4240], [1200, 4150]]);
   M.cosa('guarapo', 720, 4176);
   pon('peon', [[2060, 4190, 180, { patrulla: [[2060, 4190], [1480, 4190]] }], [2300, 3920, 180, { min: 1, patrulla: [[2300, 3920], [1500, 3920]] }], [2060, 4048, 180, { min: 3 }]]);
   pon('cenizo', [[2290, 4200, 180, llega('nave')], [2290, 3900, 180, llega('nave')], [1450, 3900, 0, llega('nave', { min: 1 })], [1450, 4200, 0, llega('nave', { min: 3 })]]);
@@ -243,28 +244,28 @@ function poblar({ M, dif, pon, pt, POZO, G, FP, FG }) {
   M.cosa('guardamonte', 1424, 4364); M.cosa('centella_c', 1552, 4364); M.cosa('vela', 1408, 4300); M.cosa('sombrero', 1530, 4310);
 
   // ---------- vestíbulo y pozo ----------
-  M.cosa('fogon', 2656, 3808);
-  M.cosa('remaches_c', 2448, 3672); M.cosa('metralla', 2448, 3720); M.cosa('balas', 2448, 3768); M.cosa('guarapo', 2700, 3660, { max: 0 }); M.cosa('locro', 2690, 3950, { max: 0 });
+  M.cosa('fogon', 2530, 3770); M.cosa('locro', 2560, 3650);
+  M.cosa('remaches_c', 2448, 3672); M.cosa('metralla', 2448, 3720); M.cosa('balas', 2448, 3768); M.cosa('guardamonte', 2470, 3850); M.cosa('locro', 2690, 3950, { max: 0 });
   pon('capataz', [esp(11, 100), esp(14, 60, { min: 1 }), esp(17, 20, { min: 2 })]);
-  pon('luzmala', [esp(5, 60), esp(12, 90, { min: 1 }), esp(15, 45, { min: 3 })]);
-  pon('quemado', [esp(8, 60, llega('trepan')), [3104, 3072, 180, llega('trepan', { min: 1, z: -96 })]]);
-  M.zona(M.rect(2816, 3264, 256, 256), { accion: [['despertar', 'trepan'], ['mensaje', 'Suben corriendo por la pasarela', 3]] });
-  pon('balas', [esp(4, 0), esp(13, 0)]); M.cosa('centella', ...esp(12, 0).slice(0, 2), { z: -192 }); M.cosa('guarapo', ...esp(15, 0).slice(0, 2), { z: -240 });
+  pon('luzmala', [esp(12, 90), esp(5, 60, { min: 2 }), esp(15, 45, { min: 3 })]);
+  aviso(2816, 3264, 256, 256, 'Hay faroles del otro lado del pozo. Usá los parapetos', 4);
+  M.cosa('remaches', ...esp(4, 0).slice(0, 2), { z: -64 }); M.cosa('metralla', ...esp(13, 0).slice(0, 2), { z: -208 }); M.cosa('centella', ...esp(12, 0).slice(0, 2), { z: -192 }); M.cosa('guarapo', ...esp(15, 0).slice(0, 2), { z: -240 });
   M.cosa('vale', ...pt(POZO, 256, -30), { z: -120 });
   // el fondo se puebla cuando se vuelve con la ficha
-  pon('almamula', [[2560, 3330, 270, llega('fondo', { z: FP, min: 1 })]]);
-  pon('cenizo', [[2300, 3072, 0, llega('fondo', { z: FP })], [2690, 3320, 270, llega('fondo', { z: FP })], [2400, 2820, 0, llega('fondo', { z: FP, min: 1 })], [2300, 3180, 0, llega('fondo', { z: FP, min: 3 })]]);
-  pon('luzmala', [[2470, 3250, 270, llega('fondo', { z: FP })], [2620, 3230, 270, llega('fondo', { z: FP, min: 1 })]]);
+  M.cosa('viuda', 2560, 3330, { ang: 270, ...llega('fondo', { z: FP }) });
+  pon('cenizo', [[2300, 3072, 0, llega('fondo', { z: FP })], [2690, 3320, 270, llega('fondo', { z: FP })], [2300, 3180, 0, llega('fondo', { z: FP, min: 3 })]]);
+  pon('luzmala', [[2150, 2670, 0, { z: FP, min: 1 }], [2620, 3230, 270, llega('fondo', { z: FP })]]);
   pon('quemado', [[2330, 2970, 0, llega('fondo', { z: FP, min: 2 })], [2460, 3330, 0, llega('fondo', { z: FP, min: 3 })]]);
-  M.zona(M.rect(2848, 2688, 96, 128), { si: 'ficha:verdin', accion: [['temblor', 1], ['mensaje', 'La cadena grande se mueve sola', 4], ['despertar', 'fondo']] });
+  M.zona(M.rect(2230, 2700, 660, 560), { si: 'ficha:verdin', accion: [['temblor', 1], ['mensaje', 'Alguien llora al lado de la cadena grande', 4], ['despertar', 'fondo']] });
+  M.alMorir('fondo', [['sonido', 'cadena'], ['abrir', 'reja_v', 'queda'], ['mensaje', 'Afloja la cadena y se levanta la reja del sur', 4]]);
   pon('locro', [[2560, 3000]], { z: FP }); pon('balas', [[2840, 3200]], { z: FP });
 
   // ---------- 3. cadenas ----------
   M.cosa('almamula', 4080, 3440, { ang: 180, emboscada: true }); M.cosa('almamula', 3300, 3440, { ang: 0, min: 3, emboscada: true });
   pon('capataz', [[3480, 3616, 270], [3800, 3616, 270, { min: 1 }]], { z: -32 });
   pon('peon', [[3560, 2990, 180], [4060, 3050, 180, { min: 1 }]]);
-  pon('quemado', [[4100, 3560, 180, { min: 2 }], [3800, 3264, 180, { min: 2, emboscada: true }]]);
-  M.cosa('melaza', 3552, 3264); M.cosa('remaches', 3860, 3616, { z: -32 }); M.cosa('locro', 3200, 3590, { z: -80, max: 0 }); M.cosa('metralla', 4120, 3000); M.cosa('guarapo', 4100, 3600);
+  pon('quemado', [[4140, 3500, 180], [4100, 3560, 180, { min: 2, emboscada: true }], [3560, 3380, 180, { min: 2, emboscada: true }]]);
+  M.cosa('melaza', 3552, 3264); M.cosa('remaches', 3860, 3616, { z: -32 }); M.cosa('locro', 3200, 3590, { z: -80, max: 0 }); M.cosa('metralla', 4120, 3000); M.cosa('guarapo', 4100, 3600); M.cosa('guarapo', 3300, 2920);
   // rincón 2: el cuarto de los ganchos
   M.cosa('vale', 3552, 3776); M.cosa('centella', 3488, 3776); M.cosa('mate', 3616, 3776); M.cosa('zurron', 3488, 3712);
 
@@ -273,33 +274,32 @@ function poblar({ M, dif, pon, pt, POZO, G, FP, FG }) {
   M.cosa('cenizo', 3480, 2470, { ang: 0 }); M.cosa('cenizo', 3640, 2470, { ang: 0, min: 1 }); pon('peon', [[3330, 2300, 0], [3860, 2420, 90, { min: 2 }]]);
   M.cosa('capataz', 3640, 2560, { z: -272, ang: 330 }); M.cosa('capataz', 3860, 2560, { z: -272, ang: 330, min: 3 });
   // enjaulados: se les puede tirar por la reja antes de abrirla
-  M.cosa('peon', 3540, 2730, { ang: 270, emboscada: true }); M.cosa('peon', 3732, 2730, { ang: 270, emboscada: true, min: 1 });
-  M.cosa('viuda', 3340, 2440, { ang: 0, grupo: 'viuda', aparece: true }); pon('peon', [[3860, 2470, 200, llega('viuda', { min: 2 })]]);
-  M.zona(M.rect(3424, 2208, 200, 128), { si: 'ficha:verdin', accion: [['luz', 'celdas', 84, 'parpadeo'], ['mensaje', 'Se apagan los faroles. Alguien llora cerca', 4], ['despertar', 'viuda']] });
-  M.alMorir('viuda', [['luz', 'celdas', 132, ''], ['mensaje', 'Queda un velo en el piso', 3]]);
+  M.cosa('peon', 3540, 2730, { ang: 270, emboscada: true }); M.cosa('quemado', 3732, 2730, { ang: 270, emboscada: true, min: 1 });
+  M.cosa('almamula', 3340, 2400, { ang: 0, ...llega('pasillo', { min: 1 }) }); M.cosa('cenizo', 3420, 2400, { ang: 0, ...llega('pasillo', { max: 0 }) }); pon('peon', [[3860, 2470, 200, llega('pasillo', { min: 2 })]]);
+  M.zona(M.rect(3424, 2208, 200, 128), { si: 'ficha:verdin', accion: [['luz', 'celdas', 104, 'parpadeo'], ['mensaje', 'Se apagan los faroles. Algo resopla en el pasillo', 4], ['despertar', 'pasillo'], ['esperar', 25], ['luz', 'celdas', 128, '']] });
   aviso(3936, 2208, 160, 112, 'Hay sombreros en las celdas. A ellos los llevaron más abajo', 5);
   M.cosa('metralla', 3520, 2770, { max: 0 }); M.cosa('centella', 3328, 2080); M.cosa('balas', 3900, 2560, { z: -272 }); M.cosa('guarapo', 3270, 2592); M.cosa('locro', 3712, 2070);
   pon('sombrero', [[3480, 2700], [3570, 2740], [3680, 2700], [3290, 2110], [3760, 2100]]);
   // guardia
-  M.cosa('mayordomo', 3010, 2480, { ang: 0 }); M.cosa('capataz', 3130, 2600, { ang: 0, min: 2 });
+  M.cosa('mayordomo', 3000, 2430, { ang: 0 }); M.cosa('capataz', 3130, 2600, { ang: 0, min: 2 });
   M.palanca('saca_atajo', 2944, 2464, 0, { accion: [['abrir', 'atajo', 'queda'], ['mensaje', 'Se abre el paso al fondo del pozo', 3]] });
-  M.cosa('fogon', 4064, 2272); M.cosa('fogon', 3104, 2576); M.cosa('locro', 2976, 2600, { max: 0 }); M.cosa('remaches', 3170, 2300);
+  M.cosa('fogon', 4064, 2272); M.cosa('guardamonte', 4070, 2226); M.cosa('locro', 4000, 2236); M.cosa('fogon', 3050, 2510); M.cosa('locro', 3160, 2440); M.cosa('guardamonte', 3110, 2470); M.cosa('metralla_c', 2990, 2600); M.cosa('remaches', 3170, 2300); M.cosa('metralla', 3060, 2300);
 
   // ---------- 5. horno ----------
-  M.cosa('calderero', 1300, 3170, { ang: 0, emboscada: true });
-  pon('quemado', [[1810, 2760, 90], [1300, 3400, 0, { min: 1 }], [1500, 2720, 0, llega('horno')], [1700, 3420, 180, llega('horno', { min: 1 })]]);
-  M.cosa('peon', 1860, 3330, { ang: 270 }); M.cosa('capataz', 1500, 3496, { z: -256, ang: 300, min: 2 });
-  pon('cenizo', [[1560, 3400, 180, llega('horno', { min: 3 })], [1880, 2670, 180, llega('horno', { min: 3 })]]);
+  M.cosa('calderero', 1560, 3390, { ang: 270, emboscada: true });
+  pon('quemado', [[1810, 2760, 90], [1300, 3400, 0, { min: 1 }], [1300, 2720, 0, llega('horno')]]);
+  pon('peon', [[1860, 3330, 270], [1270, 2960, 0, { min: 2, emboscada: true }]]); M.cosa('cenizo', 1880, 2670, { ang: 180, grupo: 'horno', aparece: true, min: 2 }); pon('quemado', [[1700, 3420, 180, llega('horno', { min: 2 })]]); M.cosa('capataz', 1500, 3496, { z: -256, ang: 300, min: 2 });
+  pon('cenizo', [[1560, 3400, 180, llega('horno', { min: 3 })]]);
   M.palanca('rejas', 1088, 3136, 0, { accion: [['abrir', 'rejas', 'queda'], ['mensaje', 'Lejos, abajo, se levantan las rejas', 4], ['despertar', 'horno']] });
-  M.cosa('locro', 1144, 2940); M.cosa('metralla', 1144, 3250); M.cosa('remaches', 1240, 2700); M.cosa('guarapo', 1800, 3500, { z: -352, max: 0 });
-  M.cosa('vale', 1176, 3440, { z: -256 }); M.cosa('balas', 1400, 3496, { z: -256 });
+  M.cosa('locro', 1144, 2940); M.cosa('guardamonte', 1940, 3200, { z: -272 }); M.cosa('guardamonte', 2010, 2670, { z: FP }); M.cosa('metralla', 1144, 3250); M.cosa('remaches', 1240, 2700); M.cosa('guarapo', 1800, 3500, { z: -352, max: 0 });
+  M.cosa('vale', 1176, 3440, { z: -256 }); M.cosa('metralla', 1400, 3496, { z: -256 });
   // rincón 3: la hornalla apagada
   M.cosa('poncho', 1536, 3140); M.cosa('metralla', 1580, 3060); M.cosa('chapita', 1500, 3060); M.cosa('chapita', 1500, 3090); M.cosa('huesos', 1560, 3110); M.cosa('sombrero', 1490, 3150);
 
   // ---------- 6. antesala ----------
   M.cosa('fogon', 2560, 2256);
-  M.cosa('peto', 2360, 2256); pon('locro', [[2360, 2200], [2360, 2312]]); M.cosa('locro', 2760, 2256, { max: 0 });
-  pon('metralla', [[2760, 2190], [2430, 2400]]); M.cosa('remaches_c', 2760, 2224); M.cosa('centella_c', 2760, 2288); pon('melaza', [[2760, 2318], [2690, 2370]]); M.cosa('balas_c', 2700, 2400);
+  M.cosa('peto', 2560, 2390); M.cosa('yunta', 2560, 2330); M.cosa('locro', 2360, 2300);  M.cosa('locro', 2760, 2256, { max: 0 });
+  pon('metralla', [[2590, 2360], [2360, 2200]]); M.cosa('remaches_c', 2530, 2360); M.cosa('centella_c', 2760, 2288); pon('melaza', [[2760, 2318], [2690, 2370]]); M.cosa('balas', 2690, 2300);
   aviso(2496, 2460, 128, 32, 'Respira del otro lado del portón. Cargá todo', 4);
 
   // ---------- 7. guarida ----------
@@ -308,11 +308,12 @@ function poblar({ M, dif, pon, pt, POZO, G, FP, FG }) {
   M.alMorir('jefe', [['musica', 'l5'], ['temblor', 1], ['abrir', 'salida', 'queda'], ['mensaje', 'Se abrió la piedra del fondo. Entra aire', 5]]);
   const rep = (g, tipo, q = {}) => M.cosa(tipo, ...pt(G, 890, g), q);
   rep(-3, 'remaches_c'); rep(4, 'locro'); rep(11, 'metralla_c'); rep(18, 'melaza');
-  rep(117, 'locro'); rep(124, 'centella_c'); rep(131, 'balas_c'); rep(138, 'locro');
+  rep(117, 'chapita'); rep(124, 'centella_c'); rep(131, 'balas_c'); rep(138, 'guarapo');
   rep(243, 'metralla'); rep(228, 'yunta'); rep(236, 'guardamonte');
-  rep(325, 'locro'); rep(330, 'melaza_c'); rep(335, 'remaches');
+  rep(325, 'guarapo'); rep(330, 'melaza_c'); rep(335, 'remaches');
   // al pie de los pilares, para no tener que cruzar todo
-  pon('locro', [[...pt(G, 620, 30)], [...pt(G, 620, 210)], [...pt(G, 620, 270), 0, { max: 1 }]]); pon('guardamonte', [[...pt(G, 620, 150), 0, { max: 0 }]]); pon('metralla', [[...pt(G, 620, 90)], [...pt(G, 620, 330)]], { max: 0 });
+  for (let i = 0; i < 12; i++) { M.cosa('guarapo', ...pt(G, i % 2 ? 660 : 380, 15 + 30 * i), i % 4 === 2 ? { max: 1 } : {}); M.cosa('chapita', ...pt(G, 520, 30 + 60 * i + (i > 5 ? 8 : -8))); }
+  M.cosa('guardamonte', ...pt(G, 640, 90)); pon('guardamonte', [[...pt(G, 620, 200), 0, { max: 0 }]]); pon('metralla', [[...pt(G, 620, 60)], [...pt(G, 620, 300)]], { max: 0 });
 
   // ---------- 8. la subida ----------
   aviso(2464, -440, 160, 160, 'Rosa, desde arriba: «Estamos los cinco. Subí»', 5);
@@ -340,7 +341,7 @@ function escena({ M, pon, pt, POZO, G, FP, FG }) {
   M.mancha('d_mancha2', 2470, 2930, { esc: 1.4 }); M.sonido('cadena', 2560, 3072, 0.6); M.sonido('viento', 2560, 3072, 0.5);
   // cadenas
   pon('gancho', [[3250, 3100], [3330, 3380], [3560, 3380], [3560, 3140], [3820, 3380], [3820, 3140], [4080, 3260]]); pon('cadena', [[3300, 3040], [3290, 3480], [3600, 3420], [3780, 3060], [4040, 3500], [4040, 3180]]);
-  M.cosa('carro', 3330, 2960, { ang: 20 }); pon('bolsas', [[3560, 3520], [3600, 3520], [4150, 3260]]); pon('tambor', [[4150, 3560], [3700, 2950]]); pon('barril', [[3600, 3640, 0, { z: -32 }], [3160, 3230]]); pon('farol_pie', [[3170, 2990], [4000, 2930]]); M.cosa('antorcha', 3680, 3500);
+  M.cosa('carro', 3330, 2960, { ang: 20 }); pon('bolsas', [[3560, 3520], [3600, 3520], [4150, 3260], [3250, 3130], [3250, 3176], [4050, 2980], [4096, 2980]]); pon('tambor', [[4150, 3560], [3700, 2950]]); pon('barril', [[3600, 3640, 0, { z: -32 }], [3160, 3230]]); pon('farol_pie', [[3170, 2990], [4000, 2930]]); M.cosa('antorcha', 3680, 3500);
   M.calco('d_zarpazo0', 3360, 3664, 270); M.calco('d_zarpazo1', 3760, 3664, 270); M.calco('d_tiza_flecha', 3900, 2896, 90); M.calco('d_tiza_poraca', 3136, 3300, 0); M.mancha('d_mancha1', 3560, 3060, { esc: 1.3 }); M.mancha('d_mancha0', 4060, 3480); M.sonido('cadena', 3680, 3260, 0.7); M.sonido('melaza', 3600, 3264, 0.5);
   // celdas y guardia
   pon('farol_pie', [[3956, 2300], [3250, 2350]]); pon('antorcha', [[3250, 2620], [3425, 2230]]); pon('huesos', [[3490, 2740], [3300, 2060], [3680, 2060], [3560, 2070]]); pon('cadena', [[3560, 2390], [3400, 2400], [3850, 2400]]); M.cosa('barril', 3910, 2480); M.cosa('tambor', 3910, 2350); M.cosa('vela', 3470, 2060);
@@ -348,12 +349,12 @@ function escena({ M, pon, pt, POZO, G, FP, FG }) {
   M.cosa('escritorio', 2980, 2360, { ang: 0 }); M.cosa('silla', 3030, 2360, { ang: 180 }); M.cosa('farol_colg', 3072, 2368); M.cosa('barril', 3180, 2620); M.cosa('candelabro', 2966, 2310);
   M.calco('d_planilla', 2944, 2352, 0, { z: 64 }); M.calco('d_almanaque', 2944, 2392, 0, { z: 64 }); M.calco('d_retrato', 3072, 2272, 90, { z: 72 }); M.calco('d_cartel_cuadrilla', 3130, 2272, 90, { z: 64 });
   // horno
-  pon('farol_pie', [[1980, 2990], [1980, 3150]]); pon('tambor', [[1230, 3250], [1780, 2960]]); pon('barril', [[1900, 3480], [1920, 3450]]); pon('atado', [[1240, 2680], [1290, 2680], [1860, 2690]]); M.cosa('carro', 1700, 3480); pon('tacho', [[1190, 3480], [1720, 2690]]); M.cosa('valvula', 1110, 3260); pon('antorcha', [[1300, 3520], [1110, 2930]]); pon('huesos', [[1400, 2760], [1820, 3100]]);
+  pon('farol_pie', [[1980, 2990], [1980, 3150]]); pon('tambor', [[1230, 3250], [1780, 2960], [1460, 3510], [1640, 3510]]); pon('barril', [[1900, 3480], [1920, 3450]]); pon('atado', [[1240, 2680], [1290, 2680], [1860, 2690]]); M.cosa('carro', 1700, 3480); pon('tacho', [[1190, 3480], [1720, 2690]]); pon('antorcha', [[1300, 3520], [1104, 3264]]); pon('huesos', [[1400, 2760], [1820, 3100]]);
   M.calco('d_cartel_calderas', 1088, 3060, 0, { z: 72 }); M.mancha('d_quemado', 1760, 3130); M.mancha('d_quemado', 1380, 3300, { ang: 60 }); M.sonido('fuego', 1536, 3104, 1);
   // antesala
   pon('vela', [[2340, 2190], [2340, 2322], [2780, 2190], [2780, 2322]]); pon('sombrero', [[2430, 2120], [2690, 2120]]); pon('antorcha', [[2480, 2050], [2640, 2050]]); M.calco('d_tiza_poraca', 2336, 2256, 0); M.calco('d_tiza_diez', 2784, 2256, 180);
   // guarida: fuego en los pilares, huesos y cadenas del techo
-  for (let i = 0; i < 6; i++) { const g = 30 + 60 * i; M.cosa('antorcha', ...pt(G, 430, g)); M.cosa('cadena', ...pt(G, 330, g + 30)); M.cosa('huesos', ...pt(G, 700, g + 22)); M.calco(i % 2 ? 'd_zarpazo0' : 'd_zarpazo1', pt(G, 520, g)[0], pt(G, 520, g)[1] + 66.5, 90, { z: 80 }); }
+  for (let i = 0; i < 6; i++) { const g = 60 * i; M.cosa('antorcha', ...pt(G, 430, g)); M.cosa('cadena', ...pt(G, 330, g + 30)); M.cosa('huesos', ...pt(G, 700, g + 22)); M.calco(i % 2 ? 'd_zarpazo0' : 'd_zarpazo1', pt(G, 520, g)[0], pt(G, 520, g)[1] + 66.5, 90, { z: 80 }); }
   pon('antorcha', [...[-3, 18, 114, 141, 219, 246, 324, 336].map(g => pt(G, 936, g))]); pon('sombrero', [pt(G, 200, 40), pt(G, 240, 160), pt(G, 260, 290), pt(G, 780, 75), pt(G, 780, 255)]);
   M.mancha('d_mancha2', 2560, 1100, { esc: 2 }); M.mancha('d_mancha0', 2440, 900, { esc: 1.6 }); M.mancha('d_charco0', 2760, 1180, { esc: 1.5 }); M.sonido('melaza', 2560, 1024, 0.6);
   // afuera

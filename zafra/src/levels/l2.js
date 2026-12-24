@@ -24,10 +24,15 @@ NIVEL({
     const vano = (id, x, y, w, h, p = {}, q = {}, o = 0) => { const f = p.f ?? 0; M.sec('u' + id, R(x, y, w, h), { f, c: f + 128, l: 144, ...q }); M.puerta(id, w > h ? R(x, y + o + 8, w, 16) : R(x + o + 8, y, 16, h), p); };
     const ventana = (id, r, a, b, base, p = {}) => { M.sec(id, r, { ...base, f: 176, c: 256, l: 168, ...p }); M.linea(a, b, { tex: 'REJA', alto: 80, bala: false }); };
 
+    // paño de 8 de fondo metido en la pared: ventanas, bocas de horno, tableros
+    const nicho = (id, r, base, f, c, w, l, fx = '') => M.sec(id, r, { ...base, f, c, ct: 'TECHO_H', w, l, fx });
+    // el golpe se carga aparte: si va en las opciones, el piso de la prensa también lastima
+    const prensa = (id, r, dmg, p) => { M.prensa(id, r, p).prensa.dmg = dmg; };
+
     M.base({ f: 0, c: 160, ft: 'CEMENTO', ct: 'TECHO_C', w: 'LADRILLO_H', l: 112 });
 
     // ================= 1. callejón y playa de carros =================
-    const aire = { f: 0, c: 512, ct: 'CIELO', muro: 176, ft: 'TIERRA', w: 'LADRILLO', l: 104 }, frente = { ...aire, w: 'LADRILLO_H', muro: 304 };
+    const aire = { f: 0, c: 512, ct: 'CIELO', muro: 176, ft: 'TIERRA', w: 'LADRILLO', l: 118 }, frente = { ...aire, w: 'LADRILLO_H', muro: 304 };
     M.sec('callejon', [[672, 256], [864, 256], [864, 544], [1088, 544], [1088, 736], [736, 736], [672, 672]], { ...aire, ft: 'LAJA', l: 112 });
     M.sec('playa', [[1088, 448], [1216, 320], [3360, 320], [3360, 1440], [3232, 1440], [3232, 1568], [1088, 1568]], aire);
     M.sec('frente', R(1088, 1408, 2144, 160), { ...frente, ft: 'LAJA', l: 124 });
@@ -38,7 +43,7 @@ NIVEL({
     const anden = { ...frente, f: 48, ft: 'TABLON', wl: 'LADRILLO_H', l: 140 };
     M.sec('anden', R(1984, 1440, 704, 128), anden); M.sec('anden', R(3008, 1440, 224, 128), anden);
     M.escalera('ea', 1984, 1440, 'o', 2, { ...frente, ancho: 128, z0: 48, dz: -16, ft: 'TABLON', wl: 'ESCALON_M' });
-    [[1152, 'VENTANA'], [1440, 'VENTANA'], [2048, 'VENTANA_C'], [2240, 'VENTANA'], [2432, 'VENTANA'], [2624, 'VENTANA_C'], [3072, 'VENTANA']].forEach(([x, t]) => M.pared([x, 1568], [x + 64, 1568], { tex: t }));
+    [[1152, 'VENTANA'], [1440, 'VENTANA'], [2048, 'VENTANA_C'], [2240, 'VENTANA'], [2432, 'VENTANA'], [2624, 'VENTANA_C'], [3072, 'VENTANA']].forEach(([x, t]) => nicho('ventanal', R(x, 1568, 64, 8), frente, 112, 240, t, t === 'VENTANA' ? 220 : 110));
     // vagones con caña: media altura para los dos lados y contra ellos choca la almamula
     const vagon = (x, y, w, h) => { bloque('vagon', R(x, y, w, h), aire, 48, 'TABLAS', 'TABLON', { l: 120 }); bloque('carga', R(x + 8, y + 8, w - 16, h - 16), aire, 56, 'RAICES', 'PASTO', { l: 116 }); };
     [[2016, 784], [2336, 784], [2976, 784], [2048, 1152], [2464, 1152]].forEach(([x, y]) => vagon(x, y, 224, 96));
@@ -59,10 +64,10 @@ NIVEL({
     M.sec('cob_luz', M.ngon(3536, 1280, 96, 8), { c: 144, ft: 'TIERRA', ct: 'TECHO_V', l: 168 });
 
     // ================= 2. sala de molienda =================
-    const TECHO = 384, sala = { f: 0, c: TECHO, ft: 'CEMENTO', ct: 'TECHO_C', w: 'LADRILLO_H', wl: 'HIERRO', l: 100 };
+    const TECHO = 384, sala = { f: 0, c: TECHO, ft: 'CEMENTO', ct: 'TECHO_V', w: 'LADRILLO_H', wl: 'HIERRO', l: 122 };
     M.sec('sala', R(1600, 1600, 1792, 1216), sala);
-    M.sec('nave', R(1856, 1920, 1280, 576), { ...sala, ft: 'CHAPA_P', l: 146 });
-    [[2528, 1840, 112], [3232, 2208, 104], [1760, 2208, 104], [3232, 2592, 96]].forEach(([x, y, r]) => M.sec('luz_sala', M.ngon(x, y, r, 10), { ...sala, l: 184 }));
+    M.sec('nave', R(1856, 1920, 1280, 576), { ...sala, ft: 'CHAPA_P', l: 166 });
+    [[2528, 1840, 112], [3232, 2208, 104], [1760, 2208, 104], [3232, 2592, 96]].forEach(([x, y, r]) => M.sec('luz_sala', M.ngon(x, y, r, 10), { ...sala, l: 204 }));
     vano('p_porton', 2784, 1568, 128, 32, { tex: 'PORTON', modo: 'accion', espera: 0 }, { l: 170 });
     // canaleta del jugo, al norte de las mazas. Se cruza por dos rejillas
     const canal = { ...sala, f: -96, ft: 'MELAZA_F', wl: 'CANOS', l: 128 };
@@ -72,7 +77,7 @@ NIVEL({
     const MOL = [1888, 2336, 2784], YM = 2080;
     M.sec('aceite', R(1888, 2016, 1184, 64), { ...sala, ft: 'REJILLA', l: 178, fx: 'pulso' });
     MOL.forEach(x => { M.sec('molino', R(x, YM, 288, 256), { ...sala, f: 128, ft: 'CHAPA_P', wl: 'TRAPICHE', l: 150 }); for (const y of [YM + 24, YM + 152]) M.sec('maza', R(x + 32, y, 224, 80), { ...sala, f: 152, ft: 'HIERRO_R', wl: 'COBRE', l: 170 }); });
-    [2176, 2624].forEach((x, i) => { M.sec('paso_maza', R(x, YM, 160, 256), { ...sala, ft: 'REJILLA', l: 170 }); M.prensa('maza' + i, R(x, YM + 48, 160, 160), { ...sala, ct: 'HIERRO_R', wu: 'HIERRO_R', ft: 'REJILLA', abajo: 8, arriba: 128, vel: 80, dmg: 18, pausa: i ? 1.5 : 1.9, l: 150 }); M.puente('rejilla' + i, R(x, 2368, 160, 96), { alto: 0, ft: 'REJILLA' }); });
+    [2176, 2624].forEach((x, i) => { M.sec('paso_maza', R(x, YM, 160, 256), { ...sala, ft: 'REJILLA', l: 170 }); prensa('maza' + i, R(x, YM + 48, 160, 160), 14, { ...sala, ct: 'HIERRO_R', wu: 'HIERRO_R', ft: 'REJILLA', abajo: 8, arriba: 128, vel: 80, pausa: i ? 1.5 : 1.9, l: 150 }); M.puente('rejilla' + i, R(x, 2368, 160, 96), { alto: 0, ft: 'REJILLA' }); });
     // rincón: la caja de las mazas, debajo del molino del medio
     M.sec('boca_caja', R(2448, 2304, 64, 64), { ...canal, ft: 'CHAPA_P', w: 'CANOS', l: 150 }); M.sec('caja_mazas', R(2384, 2112, 192, 192), { ...canal, ft: 'CHAPA_P', wl: 'CANOS', l: 96, secreto: true });
     M.puente('tapa_c1', R(2448, 2336, 64, 32), { alto: 0, grosor: 16, ft: 'CHAPA_P' }); M.puente('tapa_c2', R(2448, 2304, 64, 32), { alto: 128, grosor: 144, ft: 'CHAPA_P', tex: 'TRAPICHE' }); M.puente('tapa_c3', R(2384, 2112, 192, 192), { alto: 128, grosor: 144, ft: 'CHAPA_P', tex: 'TRAPICHE' });
@@ -82,8 +87,8 @@ NIVEL({
     M.puente('balS1', R(1600, 1600, 160, 128), pas); M.puente('balS2', R(1888, 1600, 512, 128), pas);
     M.escalera('es', 2400, 1600, 'e', 7, { ...sala, ancho: 128, z0: 128, dz: -16, ft: 'ESCALON_P', l: 130 });
     M.puente('balO1', R(1600, 1728, 128, 416), pas); M.puente('balO2', R(1600, 2272, 128, 416), pas);
-    M.sec('gran_base', R(2656, 2688, 96, 128), { ...sala, f: 128 }); M.prensa('gran_prensa', R(2656, 2688, 96, 128), { ...sala, f: 128, ft: 'CHAPA_P', ct: 'HIERRO_R', wu: 'HIERRO_R', abajo: 136, arriba: 256, vel: 120, dmg: 20, pausa: 1.1, l: 176 });
-    M.puente('balN1', R(1600, 2688, 1056, 128), pas); M.puente('balN2', R(2752, 2688, 128, 128), pas); M.puente('mirador', R(2368, 2592, 256, 96), { ...pas, ft: 'CHAPA_P', l: 180 });
+    M.sec('gran_base', R(2624, 2688, 160, 128), { ...sala, f: 128, ft: 'CHAPA_P', l: 160 }); prensa('gran_prensa', R(2656, 2688, 96, 128), 16, { ...sala, f: 128, ft: 'CHAPA_P', ct: 'HIERRO_R', wu: 'HIERRO_R', abajo: 136, arriba: 256, vel: 120, pausa: 1.1, l: 176 });
+    M.puente('balN1', R(1600, 2688, 1024, 128), pas); M.puente('balN2', R(2784, 2688, 96, 128), pas); M.puente('mirador', R(2368, 2592, 256, 96), { ...pas, ft: 'CHAPA_P', l: 180 });
     M.montacargas('ele_sala', R(2752, 2592, 96, 96), { ...sala, ft: 'TRAMPILLA', abajo: 0, arriba: 128, l: 180 });
     // planchas: las levanta el freno de la oficina
     [0, 1, 2].forEach(i => M.sec('plancha' + i, R(2880 + i * 96, 2688, 96, 128), { ...sala, f: 0, ft: 'CHAPA_P', wl: 'HIERRO_R', l: 150 }));
@@ -93,19 +98,21 @@ NIVEL({
     M.puente('alta_r', R(3264, 1696, 128, 128), { ...pas, alto: 256 }); M.puente('alta', R(2304, 1728, 960, 96), { ...pas, alto: 256 });
     M.puente('maniobra', R(2112, 1696, 192, 160), { ...pas, alto: 256, ft: 'CHAPA_P', l: 216 });
     // columnas de hierro: cobertura abajo
-    [[1984, 1856], [2688, 1904], [3008, 1904], [2016, 2560], [3104, 2560]].forEach(([x, y]) => columna(x, y, 48, 'HIERRO'));
+    [[2112, 1968], [2688, 1904], [3008, 1904], [2016, 2560], [3104, 2560]].forEach(([x, y]) => columna(x, y, 48, 'HIERRO'));
     [[2240, 1920, 128, 48], [2272, 2528, 112, 48]].forEach(([x, y, w, h]) => bloque('cajon', R(x, y, w, h), sala, 56, 'TABLAS', 'TABLON', { l: 130 }));
-    // barandas (jugables: se saltan)
+    // ventanales altos
+    [1696, 1984, 2272, 2560].forEach(y => { nicho('ventanal', R(1592, y, 8, 64), sala, 224, 352, 'VENTANA', 215); if (y > 2100) nicho('ventanal', R(3392, y, 8, 64), sala, 224, 352, 'VENTANA', 215); });
+    // barandas (se saltan)
     for (const [a, b] of [[1728, 1760], [1888, 2400]]) baranda(a, 1728, b, 1728, 128);
     baranda(1728, 1728, 1728, 2064, 128); baranda(1728, 2272, 1728, 2688, 128);
-    baranda(1728, 2688, 2368, 2688, 128); baranda(2368, 2592, 2624, 2592, 128); baranda(2368, 2592, 2368, 2688, 128); baranda(2624, 2592, 2624, 2688, 128);
+    baranda(2624, 2688, 2752, 2688); baranda(1728, 2688, 2368, 2688, 128); baranda(2368, 2592, 2624, 2592, 128); baranda(2368, 2592, 2368, 2688, 128); baranda(2624, 2592, 2624, 2688, 128);
     baranda(3168, 2688, 3264, 2688, 128); baranda(3264, 2080, 3264, 2688, 128);
     baranda(2304, 1728, 3264, 1728, 256); baranda(2304, 1824, 3264, 1824, 256); baranda(2112, 1696, 2112, 1856, 256); baranda(2112, 1856, 2304, 1856, 256);
 
     // ================= 3. sala del motor a vapor (este) =================
-    const mot = { f: 0, c: 352, ft: 'LAJA', ct: 'TECHO_V', w: 'LADRILLO_H', wl: 'HIERRO', l: 100 };
+    const mot = { f: 0, c: 352, ft: 'LAJA', ct: 'TECHO_V', w: 'LADRILLO_H', wl: 'HIERRO', l: 120 };
     M.sec('motor', [[3456, 1504], [4544, 1504], [4544, 2432], [3584, 2432], [3456, 2304]], mot);
-    M.sec('motor_m', M.ngon(3936, 1968, 368, 12), { ...mot, ft: 'CHAPA_P', l: 134, tag: 'luces_motor' });
+    M.sec('motor_m', M.ngon(3936, 1968, 368, 12), { ...mot, ft: 'CHAPA_P', l: 158, tag: 'luces_motor' });
     M.sec('motor_h', R(4320, 1664, 96, 608), { ...mot, l: 196, fx: 'fuego' });
     vano('p_motor', 3392, 1888, 64, 128, { tex: 'PUERTA_H' }, { l: 168 }, 32); vano('p_motorS', 3552, 1472, 128, 32, { tex: 'PUERTA_H', modo: 'accion', espera: 0 });
     const gal = { alto: 112, grosor: 16, ft: 'REJILLA', ct: 'HIERRO', tex: 'HIERRO_R' };
@@ -122,11 +129,11 @@ NIVEL({
     M.puente('tapa_k1', R(4256, 2032, 32, 64), { alto: 0, grosor: 8, ft: 'LAJA' }); M.puente('tapa_k2', R(4288, 1984, 128, 160), { alto: 0, grosor: 8, ft: 'LAJA' });
     bloque('pedestal', R(3648, 1920, 96, 96), mot, 24, 'HIERRO_R', 'CHAPA_P', { l: 224, tag: 'ped' });
     for (const [x, y] of [[3712, 1680], [3712, 2240], [4064, 2256]]) columna(x, y, 64, 'HIERRO');
-    [1664, 1792, 1920, 2048, 2176].forEach(y => M.pared([4544, y], [4544, y + 64], { tex: 'HORNO2' }));
-    M.pared([3904, 2432], [4160, 2432], { tex: 'TABLERO' });
+    [1664, 1792, 1920, 2048, 2176].forEach(y => nicho('hornalla', R(4544, y, 64, 64), mot, 24, 88, 'HORNO2', 235, 'fuego'));
+    nicho('tablero', R(3872, 2432, 256, 8), mot, 48, 112, 'TABLERO', 190);
 
     // ================= 4. depósito de bolsas (oeste) =================
-    const dep = { f: 0, c: 256, ft: 'TABLON', ct: 'TECHO_V', w: 'LADRILLO_H', wl: 'BOLSAS', l: 92 };
+    const dep = { f: 0, c: 256, ft: 'TABLON', ct: 'TECHO_V', w: 'LADRILLO_H', wl: 'BOLSAS', l: 108 };
     M.sec('deposito', [[448, 1856], [576, 1728], [1536, 1728], [1536, 2848], [576, 2848], [448, 2720]], dep);
     M.sec('dep_luz', R(1312, 1984, 224, 416), { ...dep, l: 156 }); M.sec('dep_luz', M.ngon(864, 2288, 224, 12), { ...dep, l: 148 }); M.sec('dep_luz', R(1248, 2656, 192, 192), { ...dep, l: 168 });
     vano('p_cobre', 1536, 2144, 64, 128, { tex: 'PUERTA_COBRE', llave: 'cobre', espera: 0 }, { l: 176 });
@@ -155,7 +162,7 @@ NIVEL({
     M.hueco(R(2272, 3136, 64, 96)); M.hueco(R(2656, 3072, 64, 64));
 
     // ================= 6. bagacera (noreste, al aire libre) =================
-    const bag = { ...aire, l: 100, muro: 208, w: 'LADRILLO_H' };
+    const bag = { ...aire, l: 116, muro: 208, w: 'LADRILLO_H' };
     M.sec('bagacera', [[3456, 2496], [4608, 2496], [4608, 3392], [3136, 3392], [3008, 3264], [3008, 2912], [3456, 2912]], bag);
     [[3600, 2608, 112], [4160, 3200, 176], [3200, 3152, 128], [4416, 2688, 112]].forEach(([x, y, r]) => M.sec('luz_bag', M.ngon(x, y, r, 10), { ...bag, l: 176 }));
     vano('p_hueso', 3392, 2528, 64, 128, { tex: 'PUERTA_HUESO', llave: 'hueso', espera: 0 }, { l: 176 }, 32);
@@ -179,7 +186,7 @@ NIVEL({
     M.sec('cinta_f', R(2560, 3520, 1376, 128), { ...cin, ft: 'CINTA', sx: -110, l: 140 });
     [3584, 3168, 2784].forEach((x, i) => {
       M.hueco(R(x, 3456, 128, 64)); M.hueco(R(x, 3648, 128, 64)); M.sec('aviso', R(x + 128, 3456, 96, 256), { ...cin, l: 184 }); M.sec('aviso_c', R(x + 128, 3520, 96, 128), { ...cin, ft: 'CINTA', sx: -110, l: 200 });
-      M.prensa('final' + i, R(x, 3520, 128, 128), { ...cin, ft: 'CINTA', sx: -110, ct: 'HIERRO_R', wu: 'HIERRO_R', w: 'HIERRO', abajo: 8, arriba: 128, vel: 90, dmg: 18, pausa: [1.9, 1.6, 1.4][i], l: 150 });
+      prensa('final' + i, R(x, 3520, 128, 128), 14, { ...cin, ft: 'CINTA', sx: -110, ct: 'HIERRO_R', wu: 'HIERRO_R', w: 'HIERRO', abajo: 8, arriba: 128, vel: 90, pausa: [1.9, 1.6, 1.4][i], l: 150 });
     });
     M.sec('boca', [[2272, 3520], [2336, 3456], [2560, 3456], [2560, 3712], [2336, 3712], [2272, 3648]], { ...cin, l: 224, w: 'COBRE' });
     M.zona(R(2272, 3472, 192, 224), { accion: [['salir']] });
@@ -213,12 +220,12 @@ function poblar({ M, dif, R }) {
   pon('peon', [[2240, 1504, 200], [2560, 1504, 200, G], [2848, 1376, 200, G], [1200, 1504, 0, H]], { grupo: 'turno', aparece: true }); pon('capataz', [[2300, 576, 180, { z: 176, min: 1 }]], { grupo: 'turno', aparece: true }); pon('quemado', [[3104, 1200, 180]], { grupo: 'turno', aparece: true, min: 3 });
   // sala
   M.cosa('mayordomo', 2496, 2656, { ang: 250, z: 128 }); pon('capataz', [[2080, 2752, 270], [2592, 2752, 270, G], [1664, 2560, 270, H]], { z: 128 }); pon('capataz', [[3328, 2368, 180, G]], { z: 128 });
-  pon('peon', [[2560, 1952, 180], [2944, 1840, 180], [2208, 2560, 270], [2880, 2560, 200, G], [3168, 2240, 180, G], [1840, 2016, 270, H]]); pon('quemado', [[2256, 2040, 180, G], [2960, 2416, 180, G], [2704, 2040, 180, C]]); pon('perro', [[3200, 2000, 180], [1808, 2560, 270, G], [2528, 2540, 200, C]]);
+  pon('peon', [[2560, 1952, 180], [2944, 1840, 180], [2208, 2560, 270], [2880, 2560, 200, G], [3168, 2240, 180, G], [1840, 2016, 270, H]]); pon('quemado', [[2256, 2040, 180, G], [2960, 2416, 180, G], [2704, 2040, 180, C]]); pon('perro', [[3200, 2000, 180], [1808, 2560, 270, G], [2560, 2208, 0, { z: 128, min: 3 }], [2528, 2540, 200, C]]);
   // motor
   pon('peon', [[3648, 1760, 180], [3648, 2160, 180, G]]);
   pon('quemado', [[4096, 1600, 180], [4128, 2352, 180, G], [4000, 2208, 180, H]], { grupo: 'emb', aparece: true }); pon('perro', [[4256, 1728, 180, G], [4288, 2208, 180], [3520, 1600, 0, C]], { grupo: 'emb', aparece: true }); pon('capataz', [[4480, 1760, 180], [4480, 2176, 180, G]], { grupo: 'emb', aparece: true, z: 112 });
   // depósito: pasillos cortos y dos luces que salen de atrás de las bolsas
-  pon('peon', [[1120, 2048, 0], [992, 2464, 0, G], [768, 2752, 0]]); pon('perro', [[1120, 2288, 0], [672, 2432, 0, G], [992, 1808, 0, C]]); pon('luzmala', [[704, 2080, 0], [1000, 2720, 0, G], [512, 2448, 0, H]]); pon('quemado', [[1344, 2720, 200, G], [544, 2784, 0, H]]);
+  pon('peon', [[1120, 2048, 0], [992, 2464, 0, G], [768, 2752, 0]]); pon('perro', [[672, 2432, 0], [1000, 2288, 0, H], [992, 1808, 0, C]]); pon('luzmala', [[704, 2080, 0], [1000, 2720, 0, G], [512, 2448, 0, H]]); pon('quemado', [[1344, 2720, 200, G], [544, 2784, 0, H]]);
   // oficina
   pon('capataz', [[2560, 3216, 180]], { z: 128 }); pon('peon', [[1920, 2976, 180, { min: 1 }]], { z: 128 });
   // relevo: entra a la sala cuando frena la prensa
@@ -229,21 +236,21 @@ function poblar({ M, dif, R }) {
   pon('peon', [[4448, 3616, 180], [3456, 3488, 0, G], [3040, 3680, 0, H]]); pon('capataz', [[2624, 3488, 0, G]]); pon('quemado', [[3072, 3488, 0, G], [3456, 3680, 0, C]]);
 
   // ================= puntos de guardado, botín =================
-  pon('fogon', [[1664, 1664, 0, { z: 128 }], [1424, 2080], [3552, 2720]]);
+  pon('fogon', [[1696, 1248], [3088, 1664], [3552, 2720]]);
   M.cosa('w_remachadora', 3696, 1968);
   pon('w_trabuco', [[1500, 1504, 0, { max: 1 }]]);
   pon('balas_c', [[3040, 1504], [3664, 2560]]); pon('balas', [[1024, 700], [1300, 1100], [2096, 1664, 0, { z: 128 }], [3536, 1408], [4544, 3680]]);
   pon('metralla', [[1488, 1056], [2464, 2736], [640, 2768], [3104, 3264]]); pon('metralla_c', [[2480, 2208]]);
   pon('remaches', [[3696, 2048], [3520, 2240], [1472, 2768], [2208, 3264, 0, { z: 128 }], [3328, 2752, 0, { z: 128 }], [4064, 3712]]); pon('remaches_c', [[4352, 2064, 0, { z: -80 }]]);
-  pon('locro', [[3600, 1152], [1700, 2752, 0, { z: 128 }], [2816, 3168, 0, { z: 128 }], [4384, 3520]]); pon('guarapo', [[1144, 1504], [2304, 640], [3312, 1664], [3312, 1728], [4480, 1568], [4480, 2368], [1328, 2944], [1424, 2944], [3536, 2800], [4544, 2560], [3392, 3680]]);
-  pon('tableta', [[1728, 976], [1824, 976], [1968, 2416], [2560, 2416], [2992, 2416], [512, 2048], [1120, 2688], [4544, 2944], [3520, 3488], [3400, 3488]]); pon('chapita', [[2000, 576, 0, { z: 176 }], [2720, 576, 0, { z: 176 }], [2700, 1776, 0, { z: 256 }], [2900, 1776, 0, { z: 256 }], [3840, 2064, 0, { z: -80 }], [3904, 2032, 0, { z: -80 }]]);
-  M.cosa('guardamonte', 768, 1840); M.cosa('mate', 3984, 2976); M.cosa('yunta', 2432, 2160, { z: -96, min: 0 });
+  pon('locro', [[1424, 2176], [4480, 2064, 0, { z: 112 }], [3600, 1152], [1700, 2752, 0, { z: 128 }], [2816, 3168, 0, { z: 128 }], [4384, 3520]]); pon('guarapo', [[1144, 1504], [2304, 640], [3312, 1664], [3312, 1728], [4480, 1568], [4480, 2368], [1328, 2944], [1424, 2944], [3536, 2800], [4544, 2560], [3392, 3680]]);
+  pon('tableta', [[1728, 976], [1824, 976], [1968, 2416], [2560, 2416], [2992, 2416], [512, 2048], [1120, 2688], [4544, 2944], [3520, 3488], [3400, 3488]]); pon('chapita', [[2000, 576, 0, { z: 176 }], [2720, 576, 0, { z: 176 }], [2700, 1776, 0, { z: 256 }], [2900, 1776, 0, { z: 256 }], [3840, 2064, 0, { z: -80 }], [4224, 2064, 0, { z: -80 }]]);
+  M.cosa('guardamonte', 768, 1840); M.cosa('guardamonte', 4480, 1872, { z: 112 }); M.cosa('mate', 3984, 2976); M.cosa('yunta', 2432, 2160, { z: -96, min: 0 });
   pon('vale', [[1800, 576], [2032, 2208], [3952, 1856], [1232, 2448], [3712, 2976]]);
 
   // ================= luces y escenografía =================
   pon('poste_luz', [[1216, 960], [2320, 1040], [3104, 912], [1520, 1440]]); pon('antorcha', [[1056, 576], [1056, 704], [3488, 2688], [3040, 2944]]); pon('farol_pie', [[2720, 1648], [2944, 1648], [1648, 2112], [1648, 2304], [3344, 1856], [3344, 2496], [2160, 3296], [3632, 1536], [3488, 2512], [1500, 1984], [1264, 2832], [3968, 3744], [2592, 3472], [2592, 3696]]);
   pon('farol_colg', [[2528, 1888], [1824, 1664], [3232, 2208], [2496, 2736], [1408, 2208], [864, 2288], [2512, 3040], [3536, 1280], [3456, 3488], [3040, 3488], [2688, 3488], [4256, 3616], [3696, 1968]]);
-  pon('carro', [[1248, 1312, 80], [3136, 1120, 10], [1936, 416, 20]]); pon('atado', [[1696, 1104], [1696, 1168], [1944, 1104], [2112, 1408], [1160, 1200], [2800, 400], [2864, 384], [2560, 720]]);
+  pon('carro', [[1248, 1312, 80], [3136, 1120, 10], [1936, 416, 20]]); pon('atado', [[1704, 1088], [1944, 1104], [2112, 1408], [1160, 1200], [2800, 400], [2864, 384], [2560, 720]]);
   pon('barril', [[704, 480], [704, 528], [3168, 1504], [3680, 1440], [3632, 1440], [1632, 2784], [1904, 1632], [3040, 1632]]); pon('tambor', [[2432, 1904], [2752, 2512], [3120, 1968], [1936, 2512], [3840, 1600], [4000, 2384], [3392, 3008], [4032, 2560], [4544, 3200], [4480, 3728]]);
   pon('engranajes', [[1824, 1856, 0], [3168, 1648, 0], [3520, 1664, 0], [3968, 1568, 90], [2784, 3216, 0]]); pon('valvula', [[3904, 2400, 270], [4160, 2400, 270], [1632, 1856], [2848, 2976, 180]]);
   pon('bolsas', [[1344, 1904], [1504, 1776], [1000, 2176], [704, 2688], [1200, 2624], [896, 2752], [544, 2640], [1072, 1808]]); pon('escritorio', [[2512, 3168, 270], [2208, 3072, 0]]); pon('silla', [[2512, 3216, 90], [2160, 3072, 0]]); pon('reloj', [[2848, 2912, 180]]);
