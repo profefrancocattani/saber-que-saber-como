@@ -38,6 +38,8 @@ const Entrada = {
     const r = Tablero.ranura && Tablero.ranura(x, y); if (r >= 0 && r !== undefined && r !== false) { D.q = 'nada'; Arma.elige(J.jug, r); Vibra(6); return; }
     const izq = this.aj.zurdo ? x > Pant.w * 0.58 : x < Pant.w * 0.42; if (izq && !this.pal) { D.q = 'pal'; const R = this.R(); this.pal = { id: e.pointerId, bx: clamp(x, R + 8, Pant.w - R - 8), by: clamp(y, R + 8, Pant.h - R - 8), x, y }; this.pintaPalanca(this.pal); } },
   R() { return 62 * this.esc(); },
+  // hueco libre, en pixeles de pantalla, entre la palanca y el boton de saltar: ahi va el tablero
+  hueco() { const [sx, , sr] = this.lugar('salto'), R = this.R(), I = this.ins, z = this.aj.zurdo, pc = z ? Pant.w - I.r - R * 1.5 : I.l + R * 1.5; return z ? [sx + sr + 4, pc - R * 0.6] : [pc + R * 0.6, sx - sr - 4]; },
   mueve(e) {
     const D = this.dedos.get(e.pointerId); if (!D) return; e.preventDefault(); const L = e.getCoalescedEvents ? e.getCoalescedEvents() : null; const u = L && L.length ? L[L.length - 1] : e; const [x, y] = Pant.a(u.clientX, u.clientY), dx = x - D.x, dy = y - D.y; D.x = x; D.y = y; if (D.q === 'nada') return;
     if (D.q === 'pal' && this.pal) { const P = this.pal, R = this.R(); P.x = x; P.y = y; const ex = x - P.bx, ey = y - P.by, d = dist2(ex, ey); if (d > R * 1.25) { P.bx += ex / d * (d - R * 1.25); P.by += ey / d * (d - R * 1.25); } this.pintaPalanca(P); return; }

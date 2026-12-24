@@ -27,6 +27,6 @@ const Guia = {
     if (!tac) { e.style.left = '50%'; e.style.bottom = H * 0.2 + 'px'; e.style.transform = 'translateX(-50%)'; return; }
     const izq = P.con === 'pal' ? !Entrada.aj.zurdo : Entrada.aj.zurdo, R = Entrada.R(); let y = H * 0.42, m = P.con === 'pal' ? R * 2.8 : 236 * k; const b = P.con !== 'pal' && P.con !== 'mira' && Entrada.bot[P.con];
     if (P.con === 'pal') { y = H - I.b - R * 1.9; Entrada.aro.classList.add('mira'); } else if (b) { y = Entrada.lugar(P.con)[1]; b.classList.add('mira'); }
-    e.style[izq ? 'left' : 'right'] = Math.round((izq ? I.l : I.r) + m) + 'px'; e.style.top = Math.round(Math.min(y, H * 0.72) - 30) + 'px'; },
+    e.style[izq ? 'left' : 'right'] = Math.round((izq ? I.l : I.r) + m) + 'px'; e.style.top = Math.round(Math.min(y - 30, Tablero.y0 / Render.h * H - 8 - e.offsetHeight)) + 'px'; },  // siempre arriba del tablero
   oculta() { if (this.mos < 0) return; this.mos = -1; if (this.e) this.e.className = ''; for (const n in Entrada.bot) Entrada.bot[n] && Entrada.bot[n].classList.remove('mira'); Entrada.aro && Entrada.aro.classList.remove('mira'); },
 };
