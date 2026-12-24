@@ -31,11 +31,11 @@ Las formas se apilan: **cada forma nueva tapa a las anteriores donde se superpon
 - `M.hueco(pts)` saca un pedazo (columnas, macizos). Ideal para cobertura.
 - `M.puerta(id, pts, {tex, llave: 'cobre'|'hueso'|'verdin', espera: 4, modo: 'uso'|'accion', alto, vel, jamba})`. Se abren al empujarlas. `modo: 'accion'` solo se abre con una palanca o zona. `espera: 0` queda abierta. Texturas: PUERTA_M (64 ancho x 128 alto), PUERTA_H y PORTON (128x128), PUERTA_COBRE, PUERTA_HUESO, PUERTA_VERDIN (64x128). La puerta debe medir 128 de alto o menos: el sector vecino da la altura.
 - `M.montacargas(id, pts, {abajo, arriba, inicia: 'abajo'|'arriba', modo: 'piso'|'ciclo', vel, espera, ft})`: sube al pararse encima o al empujarlo; `'ciclo'` va y viene solo.
-- `M.prensa(id, pts, {abajo, arriba, vel, dmg, pausa})`: techo que baja y aplasta.
+- `M.prensa(id, pts, {abajo, arriba, vel, dmg, pausa})`: techo que baja y aplasta. `dmg` es el golpe; el piso queda limpio.
 - `M.puente(id, pts, {alto, grosor: 8, ft, ct, tex, l})`: losa sobre lo que ya haya abajo (pasarelas, entrepisos, techitos). Se puede pasar por arriba y por abajo. Declararlo **después** de los sectores que cruza. `alto` es la altura absoluta de la cara de arriba. Dejar 72 u libres abajo para pasar.
 - `M.escalera(id, x, y, dir, n, {ancho, huella: 32, dz: 16, z0})`: `n` escalones desde (x,y) hacia `'e'|'o'|'n'|'s'`. El rectángulo crece desde (x,y): hacia el este ocupa `x..x+n*huella`, `y..y+ancho`; hacia el oeste `x-n*huella..x`; hacia el norte `x..x+ancho`, `y..y+n*huella`; hacia el sur `y-n*huella..y`. El primer escalón queda en `z0+dz`. Con `dz` negativo baja.
-- `M.linea(a, b, {tex, alto, z, pasa, bala, ve})`: reja, alambrado, baranda o cortina de caña entre dos puntos. `pasa: true` se atraviesa; `bala: false` deja pasar tiros; `ve: false` tapa la vista. Para REJA y BARANDA: `bala: false`. CANA_R: `pasa: true, ve: false, bala: false` (cortina de cañas: escondite y emboscada).
-- `M.pared(a, b, {tex})` cambia la textura de ese tramo; con `fit: true, z` centra y estira a tramos enteros (carteles grandes, máquinas).
+- `M.linea(a, b, {tex, alto, z, pasa, bala, ve})`: reja, alambrado, baranda o cortina de caña entre dos puntos. `pasa: true` se atraviesa; `bala: false` deja pasar tiros; `ve: false` tapa la vista. Para REJA y BARANDA: `bala: false`. CANA_R: `pasa: true, ve: false, bala: false` (cortina de cañas: escondite y emboscada). `z` se cuenta desde el piso más alto de los dos sectores que separa.
+- `M.pared(a, b, {tex})` cambia la textura de ese tramo, siempre que `a` y `b` sean vértices que ya existen (la pared no se corta sola); con `fit: true, z` centra y estira a tramos enteros (carteles grandes, máquinas).
 - `M.inicio(x, y, ang)`.
 - `M.cosa(tipo, x, y, {ang, z, grupo, aparece, emboscada, patrulla: [[x,y],...], min, max})`: enemigos, objetos y escenografía. `min`/`max` = dificultad (0 Changuito, 1 Golondrina, 2 Machetero, 3 Carne de perro). `aparece: true` + `grupo`: no está hasta que una acción `['despertar', grupo]` lo trae. `emboscada: true`: no reacciona al ruido, solo a la vista. `z`: para ponerlo sobre un puente.
 - `M.calco(nombre, x, y, ang, {z: 48, esc})` pegado a la pared: (x,y) sobre la línea de la pared y `ang` hacia donde mira (la normal). `M.mancha(nombre, x, y, {ang, esc})` en el piso.
@@ -95,6 +95,14 @@ node tools/test/recorre.mjs l1 1 7                     # una persona simulada in
 ```
 
 Tiene que dar **sin errores** y el recorrido tiene que llegar a la salida. El balance en Golondrina: munición entre x1.5 y x2.6 de la vida enemiga (sin contar lo que se trae puesto), cura entre 200 y 450.
+
+## Trampas conocidas
+
+- Una losa pegada a una puerta cerrada deja a la persona simulada sin camino: dejar un paso de 32 entre las dos.
+- Una puerta más angosta que 32 tiene que contener una fila de la grilla (x = 16 + 32k, y = 8 + 32k); si no, el recorrido la atraviesa.
+- `fx: 'pulso'` baja la luz al 44 %: con paredes grandes y oscuras se ve un rectángulo negro.
+- Munición y cura debajo de una losa: la persona simulada se queda arriba dando vueltas.
+- Una prensa en ciclo se frena subiéndole el techo a una altura inalcanzable a velocidad casi nula.
 
 ## Textos
 
