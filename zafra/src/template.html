@@ -89,8 +89,8 @@ input[type=range]::-moz-range-thumb{width:30px;height:38px;background:var(--bras
 .lista{display:grid;gap:8px}.lista p{font-size:20px}.lista b{font-weight:400;color:var(--brasa2)}
 /* relato y planilla */
 #p_relato{flex-direction:column;justify-content:center;background:linear-gradient(90deg,rgba(7,5,11,.93),rgba(7,5,11,.8) 52%,rgba(7,5,11,.22))}
-#p_relato .txt{position:relative;max-width:min(660px,74%);display:flex;flex-direction:column;gap:12px}
-#p_relato .txt p{font-size:25px;line-height:1.22;text-shadow:0 2px 0 #000}
+#p_relato .txt{position:relative;max-width:min(660px,74%);display:flex;flex-direction:column;gap:calc(12px*var(--fr,1))}
+#p_relato .txt p{font-size:calc(25px*var(--fr,1));line-height:1.22;text-shadow:0 2px 0 #000}
 #p_relato .lug{font-size:20px;color:var(--verdin);letter-spacing:.02em}
 #p_relato .sig{position:absolute;right:calc(22px + var(--ir));bottom:calc(14px + var(--ib))}
 #p_planilla{flex-direction:column;justify-content:center;align-items:center;gap:14px}
@@ -104,7 +104,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:38px;background:var(--bras
 #fundido{position:absolute;inset:0;background:#07050b;opacity:0;pointer-events:none;transition:opacity .28s}
 #aviso{position:absolute;left:50%;top:calc(14px + var(--it));transform:translate(-50%,-220px);background:var(--hueso);color:#1b0f08;padding:9px 18px;font-size:20px;transition:transform .2s;pointer-events:none;max-width:80%}
 #aviso.ver{transform:translate(-50%,0)}
-@media (max-height:360px),(max-width:360px){h2{font-size:31px}.b{font-size:21px;padding:6px 16px 7px}#p_relato .txt p{font-size:21px}.plan dl{font-size:20px}.plan dt,.plan dd{padding:1px 0}#p_titulo .lema{display:none}}
+@media (max-height:360px),(max-width:360px){h2{font-size:31px}.b{font-size:21px;padding:6px 16px 7px}#p_relato .txt p{font-size:calc(21px*var(--fr,1))}.plan dl{font-size:20px}.plan dt,.plan dd{padding:1px 0}#p_titulo .lema{display:none}}
 @media (max-height:332px),(max-width:332px){.pan{padding-top:calc(7px + var(--it));padding-bottom:calc(7px + var(--ib))}.col{gap:6px}.b{min-height:46px}h2{font-size:28px}.plan{padding:10px 22px 9px}.plan h2{font-size:28px}.plan dl{margin-top:6px;font-size:18.5px}#p_planilla{gap:10px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 </style>
