@@ -18,10 +18,12 @@ const Jug = {
     let dx = p.vx * DT, dy = p.vy * DT; p.cinta = null; if (S && p.piso && p.z <= S.f + 1 && (S.sx || S.sy)) { dx += S.sx * DT; dy += S.sy * DT; p.cinta = [S.sx, S.sy]; } p.paso = p.piso ? 24 : 14; const x0 = p.x, y0 = p.y; if (W.mover(p, dx, dy) && p.contra) { const c = p.contra; if (c.f !== undefined && c.cl === undefined) this.empuja(p, c); const n = p.vx * p.cnx + p.vy * p.cny; if (n < 0) { p.vx -= p.cnx * n; p.vy -= p.cny * n; }
       // en un rincon frenan dos paredes: la velocidad se acomoda a lo que avanzo de verdad, si no cuesta despegarse
       const rx = (p.x - x0) / DT, ry = (p.y - y0) / DT; if (rx * rx + ry * ry < 0.25 * (p.vx * p.vx + p.vy * p.vy)) { p.vx = rx; p.vy = ry; } }
-    const hizo = dist2(p.x - x0, p.y - y0); this.caida(p); const vh = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+    // un empujon puede meter a alguien en un hueco mas angosto que su cuerpo (entre un barril y la esquina): si de verdad no hay salida, el objeto deja pasar
+    const hizo = dist2(p.x - x0, p.y - y0); if (p.cuela > 0) p.cuela -= DT; p.trab = l > 0.3 && hizo < 0.2 * v * DT ? (p.trab || 0) + DT : 0; if (p.trab > 0.3) { p.trab = 0; if (!(p.cuela > 0) && this.encajado(p, Math.atan2(-wy, -wx))) p.cuela = 0.6; } this.caida(p); const vh = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
     // balanceo y pasos
     const q = Math.min(1, vh / VEL_CORRE); p.bob += ((p.piso ? q * q : 0) - p.bob) * (1 - Math.exp(-DT * 9)); if (p.piso) { p.anda += hizo / 118; if (Math.floor(p.anda * 2) !== p.paso1) { p.paso1 = Math.floor(p.anda * 2); if (vh > 120) { son(S && /CHAPA|REJILLA|HIERRO|TRAMP/.test(S.ft) ? 'paso_chapa' : agua ? 'melaza_splash' : 'paso', p.x, p.y, { vol: 0.25 + q * 0.3 }); if (vh > 380) J.W.ruido(p.x, p.y, 240).forEach(s => J.oido.add(s)); } } }
     p.hund += (0 - p.hund) * (1 - Math.exp(-DT * 13)); if (en.usar || p.pusa) { p.pusa = 0; this.usa(p); } Arma.tic(p, en, vh); },
+  encajado(p, a0) { const W = J.W, q = { ...p, cuela: 0, atraviesa: o => o.cl !== 'esc' }; for (let k = 0; k < 16; k++) { q.x = p.x; q.y = p.y; q.z = p.z; q.sec = p.sec; const a = a0 + (k & 1 ? -1 : 1) * ((k + 1) >> 1) * TAU / 16; for (let i = 0; i < 30; i++) { W.mover(q, Math.cos(a) * 1.5, Math.sin(a) * 1.5); if (q.piso && q.fz > q.z) q.z = q.fz; } if (dist2(q.x - p.x, q.y - p.y) > 38) return false; } return true; },
   caida(p) {
     const W = J.W; if (p.piso) { W.apoyo(p); const d = p.fz - p.z; if (d > 0 && d <= 26) { p.z = p.fz; p.hund -= d; } else if (d < 0) { if (d >= -24.01) { p.z = p.fz; p.hund -= d; } else { p.piso = false; p.vz = 0; } } } else { p.vz -= GRAV * DT; let d = p.vz * DT; do { const q = Math.max(d, -12); p.z += q; d -= q; W.apoyo(p); } while (d < 0 && p.z > p.fz); /* de a tramos cortos: cayendo rapido se atravesaba una pasarela */ if (p.z + p.h > p.cz) { p.z = Math.max(p.fz, p.cz - p.h); if (p.vz > 0) p.vz = 0; } if (p.z <= p.fz) { const sube = p.fz - p.z; const v = -p.vz; p.z = p.fz; p.piso = true; p.vz = 0; if (sube > 2 && v < 60) p.hund -= sube; if (v > 250) { p.hund -= Math.min(14, v / 45); son('caida', p.x, p.y, { vol: sat(v / 800) }); } } } p.hund = clamp(p.hund, -26, 26); },
   // puertas y montacargas al empujarlos
@@ -38,8 +40,8 @@ const Arma = {
   de: p => ARMAS[p.arma],
   puede(p, i) { const a = ARMAS[i]; return p.armas[i] && (!a.mun || p.mun[a.mun] >= a.gasta); },
   // elige arma: numero, o +1/-1 para girar
-  elige(p, i) { if (i !== p.quiere && p.armas[i]) { p.quiere = i; } },
-  gira(p, s) { let i = p.quiere; for (let k = 0; k < ARMAS.length; k++) { i = (i + s + ARMAS.length) % ARMAS.length; if (p.armas[i] && (this.puede(p, i) || i === 0)) { p.quiere = i; return; } } },
+  elige(p, i) { p.agot = 0; if (i !== p.quiere && p.armas[i]) { p.quiere = i; } },
+  gira(p, s) { p.agot = 0; let i = p.quiere; for (let k = 0; k < ARMAS.length; k++) { i = (i + s + ARMAS.length) % ARMAS.length; if (p.armas[i] && (this.puede(p, i) || i === 0)) { p.quiere = i; return; } } },
   mejor(p) { for (const i of [3, 2, 4, 1, 5, 0]) if (this.puede(p, i)) return i; return 0; },
   guarda(p) { p.alt = Math.min(1, p.alt + DT * 3); },
   // dispersion actual en radianes: movimiento, salto, tiros seguidos; el pulso la achica
@@ -52,7 +54,7 @@ const Arma = {
     if (p.ea === 'vapor') { p.fr = 'v0'; p.calor = Math.max(0, p.ta / 1.15); if (p.quiere !== p.arma) { p.ea = 'baja'; p.ta = 0.13; return; } if (p.ta <= 0) { p.ea = 'lista'; p.calor = 0; } return; }
     if (p.quiere !== p.arma) { p.ea = 'baja'; p.ta = 0.13; son('cambio'); return; }
     p.fr = a.i[Math.floor(J.t * 4) % a.i.length]; if (!fuego) { p.gat = 0; return; }
-    if (a.mun && p.mun[a.mun] < a.gasta) { if (!p.gat) { son('gatillo'); p.gat = 1; } const m = this.mejor(p); if (m !== p.arma) p.quiere = m; return; }
+    if (a.mun && p.mun[a.mun] < a.gasta) { if (!p.gat) { son('gatillo'); p.gat = 1; } const m = this.mejor(p); if (m !== p.arma) { p.quiere = m; p.agot = m ? 0 : p.arma; } return; }
     p.ea = 'tira'; p.ia = 0; p.an2 = a.anim2 && !p.an2 ? 1 : 0; this.cuadro(p, (p.an2 ? a.anim2 : a.anim)[0]); },
   cuadro(p, c) { p.fr = c[0]; p.ta += c[1]; if (p.ta < 0) p.ta = c[1]; if (c[2]) { if (c[2].startsWith('son:')) son(c[2].slice(4), p.x, p.y); else this[c[2]](p, ARMAS[p.arma]); } },
   // direccion de la mira con ayuda: si el tiro no toca un cuerpo pero pasa cerca, lo acerca. junto: lo que puede errar en altura a corta distancia,

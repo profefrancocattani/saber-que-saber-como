@@ -1,9 +1,9 @@
 // ---------- datos: dificultad, enemigos, armas, objetos, escenografia ----------
 const DIFIC = [
-  { n: 'Changuito', d: 'Para conocer el ingenio. Tiran lento y avisan mucho.', dano: 0.5, ritmo: 1.4, punt: 0.5, tiro: 1, cuerpo: 2, vidaE: 0.8, velP: 0.88, esq: 0.25, botin: 1.35 },
-  { n: 'Golondrina', d: 'La noche como se cuenta. Se cubren, rodean y adivinan tu paso.', dano: 1, ritmo: 1, punt: 0.8, tiro: 2, cuerpo: 3, vidaE: 1, velP: 1, esq: 0.55, botin: 1 },
-  { n: 'Machetero', d: 'Más tiradores a la vez y mejor puntería.', dano: 1.12, ritmo: 0.9, punt: 0.9, tiro: 3, cuerpo: 3, vidaE: 1.08, velP: 1.06, esq: 0.7, botin: 1.1 },
-  { n: 'Carne de perro', d: 'El Familiar ya sabe tu nombre.', dano: 1.6, ritmo: 0.66, punt: 1.15, tiro: 5, cuerpo: 6, vidaE: 1.2, velP: 1.22, esq: 0.95, botin: 1.25 },
+  { n: 'Changuito', d: 'Para conocer el ingenio. Tiran lento y avisan mucho.', dano: 0.5, ritmo: 1.4, punt: 0.5, tiro: 1, cuerpo: 2, vidaE: 0.8, velP: 0.88, esq: 0.25, botin: 1.35, herida: 1, alivio: 1 },
+  { n: 'Golondrina', d: 'La noche como se cuenta. Se cubren, rodean y adivinan tu paso.', dano: 1, ritmo: 1, punt: 0.8, tiro: 2, cuerpo: 3, vidaE: 1, velP: 1, esq: 0.55, botin: 1, herida: 0.85, alivio: 1 },
+  { n: 'Machetero', d: 'Más tiradores a la vez y mejor puntería.', dano: 1.12, ritmo: 0.9, punt: 0.9, tiro: 3, cuerpo: 3, vidaE: 1.08, velP: 1.06, esq: 0.7, botin: 1.1, herida: 0.7, alivio: 1 },
+  { n: 'Carne de perro', d: 'El Familiar ya sabe tu nombre.', dano: 1.6, ritmo: 0.66, punt: 1.15, tiro: 5, cuerpo: 6, vidaE: 1.2, velP: 1.22, esq: 0.95, botin: 1.25, herida: 0, alivio: 0 },
 ];
 // crit: multiplicador por punto debil. blinda: punto donde el tiro rebota
 const ENEMIGOS = {
@@ -15,7 +15,7 @@ const ENEMIGOS = {
   cenizo: { spr: 'perro', vari: 'ceniza', voz: 'perro', n: 'Perro de ceniza', vida: 55, r: 18, h: 36, ojo: 28, vel: 400, ac: 2000, giro: 10, masa: 0.7, dolor: 30, crit: { boca: 3, cabeza: 1.6 }, trozos: ['g_brasa', 'g_brea', 'g_brasa'], suelta: [], muerte: 5, zancada: 32 },
   luzmala: { spr: 'luzmala', n: 'Luz mala', vida: 90, r: 18, h: 44, ojo: 26, vel: 185, ac: 700, giro: 9, masa: 0.6, dolor: 26, vuela: 34, crit: { corazon: 3 }, trozos: ['g_hueso', 'g_hueso', 'g_tela'], suelta: [['centella', 0.4]], muerte: 5, fria: true, zancada: 0 },
   almamula: { spr: 'almamula', n: 'Almamula', vida: 420, r: 30, h: 66, ojo: 60, vel: 165, ac: 900, giro: 3.6, masa: 4, dolor: 130, crit: { flanco: 2.5 }, blinda: { mascara: 1 }, trozos: ['g_cuero', 'g_chapa', 'g_brasa', 'g_cadena'], suelta: [['melaza', 0.5]], muerte: 6, zancada: 34 },
-  calderero: { spr: 'calderero', n: 'Calderero', vida: 650, r: 34, h: 84, ojo: 70, vel: 72, ac: 400, giro: 2.4, masa: 8, dolor: 220, crit: { horno: 3, valvula: 2.5 }, coraza: 0.6, trozos: ['g_chapa', 'g_chapa', 'g_brea', 'g_brasa'], suelta: [['melaza_c', 1]], muerte: 7, zancada: 22 },
+  calderero: { spr: 'calderero', n: 'Calderero', vida: 580, r: 34, h: 84, ojo: 70, vel: 72, ac: 400, giro: 2.4, masa: 8, dolor: 220, crit: { horno: 3, valvula: 2.5 }, coraza: 0.6, trozos: ['g_chapa', 'g_chapa', 'g_brea', 'g_brasa'], suelta: [['melaza_c', 1]], muerte: 7, zancada: 22 },
   viuda: { spr: 'viuda', n: 'La Viuda', vida: 520, r: 18, h: 72, ojo: 62, vel: 130, ac: 700, giro: 6, masa: 1, dolor: 90, vuela: 2, crit: { rostro: 2.5 }, trozos: ['g_tela', 'g_tela', 'g_hueso'], suelta: [['centella_c', 1]], muerte: 6, fria: true, zancada: 0 },
   familiar: { spr: 'familiar', spr2: 'familiar2', n: 'El Familiar', vida: 3500, r: 58, h: 118, ojo: 100, vel: 175, ac: 700, giro: 2.6, masa: 40, dolor: 1e9, crit: { candado: 1, corazon: 3, ojo: 2 }, trozos: ['g_brea', 'g_cadena', 'g_chapa', 'g_hueso'], suelta: [], muerte: 8, zancada: 60, jefe: true },
 };
@@ -49,7 +49,7 @@ const ESCENA = {
 // proyectiles. corta: se puede voltear de un tiro o devolver de un machetazo
 const PROYEC = {
   cania: { fr: ['x_cania0', 'x_cania1'], fps: 10, vel: 500, r: 6, dmg: [9, 15], luz: [120, 0.45], corta: 1, tipo: 'fuego', estela: 'brasa' }, chispa: { fr: ['x_chispa0', 'x_chispa1', 'x_chispa2'], fps: 12, vel: 300, r: 7, dmg: [8, 13], luz: [110, 0.45, 1], corta: 1, tipo: 'luz', persigue: 1.9, dura: 4.2 }, pluma: { fr: ['x_pluma0', 'x_pluma1'], fps: 10, vel: 430, r: 6, dmg: [7, 11], luz: [90, 0.35, 1], corta: 1, tipo: 'luz', persigue: 0.5, dura: 4 },
-  bola: { fr: ['x_bola0', 'x_bola1'], fps: 8, r: 9, g: 700, dmg: [0, 0], explota: [48, 125], charco: 3.2, luz: [150, 0.5], tipo: 'fuego', estela: 'humo' }, gota: { fr: ['x_bola0', 'x_bola1'], fps: 8, r: 7, g: 760, esc: 0.6, dmg: [10, 16], charco: 2, luz: [100, 0.35], tipo: 'fuego' }, aliento: { fr: ['x_aliento0', 'x_aliento1', 'x_aliento2', 'x_aliento3'], vel: 430, r: 14, dmg: [4, 6], dura: 0.55, crece: true, luz: [130, 0.4], tipo: 'fuego', frena: 1.4 },
+  bola: { fr: ['x_bola0', 'x_bola1'], fps: 8, r: 9, g: 700, dmg: [0, 0], explota: [42, 118], charco: 3.2, luz: [150, 0.5], tipo: 'fuego', estela: 'humo' }, gota: { fr: ['x_bola0', 'x_bola1'], fps: 8, r: 7, g: 760, esc: 0.6, dmg: [10, 16], charco: 2, luz: [100, 0.35], tipo: 'fuego' }, aliento: { fr: ['x_aliento0', 'x_aliento1', 'x_aliento2', 'x_aliento3'], vel: 430, r: 14, dmg: [4, 6], dura: 0.55, crece: true, luz: [130, 0.4], tipo: 'fuego', frena: 1.4 },
   tacho: { fr: ['x_tacho0', 'x_tacho1', 'x_tacho2', 'x_tacho3'], fps: 14, vel: 880, g: 640, r: 6, dmg: [26, 34], explota: [130, 145], charco: 3, luz: [130, 0.4], tipo: 'fuego', mio: true, estela: 'humo' }, remache: { fr: ['x_remache'], vel: 1750, r: 3, dmg: [13, 17], luz: [40, 0.2], tipo: 'bala', mio: true, rebota: 1, estela: 'chispa', dura: 1.6 },
 };
 // nombre de cuadro -> sprite que lo contiene (los sprites con muchos objetos llevan el nombre en el cuadro)

@@ -42,6 +42,10 @@ node tools/test/toques.mjs 844 390          # dedos simulados en un celular
 node tools/test/teclado.mjs                 # teclado, mouse y joystick
 node tools/test/telefono.mjs build/prueba.html dedos   # casos finos del celular; también noche, sensor, marco, almacen y ritmo
 node tools/test/encaje.mjs l1               # busca rincones donde alguien podría quedar encajado
+node tools/test/reglas.mjs                  # reglas que alguna vez se rompieron: paredes, saltos, montacargas, trampas
+node tools/test/trabas.mjs                  # enemigos que podrían quedar trabados y frenar la partida
+node tools/test/caida.mjs                   # qué cambia al volver al fogón después de una caída
+node tools/test/jefe.mjs 1                  # peleas simuladas contra El Familiar
 node tools/test/rinde.mjs index.html 0 4    # tiempo por cuadro con el procesador frenado 4 veces
 ```
 

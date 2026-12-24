@@ -1,7 +1,7 @@
 // l5 "El sótano": bajada por los nichos, pozo con pasarela en espiral, galería de cadenas, celdas, horno viejo,
 // antesala y la guarida de El Familiar. El pozo es el centro: al este y al oeste hay una vuelta que baja y vuelve a él.
 NIVEL({
-  id: 'l5', nombre: 'El sótano', lugar: 'Debajo del ingenio · 03:33', cielo: 'CIELO_ALBA', musica: 'l5',
+  id: 'l5', nombre: 'El sótano', lugar: 'Debajo del ingenio · 03:33', cielo: 'CIELO_ALBA', musica: 'l5', portada: [],
   antes: [
     'Al fondo de la bodega del chalet, un túnel termina en un portón de hierro. La ficha de verdín lo abrió. Sale un aire tibio, con olor a melaza quemada.',
     'En la planilla de la zafra hay un renglón que se repite cada agosto: un nombre, un año y la palabra «entregado».',
@@ -348,13 +348,13 @@ function escena({ M, pon, pt, POZO, G, FP, FG }) {
   // vestíbulo
   pon('barril', [[2716, 3900], [2700, 3930]]); M.cosa('bolsas', 2706, 3688); M.calco('d_cartel_peligro', 2736, 3760, 180, { z: 72 }); M.cosa('farol_colg', 2440, 3900); M.calco('d_tiza_flecha', 2400, 3820, 0);
   // pozo
-  pon('antorcha', [[2660, 2650], [2460, 2650], [2140, 3230], [2140, 2920]], { z: FP }); pon('huesos', [[2480, 3010], [2640, 3120], [2600, 2900], [2880, 3060]], { z: FP }); pon('sombrero', [[2500, 3160], [2450, 3040]], { z: FP });
+  pon('antorcha', [[2660, 2650], [2460, 2650], [2099, 3245], [2097, 2905]], { z: FP }); pon('huesos', [[2480, 3010], [2640, 3120], [2600, 2900], [2880, 3060]], { z: FP }); pon('sombrero', [[2500, 3160], [2450, 3040]], { z: FP });
   pon('tambor', [[2790, 3130], [2330, 2920]], { z: FP }); pon('vela', [[...pt(POZO, 470, 82), 0, { z: 0 }], [...pt(POZO, 470, -60), 0, { z: -160 }], [...pt(POZO, 470, -110), 0, { z: -208 }]]);
   pon('farol_pie', [[...pt(POZO, 488, 0), 0, { z: -96 }]]);
   M.mancha('d_mancha2', 2470, 2930, { esc: 1.4 }); M.sonido('cadena', 2560, 3072, 0.6); M.sonido('viento', 2560, 3072, 0.5);
   // cadenas
   pon('gancho', [[3250, 3100], [3330, 3380], [3560, 3380], [3560, 3140], [3820, 3380], [3820, 3140], [4080, 3260]]); pon('cadena', [[3300, 3040], [3290, 3480], [3600, 3420], [3780, 3060], [4040, 3500], [4040, 3180]]);
-  M.cosa('carro', 3330, 2960, { ang: 20 }); pon('bolsas', [[3560, 3520], [3600, 3520], [4150, 3260], [3250, 3130], [3250, 3176], [4050, 2980], [4096, 2980]]); pon('tambor', [[4150, 3560], [3700, 2950]]); pon('barril', [[3600, 3640, 0, { z: -32 }], [3160, 3230]]); pon('farol_pie', [[3170, 2990], [4000, 2930]]); M.cosa('antorcha', 3680, 3500);
+  M.cosa('carro', 3330, 2960, { ang: 20 }); pon('bolsas', [[3560, 3520], [3600, 3520], [4150, 3260], [3250, 3130], [3250, 3176], [4050, 2980], [4096, 2980]]); pon('tambor', [[4150, 3560], [3700, 2950]]); pon('barril', [[3600, 3640, 0, { z: -32 }], [3160, 3230]]); pon('farol_pie', [[3170, 2990], [3946, 2914]]); M.cosa('antorcha', 3680, 3500);
   M.calco('d_zarpazo0', 3360, 3664, 270); M.calco('d_zarpazo1', 3760, 3664, 270); M.calco('d_tiza_flecha', 3900, 2896, 90); M.calco('d_tiza_poraca', 3136, 3300, 0); M.mancha('d_mancha1', 3560, 3060, { esc: 1.3 }); M.mancha('d_mancha0', 4060, 3480); M.sonido('cadena', 3680, 3260, 0.7); M.sonido('melaza', 3600, 3264, 0.5);
   // celdas y guardia
   pon('farol_pie', [[3956, 2300], [3250, 2350]]); pon('antorcha', [[3250, 2620], [3400, 2348]]); pon('huesos', [[3490, 2740], [3300, 2060], [3680, 2060], [3560, 2070]]); pon('cadena', [[3560, 2390], [3400, 2400], [3850, 2400]]); M.cosa('barril', 3910, 2480); M.cosa('tambor', 3910, 2350); M.cosa('vela', 3470, 2060);
