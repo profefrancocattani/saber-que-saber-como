@@ -76,7 +76,7 @@ static void materiales(Model& m) {
   K.fuego = m.mat([](const Ctx& c) { V3 l = T.r.inv(c.w - T.o); float r = std::sqrt(l.y * l.y + (l.z - ZD) * (l.z - ZD)) / 8.4f, n = nc(V3(l.x, l.y, l.z * 0.55f) + V3(0, SEM * 1.7f, -SEM * 2.3f), 0.34f, 4, 2.6f); return luz(brasa(0.62f * FU + 0.42f - 0.55f * r * r - 0.55f * n)); });
   // melaza fundida: costra oscura partida con luz adentro
   K.melf = m.mat([](const Ctx& c) { float v = voronoi(c.l + V3(0, 0, SEM * 0.3f), 0.32f), n = nc(c.l, 0.5f, 3); if (v > 0.34f && n > 0.3f) { Surf s; s.col = mix(hex(0x5a240a), hex(0x9a4a10), n); s.spec = 0.9f; s.gloss = 40; s.bump = 0.3f; s.emit = 0.25f; return s; } return luz(brasa(0.74f - v * 0.75f - 0.12f * n)); });
-  K.melaza = m.mat([](const Ctx& c) { Surf s; float n = nc(c.w, 0.25f, 3); s.col = mix(hex(0x1c0a08), hex(0x5a260c), n); s.spec = 1.6f; s.gloss = 46; s.bump = 0.12f * n; return s; });
+  K.melaza = m.mat([](const Ctx& c) { Surf s; float n = nc(c.w, 0.25f, 3), br = nc(V3(c.w.x * 0.9f, c.w.y * 0.25f, 5), 0.5f, 3, 2.6f); s.col = mix(mix(hex(0x240c08), hex(0x74340c), n), hex(0xd8942c), sstep(0.66f, 0.82f, br) * 0.85f); s.spec = 0.15f; s.gloss = 24; s.bump = 0.12f * n; return s; });
   K.humo = m.mat([](const Ctx& c) { Surf s; float n = nc(c.w, 0.35f, 4, 2.2f); s.col = mix(hex(0x3c3442), hex(0xa098a2), sat(n * 0.7f + 0.35f * c.n.z + 0.1f)); s.spec = 0; s.bump = 0.25f * n; return s; });
   K.vapor = m.mat([](const Ctx& c) { Surf s; float n = nc(c.w, 0.3f, 4, 2.4f); s.col = mix(hex(0x8a90a0), hex(0xf0f2ee), n); s.spec = 0; s.bump = 0.3f * n; return s; });
   K.flash = m.mat([](const Ctx& c) { return luz(brasa(0.30f + 0.85f * cara(c.n) - 0.25f * nc(c.w, 0.3f, 3)), 1.3f); }); K.chispa = m.mat([](const Ctx& c) { return luz(brasa(0.42f + 0.45f * cara(c.n) * hash1((int)std::floor(c.w.z * 0.4f + c.w.y * 0.7f))), 1.2f); });
@@ -84,7 +84,7 @@ static void materiales(Model& m) {
   K.hollin = m.mat([](const Ctx& c) { Surf s; float a = nc(c.l, 0.5f, 4, 2.4f), e = filo(c.w, c.n, 0.6f); s.col = mix(hex(0x140e12), hex(0x3a2c2e), a); (void)e; s.metal = 0.2f; s.spec = 0.25f; s.gloss = 14; s.bump = 0.15f * a; return s; });
   K.ladrillo = m.mat([](const Ctx& c) { V3 l = T.r.inv(c.w - T.o); float n = nc(l, 0.45f, 3, 2.4f), k = 0.16f + 0.30f * FU * sat(1 - (l.x - 11) / 11.f) + 0.12f * (n - 0.5f); return luz(brasa(k)); });
   K.rescoldo = m.mat([](const Ctx& c) { float n = nc(c.w, 0.35f, 3, 2.4f), r = std::sqrt(c.l.x * c.l.x + c.l.y * c.l.y) / 5.6f; return luz(brasa(0.62f - 0.45f * r * r - 0.35f * n)); });
-  K.reloj0 = m.mat([](const Ctx& c) { Surf s; float n = nc(c.l, 0.6f, 3); s.col = mix(hex(0x1c1418), hex(0x54443c), n); s.spec = 0.25f; s.gloss = 30; return s; });
+  K.reloj0 = m.mat([](const Ctx& c) { Surf s; float n = nc(c.l, 0.6f, 3), g = len(V3(c.l.x - 1.0f, c.l.y + 0.9f, 0)); s.col = mix(mix(hex(0x0e0a10), hex(0x30242a), n), hex(0xc8b890), sstep(1.0f, 0.5f, g)); s.spec = 0; s.gloss = 10; return s; });
   K.reloj = m.mat([](const Ctx& c) { Surf s; float r = std::sqrt(c.l.x * c.l.x + c.l.y * c.l.y), a = std::atan2(c.l.y, c.l.x), st = 2 * PI / 12, da = a - std::round(a / st) * st; s.col = mix(hex(0xc8b890), hex(0x8f8064), nc(c.l, 0.8f, 2)); if (r > 2.05f && std::fabs(da * r) < 0.22f) s.col = hex(0x2a1a18); if (a > 0.2f && a < 1.5f && r > 1.7f && r < 2.3f) s.col = hex(0xc02018); s.spec = 0.5f; s.gloss = 40; return s; });
 }
 

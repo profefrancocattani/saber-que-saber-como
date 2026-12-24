@@ -79,9 +79,9 @@ struct Cuerpo {
   Capa capa(V3 p) const {
     float a = std::atan2(std::fabs(p.y), p.z - 64), s = a * 29; int sd = p.y < 0 ? 400 : 100; Capa k;
     k.pelo = mechon((s * 0.62f - p.x * 0.78f) / 8.5f, (p.x * 0.62f + s * 0.78f) / 5.4f, 0, sd, k.tono);
-    float ax = std::fabs(p.x + 10); k.tm = chorro(s - 33 + 0.10f * ax - DERR * 60, p.x, 8.5f, 40, 0, sd + 1); k.tt = chorro(s - 17 + 0.08f * ax - DERR * 66, p.x + 3, 9.5f, 34, 0, sd + 2);
+    float ax = std::fabs(p.x + 10); k.tm = chorro(s - 33 + 0.10f * ax - DERR * 60, p.x, 8.5f, 40, 0, sd + 1); k.tt = chorro(s - 17 + 0.08f * ax - DERR * 26, p.x + 3, 9.5f, 34, 0, sd + 2);
     if (p.x > 40) { float c = sstep(9, 2, std::fabs(boca(p))); k.pelo *= 1 - 0.7f * c; k.tono *= 1 - c; k.tt = std::min(k.tt, boca(p) - 3); k.tm = std::min(k.tm, boca(p) - 2); }   // pelo chamuscado alrededor de la puerta
-    k.cord = cordon(s, p.x) * (1 - 0.75f * DERR); juntar(k, 1.9f);
+    k.cord = 0.6f * cordon(s, p.x) * (1 - DERR); juntar(k, 1.9f);
     // costillas del flanco: barrotes con el fuego atras
     float ex = (p.x + 7) / 19, ez = (p.z - 57) / 14.5f, M = 1 - ex * ex - ez * ez;
     if (M > 0 && std::fabs(p.y) > 9) { float g = (p.x + (p.z - 57) * 0.35f) / 7.0f, r = (g - std::floor(g) - 0.5f) / 0.34f, b = std::max(0.f, 1 - r * r); k.costilla = sstep(0, 0.22f, M) * (1 - DERR); float h = -2.6f + 5.2f * std::sqrt(b); k.hueco = b <= 0.02f ? k.costilla : 0; k.h = mixf(k.h, h, k.costilla); }
@@ -93,10 +93,10 @@ struct Cuerpo {
 // ---------- pelaje de los miembros: z local a lo largo del hueso ----------
 struct Pelaje { float R; int sd; float um, ut, lm, lt, pelo; float dir = 1, u0 = 0; bool plano = false; };
 static Capa capaM(const Pelaje& p, V3 l) {
-  Capa k; if (p.plano) { k.pelo = mechon((l.x + 20) / 7.f, l.y / 4.2f + 40, 0, p.sd, k.tono); if (DERR > 0.4f) k.tt = 6 * DERR; juntar(k, p.pelo); return k; }
+  Capa k; if (p.plano) { k.pelo = mechon((l.x + 20) / 7.f, l.y / 4.2f + 40, 0, p.sd, k.tono); if (DERR > 0.3f) k.tm = 6 * DERR, k.tt = l.z > 0 ? l.z * 1.5f * DERR : -1; juntar(k, p.pelo); return k; }
   float a = std::atan2(l.y, l.x) / (2 * PI) + 0.5f, u = p.dir * l.z + p.u0, ro = std::sqrt(l.x * l.x + l.y * l.y); int nf = std::max(5, (int)std::lround(2 * PI * p.R / 5.0f)), nd = std::max(4, (int)std::lround(2 * PI * p.R / 8.0f));
-  k.pelo = mechon(u / 8.f, a * nf, nf, p.sd, k.tono); k.tm = chorro(u - p.um - DERR * 45, a * nd * 8, 8, p.lm, nd, p.sd + 1); k.tt = std::max(chorro(u - p.ut - DERR * 45, a * nd * 8, 8, p.lt, nd, p.sd + 2), 0.62f * p.R - ro);
-  k.cord = 0.8f * cordon(u, a * 2 * PI * p.R) * sstep(0.45f, 0.95f, ro / p.R); juntar(k, p.pelo); return k;
+  k.pelo = mechon(u / 8.f, a * nf, nf, p.sd, k.tono); k.tm = chorro(u - p.um - DERR * 45, a * nd * 8, 8, p.lm, nd, p.sd + 1); k.tt = std::max(chorro(u - p.ut - DERR * 14, a * nd * 8, 8, p.lt, nd, p.sd + 2), 0.62f * p.R - ro);
+  k.cord = 0.3f * (1 - DERR) * cordon(u, a * 2 * PI * p.R) * sstep(0.80f, 1.05f, ro / p.R); juntar(k, p.pelo); return k;
 }
 static Prim& peluda(Model& m, Prim& pr, Pelaje pj) { pr.disp(HM, [pj](V3 l) { return capaM(pj, l).h / HM - 1; }); int id = m.mat([pj](const Ctx& c) { return piel(capaM(pj, c.l), c.n); }); return pr.mat_(id); }
 
@@ -136,7 +136,7 @@ static inline bool paladar(V3 p) { return p.x > 5 && p.z < -4.2f && std::fabs(p.
 static Capa capaCab(V3 p) {
   float s = std::atan2(suav(p.y), p.z + 3) * 13; int sd = p.y < 0 ? 900 : 700; Capa k; if (paladar(p)) { k.h = 0.35f * std::sin(p.x * 1.15f); return k; }   // paladar con estrias
   k.pelo = mechon((40 - p.x) / 5.6f, s / 3.8f, 0, sd, k.tono); float at = sat((28 - p.x) / 24);
-  k.tm = chorro(s - 17 + 0.25f * std::max(0.f, p.x - 8) - DERR * 30, p.x, 6.5f, 17, 0, sd + 1); k.tt = chorro(s - 9 + 0.3f * std::max(0.f, p.x - 6) - DERR * 38, p.x + 2, 7.f, 14, 0, sd + 2); k.cord = 0.7f * cordon(p.x * 0.7f, s * 0.9f);
+  k.tm = chorro(s - 17 + 0.25f * std::max(0.f, p.x - 8) - DERR * 30, p.x, 6.5f, 17, 0, sd + 1); k.tt = chorro(s - 9 + 0.3f * std::max(0.f, p.x - 6) - DERR * 9, p.x + 2, 7.f, 14, 0, sd + 2); k.cord = 0.7f * (1 - DERR) * cordon(p.x * 0.7f, s * 0.9f);
   juntar(k, 0.5f + 1.5f * at); k.h *= 0.55f + 0.25f * at;
   if (p.x > 12 && p.x < 40) { float w = sstep(12, 18, p.x) * sstep(40, 35, p.x), g = std::sin(p.x * 1.0f + suav(p.y) * 0.8f - p.z * 0.35f); k.h += w * 0.75f * g; }   // arrugas del grunido
   return k;
@@ -187,13 +187,13 @@ static void cania(Model& m, const Mats& M, V3 o, V3 d, float L, float R, int tip
   m.group(k); m.use(id); m.cyl(o, o + d * L, R + 0.4f, R, 0.3f).disp(0.5f, [=](V3 l) { float z = l.z / paso + fa, r = z - std::floor(z); return sstep(0.14f, 0.04f, std::min(r, 1 - r)) - 1; });
   // corte a machete: bisel largo con la medula clara a la vista y un par de astillas del lado alto
   M3 F = frameZ(d); float a = se * 2.4f; V3 u = F * V3(std::cos(a), std::sin(a), 0), w = cross(d, u), e = o + d * (L - R * 1.9f), n = norm(d * 0.42f + u * 0.91f); m.use(M.MED); m.box(e + n * 8, V3(12, 12, 8), frameZ(n)).sub().mat_(M.MED);
-  m.group(); m.use(M.MED); for (int j = 0; j < 2; j++) { float h = hash1(se * 5 + j); V3 b = e - u * (R * 0.62f) + w * (R * 0.5f * (j ? 1 : -1)); m.cone(b, b + d * (R * 2.2f + 2 + 7 * h) - u * (0.6f + 1.4f * h) + w * (0.7f * (j ? 1 : -1)), 0.95f, 0.22f); }
+  m.group(); m.use(M.MED); for (int j = 0; j < 1 + (se & 1); j++) { float h = hash1(se * 5 + j); V3 b = e - u * (R * 0.62f) + w * (R * 0.5f * (j ? 1 : -1)); m.cone(b, b + d * (R * 2.2f + 2 + 7 * h) - u * (0.6f + 1.4f * h) + w * (0.7f * (j ? 1 : -1)), 0.95f, 0.22f); }
 }
 
 // ---------- charco, ceniza y piso partido ----------
 static void charco(Model& m, V3 c, float rx, float ry, float h, int sd) {
   auto borde = [=](V3 q) { float x = (q.x - c.x) / rx, y = (q.y - c.y) / ry, a = std::atan2(y, x), r = std::sqrt(x * x + y * y), R = 1 + 0.09f * std::sin(3 * a + sd) + 0.08f * std::sin(5 * a + 1.3f * sd) + 0.05f * std::sin(9 * a + 2.1f * sd); return (R - r) * std::min(rx, ry); };   // >0 adentro
-  int id = m.mat([=](const Ctx& k) { float e = borde(k.w); Capa p; p.tm = e * 0.85f; p.tt = e - 4.5f + 7 * fbm(V3(k.w.x * 0.07f, k.w.y * 0.045f, sd), 1, 3); p.cord = 0.5f * cordon(k.w.x, k.w.y * 0.6f); return piel(p, k.n); });
+  int id = m.mat([=](const Ctx& k) { float e = borde(k.w); Capa p; p.tm = e * 1.6f; p.tt = e - 3.2f + 4 * fbm(V3(k.w.x * 0.07f, k.w.y * 0.045f, sd), 1, 3); p.cord = 0; return piel(p, k.n); });
   m.use(id); m.custom(c, std::max(rx, ry) * 1.28f + h, [=](V3 q) { float e = borde(q), z = q.z - c.z; if (e <= 0) return std::max(std::sqrt(e * e + z * z) * 0.8f, 0.05f); return std::max((z - h * perfil(e, 6.5f) - 0.25f * noise(q, 0.18f) * sat(e * 0.3f)) * 0.7f, -z - 0.6f); });
   for (int i = 0; i < 9; i++) { float a = i * 0.7f + sd, r = 1.12f + 0.16f * hash1(i + sd); m.ell(c + V3(std::cos(a) * rx * r, std::sin(a) * ry * r, 0.2f), V3(2.4f, 2 + 2.5f * hash1(i * 3 + sd), 0.9f)); }   // salpicaduras
 }
@@ -203,7 +203,8 @@ static void ceniza(Model& m, V3 c, V3 r, float brasas, float fase) {
 }
 static void pisoPartido(Model& m, V3 c) {   // losas levantadas por el zarpazo, apoyadas en el piso
   int id = m.mat([](const Ctx& k) { Surf s; float n = fbm(k.l, 0.35f, 4) * 0.5f + 0.5f; s.col = mix(hex(0x2a1416), hex(0x9a5844), n * n * 1.3f); s.spec = 0.05f; return s; }); m.use(id);
-  static const float an[9] = {-128, -96, -66, -38, 34, 61, 92, 124, 155}; for (int i = 0; i < 9; i++) { float a = an[i] + 8 * hash1(i), r = 20 + 5 * hash1(i + 9), t = 46 + 26 * hash1(i + 3); V3 h(4.5f + 4 * hash1(i + 5), 3.4f + 2.4f * hash1(i + 7), 1.3f); M3 R = rotZ(a) * rotY(-t); V3 o = c + rotZ(a) * V3(r, 0, 0) + V3(0, 0, h.x * std::sin(rad(t)) - 0.4f); m.group(); m.box(o, h, R, 0.3f).bumpy(0.5f, 0.35f); float e = i & 1 ? 1.f : -1.f; m.box(o + R * V3(-h.x, e * h.y, 0), V3(h.x * 0.8f, h.y * 0.9f, 4), R * rotZ(38 * e)).sub(); }
+  static const float an[6] = {-128, -96, -66, 66, 97, 130}; for (int i = 0; i < 6; i++) { float a = an[i], r = 19 + 4 * hash1(i + 9), t = 40 + 24 * hash1(i + 3); V3 h(5 + 3 * hash1(i + 5), 4 + 2.5f * hash1(i + 7), 1.1f); M3 R = rotZ(a) * rotY(-t) * rotZ(35 * (hash1(i + 20) - 0.5f)); V3 o = c + rotZ(a) * V3(r, 0, 0) + V3(0, 0, h.x * std::sin(rad(t)) - 0.6f); m.group(); m.box(o, h, R, 0.2f).bumpy(0.4f, 0.35f); }
+  for (int i = 0; i < 15; i++) { float a = -130 + i * 18.5f + 9 * hash1(i + 40), r = 20 + 15 * hash1(i + 60), z = 3 + 25 * hash1(i + 80); if (std::fabs(a) < 40) r += 5, z = 1.2f + 3 * hash1(i + 33); float e = 1.2f + 1.6f * hash1(i + 90); m.group(); m.box(c + rotZ(a) * V3(r, 0, 0) + V3(0, 0, z), V3(e * 1.25f, e, e * 0.7f), rotZ(i * 50) * rotX(i * 37) * rotY(i * 71), 0.2f); }
 }
 
 // ---------- pose ----------
@@ -292,7 +293,9 @@ static void bestia(Model& m, const Pos& p) {
   // ----- cabeza -----
   { auto hb = std::make_shared<Bone>(H); auto jb = std::make_shared<Bone>(J); float llama = p.llama, fase = p.fase, abr = p.boca;
     // ardor de la garganta: blanco en el fondo, rojo hacia los labios, con lenguas que salen
-    auto ardor = [=](V3 w, Surf& s, float base) { if (llama <= 0) return; V3 d = hb->r.inv(w - hb->o) - V3(8, 0, -9 - abr * 0.10f); float r = len(d), an = std::atan2(d.z, d.y), n = fbm(V3(std::cos(an) * 1.9f, std::sin(an) * 1.9f, r * 0.075f - fase * 1.3f), 1, 3), t = base + 1.02f - 0.50f * sstep(3, 13, r) - 0.46f * sstep(13, 40, r) + 0.62f * n - 0.022f * std::fabs(d.y); s.col = fuegoCol(t * (0.45f + 0.55f * llama)); s.emit = 1.15f; };
+    auto ardor = [=](V3 w, Surf& s, float base) { if (llama <= 0) return; V3 q = hb->r.inv(w - hb->o), d = q - V3(8, 0, -9 - abr * 0.10f); float alto = d.z + 0.35f * d.x, n = fbm(V3(d.y * 0.24f + 0.8f * noise(V3(d.y * 0.1f, alto * 0.12f, fase)), alto * 0.085f - fase * 1.7f, d.x * 0.05f + fase), 1, 3);
+      float lejos = sat(std::max(q.x - 12, 0.f) / 30), an = mixf(9.4f, 5.2f, lejos) * (1 + 0.35f * n), bo = std::fabs(d.y) / an; if (bo > 1) return;
+      float t = base + 1.0f - 0.55f * bo * bo * bo - 0.75f * lejos - 0.010f * std::fabs(alto) + 0.75f * n; s.col = fuegoCol(t * (0.45f + 0.55f * llama)); s.emit = 1.15f; };
     int CAB = m.mat([=](const Ctx& c) { V3 q = hb->r.inv(c.w - hb->o), n = hb->r.inv(c.n); Surf s; if (cuenca(q) < 0.45f) { s.col = hex(0x0c0608); s.spec = 0.1f; return s; } if (paladar(q) && n.z < 0.1f) { float k = fbm(q, 0.4f, 3) * 0.5f + 0.5f; s.col = mix(hex(0x1c0608), hex(0x561014), k); s.spec = 0.5f; s.gloss = 24; ardor(c.w, s, -0.10f - 0.12f * std::sin(q.x * 1.15f)); return s; }
       Capa k = capaCab(q); s = piel(k, c.n, 1.05f); if (q.x > 26) { float w = sstep(26, 36, q.x) * 0.55f; s.col = mix(s.col, hex(0x30242a), w); } return s; });
     m.group(3); m.use(CAB); m.custom(H(15, 0, 0), 36, [hb](V3 q) { V3 l = hb->r.inv(q - hb->o); float b = craneod(l); if (b > 5.5f) return b - HM; float d = b - capaCab(l).h; return smaxf(d, -cuenca(l), 1.0f) * 0.85f; });
@@ -346,11 +349,11 @@ static void bestia(Model& m, const Pos& p) {
 static void restos(Model& m, int n) {   // hierros, canias y hojas que quedan sobre la brea. n = 5, 6, 7
   Mats M = materiales(m); float t = (n - 5) * 0.5f; auto P = [&](V3 a, V3 b) { return mix(a, b, t); }; auto D = [&](V3 a, V3 b) { return norm(mix(a, b, t)); };
   // rejilla caida sobre el monton de ceniza
-  { V3 c = P(V3(26, -4, 15), V3(10, -6, 6.5f)); M3 F = frameZ(D(V3(0.85f, 0.1f, 0.5f), V3(0.35f, 0.12f, 1)), V3(0, 1, 0)); m.group(0.5f); m.use(M.REJ); m.custom(c, 23, [=](V3 q) { V3 l = F.inv(q - c); float d = std::max(std::fabs(caja2(l.x, l.y, 17, 12, 7)) - 1.6f, std::fabs(l.z) - 1.9f); d = std::min(d, capd(l, V3(0, -12, 0), V3(0, 12, 0), 1.7f, 1.7f)); for (int i = -1; i <= 1; i++) d = std::min(d, capd(l, V3(-16, i * 6.f, 0), V3(16, i * 6.f, 0), 1.35f, 1.35f)); return d; }); }
-  m.group(1.5f); ceniza(m, P(V3(20, -3, 3), V3(12, -6, 2.2f)), P(V3(12, 18, 8), V3(13, 21, 4.2f)), n == 5 ? 0.9f : (n == 6 ? 0.7f : 0.5f), n);
+  { V3 c = P(V3(24, -6, 18), V3(-6, -10, 6.4f)); M3 F = frameZ(D(V3(0.85f, 0.1f, 0.5f), V3(0.62f, 0.10f, 1)), V3(0, 1, 0)); m.group(0.5f); m.use(M.REJ); m.custom(c, 23, [=](V3 q) { V3 l = F.inv(q - c); float d = std::max(std::fabs(caja2(l.x, l.y, 17, 12, 7)) - 1.6f, std::fabs(l.z) - 1.9f); d = std::min(d, capd(l, V3(0, -12, 0), V3(0, 12, 0), 1.7f, 1.7f)); for (int i = -1; i <= 1; i++) d = std::min(d, capd(l, V3(-16, i * 6.f, 0), V3(16, i * 6.f, 0), 1.35f, 1.35f)); return d; }); }
+  m.group(1.5f); ceniza(m, P(V3(24, -6, 6), V3(10, -8, 2.0f)), P(V3(13, 18, 10), V3(13, 22, 5.6f)), n == 5 ? 0.9f : (n == 6 ? 0.75f : 0.6f), n);
   // collar volcado y candado abierto
   { V3 ax = D(V3(0.75f, 0.35f, 0.62f), V3(0.10f, 0.14f, 1)); collar(m, M, P(V3(8, 31, 17), V3(-7, 37, 3.6f)), frameZ(ax, V3(1, 0.3f, 0)), 19); }
-  candado(m, M, P(V3(38, 21, 10), V3(21, 24, 5.6f)), rotZ(mixf(12, 24, t)) * rotY(-mixf(18, 68, t)) * rotX(mixf(6, 14, t)), 70);
+  candado(m, M, P(V3(40, 24, 11), V3(22, 27, 5.8f)), rotZ(mixf(12, 24, t)) * rotY(-mixf(18, 68, t)) * rotX(mixf(6, 14, t)), 70);
   // canias
   struct K { V3 a5, d5, a7, d7; float L, R; int tipo; }; static const K ks[] = {{{-14, -16, 14}, {-0.3f, -0.7f, 0.65f}, {-12, -30, 4.5f}, {-0.15f, -1, 0.10f}, 27, 2.6f, 2}, {{-20, 10, 17}, {-0.2f, 0.25f, 1}, {-16, 4, 5}, {-0.1f, 0.95f, 0.12f}, 30, 2.4f, 0}, {{2, -27, 11}, {0.1f, -0.8f, 0.45f}, {8, -37, 4}, {0.35f, -1, 0.06f}, 20, 2.5f, 1}, {{-12, 26, 12}, {-0.2f, 0.8f, 0.6f}, {-15, 40, 4}, {0.1f, 1, 0.08f}, 22, 2.4f, 3}, {{12, 40, 6}, {0.3f, 0.9f, 0.3f}, {13, 44, 3}, {0.4f, 1, 0.04f}, 17, 2.3f, 2}};
   int i = 0; for (auto& k : ks) { cania(m, M, P(k.a5, k.a7), D(k.d5, k.d7), k.L, k.R, k.tipo, i + 60, 1.5f); i++; }
@@ -365,7 +368,7 @@ static void restos(Model& m, int n) {   // hierros, canias y hojas que quedan so
 static void build(Model& m, const std::string& f, float) {
   Pos p = posar(f); int n = f[0] == 'd' ? f[1] - '0' : -1; static const float derr[8] = {0, 0.04f, 0.14f, 0.38f, 1, 1, 1, 1}; DERR = n < 0 ? 0 : derr[n];
   if (n < 4) { if (n == 2) { m.group(); charco(m, V3(34, 0, 0), 20, 32, 2.2f, 3); } if (n == 3) { m.group(); charco(m, V3(26, 0, 0), 34, 54, 3.0f, 3); } bestia(m, p); if (f == "a3") pisoPartido(m, V3(91, 21, 0)); return; }
-  static const float rx[4] = {34, 34, 31, 26}, ry[4] = {60, 66, 67, 66}, hh[4] = {3.6f, 4.4f, 4.4f, 3.8f}, sz[3] = {0.72f, 0.42f, 0.19f}, cx[4] = {20, 16, 8, 4};
+  static const float rx[4] = {34, 36, 38, 38}, ry[4] = {60, 66, 70, 72}, hh[4] = {3.6f, 4.0f, 3.6f, 2.6f}, sz[3] = {0.72f, 0.42f, 0.19f}, cx[4] = {20, 16, 8, 4};
   m.group(); charco(m, V3(cx[n - 4], 0, 0), rx[n - 4], ry[n - 4], hh[n - 4], 3);
   if (n < 7) {   // la bestia entera, aplastada y chorreando
     auto sub = std::make_shared<Model>(); sub->mat(mPlain(V3(0.5f, 0.5f, 0.5f))); p.duro = n == 4; if (n > 4) { p.boca = 8; p.pe.z -= 3; } bestia(*sub, p); sub->finish(); float s = sz[n - 4], e = 1 + 0.16f * (n - 3), k = n == 6 ? 0.80f : 1.f;

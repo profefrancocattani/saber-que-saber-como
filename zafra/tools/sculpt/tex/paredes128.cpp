@@ -22,7 +22,7 @@ static void ladrilloH(Model& m, const std::string&, float) {
     for (float t : {0.12f, 0.36f, 0.58f, 0.84f}) { const Linea& l = G[0]; int n = (int)l.p.size() - 1; float a = t * n; int i = (int)a; V3 p = mix(l.p[i], l.p[i + 1], a - i); e = smin(e, std::hypot(dy(w.y - p.y) * 0.62f, w.z - p.z + 0.8f) - 1.25f, 2.0f); }
     float u = dy(w.y - 32); float ch = w.z - (5.2f + 1.3f * std::cos(u * 0.42f) + 1.3f * gn(u * 0.21f, 1.5f, 0, 0, 1731)) + 0.017f * u * u; return smin(e, ch * 0.8f, 3.0f); }, 8);
   auto alt = [=](float y, float z) { float e = E(y, z); return e >= 0 ? -1.5f * sat(e * 2) : 2.5f * std::sqrt(sat(-e / 2.6f)) * (1 + 0.10f * gn(z * 0.12f, y * 0.1f, 0, 0, 1735)); };
-  int ME = m.mat([=](const Ctx& c) { Surf s; V3 w = c.w; float e = -E(w), n = F(w, 0.12f, 0.05f, 1720, 3); float bo = sstep(0.95f, 0.10f, e); V3 k = rampa(0.16f + 0.24f * n + 0.66f * bo, {hex(0x1a0a08), hex(0x34150b), hex(0x6e360c), hex(0xb06a16)}); s.col = k; s.spec = 0.34f; s.gloss = 60; return s; });
+  int ME = m.mat([=](const Ctx& c) { Surf s; V3 w = c.w; float e = -E(w), n = F(w, 0.12f, 0.05f, 1720, 3); float bo = sstep(0.95f, 0.10f, e); V3 k = rampa(0.16f + 0.24f * n + 0.66f * bo, {hex(0x1a0a08), hex(0x34150b), hex(0x6e360c), hex(0xb06a16)}); s.col = k; s.spec = 0.34f * (0.18f + 0.82f * sstep(6, 16, w.z)); s.gloss = 60; return s; });
   grupoFijo(m); m.use(ME); m.custom(V3(0, 32, 64), 95, [=](V3 q) { float a = q.x - 5.2f; if (a > 1) return a; return (q.x - 0.9f - alt(wy(q.y), clampf(q.z, 0.1f, 127.9f))) * 0.40f; });
 }
 // ---------- ventana encendida ----------

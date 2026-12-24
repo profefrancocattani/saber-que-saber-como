@@ -54,9 +54,11 @@ static void build(Model& m, const std::string& f, float) {
   // martillo de espuela, como un gancho de guinche
   m.group(); m.use(HIE); m.cone(mh(0, 0, 0), mh(0.15f, 0, 3.0f), 0.70f, 0.60f); m.box(mh(0.3f, 0, 3.0f), V3(0.75f, 0.36f, 0.85f), W.r * HM, 0.15f).k(0.3f); m.bez(mh(-0.2f, 0, 3.4f), mh(-1.7f, 0, 3.4f), mh(-2.7f, 0, 4.7f), 0.48f, 0.42f).k(0.3f); m.box(mh(-2.3f, 0, 4.4f), V3(0.85f, 0.66f, 0.20f), W.r * HM * rotY(48), 0.12f).k(0.2f);
   for (int i = -1; i <= 1; i++) { V3 e = V3(-2.3f, 0, 4.4f) + rotY(48) * V3(i * 0.45f, 0, 0.24f); m.cap(mh(e.x, -0.8f, e.z), mh(e.x, 0.8f, e.z), 0.09f).sub(0.02f).mat_(HIE); }  // moleteado
-  if (fuego) {
-    V3 b = w(35.5f, 0, 0); Fuego fg; fg.c = b + V3(3, 0, 0); fg.r = 11; fg.semilla = 2; fg.leng = {{92, 26, 1.25f}, {48, 20, 0.95f}, {135, 22, 1.0f}, {8, 18, 1.05f}, {176, 18, 0.95f}, {-38, 22, 0.8f}, {215, 22, 0.85f}, {70, 12, 0.8f}, {112, 10, 0.85f}}; llamarada(m, fg); chispas(m, b, 14, 9, 19, 1.3f, 0.35f);
-    m.light(w(32, 1, 8), V3(1.0f, 0.62f, 0.22f), 60, 6.0f); m.light(w(10, 5, 17), V3(1.0f, 0.55f, 0.18f), 60, 4.5f);
+  if (fuego) {  // dos capas de fuego y chispas finas
+    V3 b = w(35.5f, 0, 0); Fuego a; a.c = b + V3(5, 0, 0.5f); a.r = 13; a.semilla = 7; a.nucleo = 0.50f; a.ruido = 0.30f; a.fr = 0.30f; a.tibio = 0.42f; a.leng = {{92, 40, 1.05f}, {40, 34, 0.90f}, {146, 34, 0.95f}, {-6, 32, 0.92f}, {186, 32, 0.90f}, {-46, 30, 0.65f}, {228, 30, 0.65f}}; llamarada(m, a);
+    a.c = b + V3(3, 0, 0); a.r = 11; a.semilla = 2; a.nucleo = 0.46f; a.ruido = 0.15f; a.fr = 0.5f; a.tibio = 0; a.leng = {{92, 24, 1.22f}, {48, 18, 0.92f}, {135, 20, 0.98f}, {8, 17, 1.05f}, {176, 17, 0.95f}, {-38, 20, 0.8f}, {215, 20, 0.85f}, {70, 12, 0.72f}, {113, 10, 0.78f}}; llamarada(m, a); chispas(m, b, 16, 10, 21, 1.3f, 0.22f);
+    m.light(w(32, 1, 9), V3(1.0f, 0.60f, 0.22f), 55, 4.6f); m.light(w(10, 5, 17), V3(1.0f, 0.54f, 0.18f), 52, 2.6f);
   }
+  if (f == "f1") { V3 b = w(36, 0, 1); humareda(m, {{b + V3(1, 0, 1.5f), 2.0f}, {b + V3(1, 1.0f, 4.0f), 1.9f}, {b + V3(1, -0.6f, 6.5f), 1.7f}, {b + V3(1, 0.9f, 9.0f), 1.4f}, {b + V3(1, -0.4f, 11.0f), 1.0f}}, 5.3f, 0xb0a69c, 0x544a54, 0.6f); }
 }
 int main(int c, char** v) { return runMain(c, v, camaraArma("v_revolver", {"i0", "f0", "f1", "f2", "c0"}), build); }

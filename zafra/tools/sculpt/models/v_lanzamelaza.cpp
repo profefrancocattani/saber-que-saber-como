@@ -14,7 +14,7 @@ static MatFn mTarro(Bone B, float vida, float sem) {
     if (br > 0.985f) { s.emit = 1; s.col = hex(0xfffbdc); } return s; };
 }
 static void build(Model& m, const std::string& f, float) {
-  float px = 226, py = 238, dx = 55, yaw = 1, pit = 9, rol = -7, vida = 1; V3 codoD(32, -16, -31), codoI(37, 13.6f, -33); bool fuego = false, humo = false, carga = false;
+  float px = 226, py = 238, dx = 56, yaw = 1, pit = 9, rol = -7, vida = 1; V3 codoD(32, -15.2f, -31), codoI(37, 13.0f, -33); bool fuego = false, humo = false, carga = false;
   if (f == "f0") { py = 235; dx = 52; pit = 12; vida = 1.5f; fuego = true; }
   if (f == "f1") { py = 222; dx = 49; pit = 25; yaw = 3; rol = -3; vida = 0; humo = true; codoD = V3(30, -16, -29); codoI = V3(35, 15, -31); }
   if (f == "r0") { px = 246; py = 262; dx = 53; pit = 10; yaw = 9; rol = 14; vida = 0; carga = true; codoI = V3(30, 14, -27); }
@@ -27,7 +27,7 @@ static void build(Model& m, const std::string& f, float) {
 
   // manos: derecha en la empunadura inclinada, izquierda bajo el tubo (o trayendo otro tarro)
   V3 a0 = w(-5.4f, -10.4f, -11.3f), a1 = w(-2.8f, -6.7f, -1.6f); auto pal = [=](V3 q) { V3 ba = a1 - a0; float t = sat(dot(q - a0, ba) / dot(ba, ba)); return len(q - a0 - ba * t) - mixf(1.75f, 1.5f, t); };
-  Agarre g; g.centro = mix(a0, a1, 0.56f); g.eje = norm(a1 - a0); g.dorso = D(-0.55f, -0.80f, 0.20f); g.codo = codoD; g.pulDir = V3(0.46f, 0.12f, -0.88f); g.pulPunta = w(-0.6f, -5.4f, -4.6f); g.pulPolo = V3(-0.85f, 0.45f, -0.2f);
+  Agarre g; g.centro = mix(a0, a1, 0.56f); g.eje = norm(a1 - a0); g.dorso = D(-0.55f, -0.80f, 0.20f); g.codo = codoD; g.pulDir = V3(0.46f, 0.12f, -0.88f); g.pulPunta = w(-0.6f, -5.4f, -4.6f); g.pulPolo = V3(-0.85f, 0.45f, -0.2f); g.fijo[0] = true; g.meta[0] = w(1.6f, -6.6f, -3.4f);
   Mano der = agarrar(false, g, pal); Manga mg; mg.desde = 7; esculpirMano(m, der, mg); mg.desde = 8;
   auto tubo = [=](V3 q) { V3 l = loc(q); return std::sqrt(l.y * l.y + l.z * l.z) - 4.35f; };
   V3 ct; M3 TR; if (carga) { ct = enPixel(172, 196, 47); TR = rotZ(-24) * rotY(6) * rotX(10); }

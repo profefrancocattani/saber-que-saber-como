@@ -81,4 +81,4 @@ static void canaveral(Model& m, const std::string&, float) {
   // rastrojo al pie
   for (int i = 0; i < 20; i++) { id++; float y = 64 * (i + h1(id, 161)) / 20, d = hs(id, 162) > 0 ? 1.f : -1.f, l = 11 + 13 * h1(id, 163), z = 0.5f + 10 * h1(id, 164) * h1(id, 165); sal(V3(0.5f + 3 * h1(id, 166), y, z), V3(4 + 3 * h1(id, 167), y + d * l * 0.45f, z + 6 * h1(id, 168)), V3(2 + 3 * h1(id, 169), y + d * l, z - 2 + 3 * hs(id, 170)), 1.0f + 0.4f * h1(id, 171), h1(id, 172) < 0.45f ? 4 : h1(id, 172) < 0.8f ? 3 : 6, 0.6f, 0); }
 }
-int main(int c, char** v) { Config cf = muro("CANAVERAL_", 64, 128); return correr(c, v, cf, {{"CANAVERAL", canaveral, true, 12}}); }
+int main(int c, char** v) { Config cf = muro("CANAVERAL_", 64, 128); cf.exposure = 1.16f; return correr(c, v, cf, {{"CANAVERAL", canaveral, true, 12}}); }

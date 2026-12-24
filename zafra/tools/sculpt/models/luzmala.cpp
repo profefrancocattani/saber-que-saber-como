@@ -26,7 +26,7 @@ static void materiales(Model& m) {
   K.vert = m.mat([](const Ctx& c) { Surf s; float a = nc(c.l, 0.4f, 3, 2.4f), h = hueco(c.w, c.n, 1.2f), arr = c.n.z * 0.5f + 0.5f; V3 col = mix(hex(0x4c3e3c), hex(0xb4a486), sat(a * 0.30f + 0.10f + arr * 0.58f)) * (1 - 0.62f * h); s.col = sombra(col * (1 - 0.6f * CON * sstep(0.1f, -0.6f, dot(c.n, norm(CO - c.w))))); s.spec = 0.12f * (1 - OSC); s.gloss = 12; s.bump = 0.12f * a; return s; });
   K.taba = m.mat([](const Ctx& c) { Surf s; float a = nc(c.l, 0.6f, 3, 2.2f), h = hueco(c.w, c.n, 0.9f); s.col = sombra(mix(hex(0x5c4c48), hex(0xcabc9c), sat(a * 0.5f + 0.22f + 0.45f * c.n.z)) * (1 - 0.65f * h)); s.spec = 0.25f * (1 - OSC); s.gloss = 18; return s; });
   auto trapo = [](V3 osc, V3 cl) { return [=](const Ctx& c) { Surf s; float a = nc(c.w, 0.26f, 3, 2.4f), w = std::sin(c.w.z * 4.5f) * std::sin((c.w.x + c.w.y) * 4.5f), h = hueco(c.w, c.n, 1.3f); s.col = sombra(mix(osc, cl, a) * (0.92f + 0.10f * w) * (1 - 0.5f * h)); s.spec = 0.02f; s.gloss = 4; s.bump = 0.15f * a; return s; }; };
-  K.trapo = m.mat(trapo(hex(0x54444e), hex(0xc4aeb0))); K.trapo2 = m.mat(trapo(hex(0x4a1c1c), hex(0xb0523e)));
+  K.trapo = m.mat(trapo(hex(0x4a4044), hex(0xa2968e))); K.trapo2 = m.mat(trapo(hex(0x4a1c1c), hex(0xb0523e)));
   K.crin = m.mat([](const Ctx& c) { Surf s; float a = nc(V3(c.l.x * 3, c.l.y * 3, c.l.z * 0.3f), 0.8f, 2); s.col = sombra(mix(hex(0x20161a), hex(0x74584a), a)); s.spec = 0.4f * (1 - OSC); s.gloss = 20; return s; });
   // llama: calor medido en la pantalla y estirado hacia arriba, con vetas que suben; cada lengua lleva su borde oscuro
   auto veta = [](V3 d) { V3 w(d.x, d.y, d.z * 0.30f - SEM * 2.1f); w.y += 1.6f * noise(w + V3(9.1f), 0.35f); return nc(w + V3(SEM * 1.3f), 0.40f, 3, 3.0f); };

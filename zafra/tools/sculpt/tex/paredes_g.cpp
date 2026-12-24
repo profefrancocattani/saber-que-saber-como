@@ -42,7 +42,7 @@ static void adobe(Model& m, const std::string&, float) {
   int AD = m.mat([=](const Ctx& c) {
     Surf s; V3 w = c.w; w.y = wy(w.y); w.z = wz(w.z); float id; float e = blo(w, id); float ta = sstep(-0.05f, 0.35f, BA(w)); float n = F(w, 1 / 14.f, 1 / 12.f, 860, 4), f = F(w, 0.5f, 0.5f, 861, 3), g = N(w, 2.3f, 2.3f, 862);
     V3 k = rampa(0.5f + 0.35f * n + 0.18f * f + 0.10f * g + (id - 0.5f) * 0.5f * (1 - ta), {hex(0x422f30), hex(0x583f3b), hex(0x6e4e47), hex(0x826157)}); k = mix(k, k * V3(1.05f, 0.98f, 0.92f), ta); k = mix(k, k * 0.62f, sstep(-1.2f, 0.6f, e) * (1 - ta) * 0.8f);
-    Cel pi = W(w, 1 / 7.f, 1 / 7.f, 850); if (pi.id < 0.22f) k = mix(k, mix(hex(0x5e5660), hex(0x8a7f78), h1((int)(pi.id * 9999))), sstep(0.19f, 0.16f, pi.f1));
+    Cel pi = W(w, 1 / 7.f, 1 / 7.f, 850); if (pi.id < 0.22f) k = mix(k, mix(hex(0x54443e), hex(0x7c685a), h1((int)(pi.id * 9999))), sstep(0.19f, 0.16f, pi.f1));
     k = k * (1 - 0.7f * GR(w)); Paja p = paja(w, 3.2f, 830, 5.5f), p2 = paja(w, 2.4f, 840, 3.5f); float a = sstep(0.36f, 0.16f, p.d), b = sstep(0.32f, 0.14f, p2.d) * 0.7f; V3 pj = mix(hex(0x6f5638), hex(0xa58a60), p.id * p.id); k = mix(k, pj, a * 0.8f); k = mix(k, mix(hex(0x4a362c), hex(0x86694a), p2.id), b * (1 - a));
     float hz = w.z + 8 * F(w, 1 / 12.f, 1 / 26.f, 870, 3); k = mix(k, k * V3(0.52f, 0.50f, 0.52f), sstep(30, 4, hz) * 0.85f); k = mix(k, hex(0x9a8c7a), sstep(20, 27, hz) * sstep(38, 29, hz) * sstep(0.0f, 0.6f, F(w, 0.3f, 0.3f, 871, 3)) * 0.35f); k = mix(k, k * V3(0.6f, 0.56f, 0.62f), sstep(110, 130, w.z + 6 * F(w, 1 / 16.f, 1 / 30.f, 872, 2)) * 0.6f);
     s.col = k; s.bump = 0.06f * g; s.spec = 0.03f; s.gloss = 5; return s; });
@@ -57,7 +57,6 @@ static void piedra(Model& m, const std::string&, float) {
   auto agua = mapa([](V3 w) { float a = N(w, 0.30f, 1 / 64.f, 901) + 0.45f * N(w, 0.8f, 1 / 40.f, 902); return sstep(0.12f, 0.55f, a) * sstep(-0.25f, 0.25f, F(w, 1 / 28.f, 1 / 64.f, 903, 2)); }, 5);
   auto moho = mapa([](V3 w) { return F(w, 1 / 13.f, 1 / 11.f, 905, 4); }, 5);
   int JU = m.mat([=](const Ctx& c) { Surf s; float n = F(c.w, 0.4f, 0.4f, 911, 3), mo = sstep(-0.15f, 0.35f, moho(c.w)); s.col = mix(mix(hex(0x2e2a33), hex(0x4d4650), sat(0.5f + 0.7f * n)), mix(hex(0x1f4038), hex(0x3c6a4c), sat(0.5f + n)), mo * 0.75f); s.bump = 0.25f * n; s.spec = 0.05f; return s; });
-  int PI_ = m.mat([=](const Ctx& c) { Surf s; s.col = hex(0x5a5562); return s; }); (void)PI_;
   grupoFijo(m); m.use(JU); m.box(V3(-6, 64, 64), V3(6, 76, 76)).disp(0.5f, [](V3 l) { return F(V3(0, l.y + 64, l.z + 64), 0.35f, 0.35f, 912, 3); });
   auto bl = sillares(920, {23, 18, 25, 20, 23, 19}, 20, 40); int k = 0;
   for (auto& b : bl) { k++; int kk = k; float hw = b.w / 2 - 0.65f, hh = b.h / 2 - 0.65f, sd = h1(kk, 921) * 50, bz = b.z, by = b.y; float tono = h1(kk, 922);

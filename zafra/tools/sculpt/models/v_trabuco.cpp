@@ -14,7 +14,7 @@ static void build(Model& m, const std::string& f, float) {
 
   // grabado de la campana: hojas de cania en corona y dos filetes junto al labio
   auto hojas = [](V3 l) { float ro = std::sqrt(l.y * l.y + l.z * l.z), d = 9; for (float x : {25.9f, 24.9f, 16.6f, 9.6f, 9.0f}) d = std::min(d, std::fabs(l.x - x)); if (l.x > 17 && l.x < 24.6f) { const int N = 11; float a = std::atan2(l.z, l.y) / (2 * PI) * N, k = a - std::floor(a) - 0.5f, esc = 2 * PI * ro / N, u = (l.x - 17) / 7.4f, an = 0.40f * std::pow(std::sin(PI * std::pow(u, 0.75f)), 0.8f); d = std::min(d, std::fabs(std::fabs(k) - an) * esc); if (u < 0.85f) d = std::min(d, std::fabs(k) * esc + 0.05f); } return sstep(0.10f, 0.26f, d); };
-  int BRO = m.mat(mTaller(m, W, mtBronce(), hojas)), HIE = m.mat(mTaller(m, W, mtHierro())), COB = m.mat(mTaller(m, W, mtCobre())), QUE = m.mat(mMadera(m, W, hex(0x3a120c), hex(0x8e4224), 1.4f, 0.2f)), NEG = m.mat(mPlain(hex(0x0c0808), 0.02f));
+  int BRO = m.mat(mTaller(m, W, mtBronce(), hojas)), HIE = m.mat(mTaller(m, W, mtHierro())), COB = m.mat(mTaller(m, W, mtCobre())), QUE = m.mat(mMadera(m, W, hex(0x3a120c), hex(0x8e4224), 1.4f, 0.12f)), NEG = m.mat(mPlain(hex(0x0c0808), 0.02f));
 
   auto madera = [&](Model& q) {  // culata curva y fuste
     q.cone(w(18.5f, 0, -2.3f), w(2, 0, -2.6f), 1.85f, 2.35f); q.box(w(0.5f, 0, -2.3f), V3(4.6f, 2.75f, 2.0f), W.r, 1.2f).k(1.2f); q.cone(w(-2.5f, 0, -2.9f), w(-8.5f, 0, -7.2f), 2.45f, 2.05f).k(1.6f); q.cone(w(-8.5f, 0, -7.2f), w(-22, 0, -16.5f), 2.05f, 4.2f).k(1.2f); };
@@ -24,18 +24,18 @@ static void build(Model& m, const std::string& f, float) {
   auto gm = std::make_shared<Model>(); madera(*gm); gm->cyl(w(0, 0, 0), w(20, 0, 0), 2.6f); gm->finish(); auto obj = [gm](V3 q) { return gm->dist(q); };
   Agarre g; g.centro = w(-6.6f, 0, -6.0f); g.eje = D(0.42f, 0, 0.91f); g.dorso = D(-0.34f, -0.94f, 0.10f); g.fijo[0] = true; g.meta[0] = w(-1.0f, -0.6f, -6.6f); g.codo = codoD; g.pulDir = V3(0.45f, 0.10f, -0.88f); g.pulPunta = w(-1.8f, 3.4f, -2.4f); g.pulPolo = V3(-0.80f, 0.5f, -0.2f);
   auto mh = [&](float x, float y, float z) { return W(V3(-0.6f, -3.35f, -0.9f) + rotY(mart) * V3(x, y, z)); };
-  if (f == "r2") { g.pulPunta = w(-3.2f, -2.6f, 2.6f); g.pulDir = V3(0.1f, 0.95f, 0.1f); g.pulPolo = V3(-0.6f, 0.75f, 0.25f); }
+  if (f == "r2") { g.pulPunta = mh(-2.1f, 0.3f, 5.1f); g.pulDir = V3(-0.30f, 0.90f, 0.32f); g.pulPolo = V3(-0.55f, 0.80f, 0.25f); }
   if (carga) { g = Agarre(); g.centro = w(10.5f, 0, -1.0f); g.eje = D(0.97f, 0, 0.1f); g.dorso = D(-0.05f, -0.92f, 0.40f); g.codo = codoD; g.pulDir = V3(0.55f, 0.45f, -0.70f); g.pulPunta = w(14.5f, 2.6f, 2.2f); g.pulPolo = V3(-0.4f, 0.6f, 0.4f); }
   Mano der = agarrar(false, g, obj); Manga mg; mg.desde = 7; esculpirMano(m, der, mg);
   Agarre z; z.centro = w(12.5f, 0, -2.0f); z.eje = D(0.60f, 0.78f, 0.17f); z.dorso = D(-0.05f, 0.25f, -0.967f); z.codo = codoI; z.pulDir = V3(0.62f, 0.55f, -0.55f); z.pulPunta = w(17.0f, 3.6f, -0.2f); z.pulPolo = V3(-0.2f, 0.8f, 0.5f);
   mg.desde = 8.5f;
   if (carga == 1) {  // zurron de cuero que vuelca metralla en la boca
     V3 bo = enPixel(200, 176, 46), fo = enPixel(163, 160, 49); V3 e = norm(bo - fo); M3 E = frameZ(e, V3(0, 0, 1)); auto zz = std::make_shared<Model>();
-    auto bolsa = [&](Model& q) { q.ell(fo + e * 1.2f - V3(0, 0, 0.6f), V3(4.1f, 4.1f, 4.9f), E).bumpy(0.55f, 0.28f); q.cone(fo + e * 3.0f, bo - e * 1.4f, 3.3f, 1.9f).k(1.8f).bumpy(0.3f, 0.5f); q.cone(bo - e * 1.5f, bo + e * 1.0f, 1.9f, 3.3f).k(0.8f).bumpy(0.25f, 0.7f); }; bolsa(*zz); zz->finish();
+    auto bolsa = [&](Model& q) { q.ell(fo + e * 1.2f - V3(0, 0, 0.6f), V3(4.1f, 4.1f, 4.9f), E).bumpy(0.55f, 0.28f); q.cone(fo + e * 3.0f, bo - e * 1.6f, 3.2f, 1.6f).k(1.6f).bumpy(0.3f, 0.5f); q.cone(bo - e * 1.7f, bo + e * 1.0f, 1.6f, 3.3f).k(0.5f).bumpy(0.25f, 0.7f); }; bolsa(*zz); zz->finish();
     Agarre a; a.centro = fo + e * 1.0f; a.dorso = V3(-0.45f, 0.80f, -0.35f); a.eje = V3(0.15f, 0.35f, 0.9f); a.codo = V3(31, 13, -27); a.pulDir = V3(0.55f, 0.45f, -0.70f); a.pulPunta = fo + e * 2.6f + V3(-4.1f, 0.2f, 1.6f); a.pulPolo = V3(0.1f, 0.9f, 0.3f);
     Mano izq = agarrar(true, a, [zz](V3 q) { return zz->dist(q); }); esculpirMano(m, izq, mg);
     Bone BZ{E, fo}; m.group(); m.use(m.mat(mCuero(m, BZ, hex(0x3c1c12), hex(0x9a6238)))); bolsa(m); m.use(NEG); m.ell(bo + e * 1.9f, V3(2.7f, 2.7f, 2.4f), E).sub(0.15f).mat_(NEG);
-    m.group(); m.use(m.mat(mFiber(hex(0x5a3c20), hex(0xc8a060), 3, 0.5f))); m.tor(bo - e * 1.3f, e, 2.1f, 0.34f); m.tor(bo - e * 2.0f, e, 2.2f, 0.30f); V3 cu = bo - e * 1.5f + V3(-1.9f, 0, -0.9f); m.bez(cu, cu + V3(-0.6f, 0.8f, -2.4f), cu + V3(-0.3f, 2.2f, -3.6f), 0.28f, 0.24f); m.bez(cu, cu + V3(-0.4f, -0.6f, -2.0f), cu + V3(0, 0.2f, -4.4f), 0.28f, 0.22f);  // cordon
+    m.group(); m.use(m.mat(mFiber(hex(0x5a3c20), hex(0xc8a060), 3, 0.5f))); m.tor(bo - e * 1.35f, e, 2.15f, 0.40f); m.tor(bo - e * 2.05f, e, 2.25f, 0.40f); V3 cu = bo - e * 1.7f + V3(-2.3f, 0, -0.6f); m.bez(cu, cu + V3(-0.6f, 0.8f, -2.4f), cu + V3(-0.3f, 2.2f, -3.6f), 0.36f, 0.30f); m.bez(cu, cu + V3(-0.4f, -0.6f, -2.0f), cu + V3(0, 0.2f, -4.4f), 0.36f, 0.28f);  // cordon
     int FI = m.mat(mPlain(hex(0xaab2bc), 0.9f, 30)), FO = m.mat(mPlain(hex(0x9a5426), 0.3f, 12)); V3 bb = w(26.0f, 0, 0); m.group();  // clavos, tuercas y dientes de engranaje
     for (int i = 0; i < 26; i++) { float t = (i + 0.3f) / 26, h1 = hash1(i * 3 + 1), h2 = hash1(i * 5 + 2), h3 = hash1(i * 7 + 3); V3 c = bezp(bo + e * 0.8f, bo + e * 4.6f + V3(0, 0, 0.3f), bb, t) + V3(h1 - 0.5f, h2 - 0.5f, h3 - 0.5f) * (1.4f + 2.4f * t); V3 d = norm(V3(0.3f * (h2 - 0.5f), h3 - 0.5f, h1 - 0.5f)); m.use(i % 3 ? FI : FO);
       if (i % 4 == 0) m.box(c, V3(0.55f, 0.55f, 0.4f), frameZ(d), 0.08f); else if (i % 4 == 1) m.tor(c, V3(1, 0.3f * h1, h2 - 0.5f), 0.58f, 0.24f); else { m.cone(c - d * 1.3f, c + d * 1.2f, 0.26f, 0.10f); m.cyl(c - d * 1.4f, c - d * 1.15f, 0.5f); } }
@@ -56,7 +56,7 @@ static void build(Model& m, const std::string& f, float) {
   m.box(w(-2.3f, 0, 0.35f), V3(2.8f, 0.75f, 0.30f), W.r * rotY(-14), 0.15f); m.sph(w(-3.5f, 0, 0.45f), 0.42f);
   // llave: platina, chimenea con fulminante y pie de gato
   m.box(w(0.8f, -2.75f, -1.7f), V3(3.9f, 0.38f, 1.25f), W.r, 0.3f); m.sph(w(3.8f, -3.05f, -1.7f), 0.40f); m.cyl(w(2.6f, -2.5f, 1.0f), w(2.6f, -3.2f, 2.0f), 0.75f, 0.62f, 0.1f);
-  m.cyl(mh(0, 0.35f, 0), mh(0, -0.45f, 0), 0.95f, 0.85f, 0.15f); m.cone(mh(0, 0, 0), mh(0.2f, 0, 2.5f), 0.72f, 0.60f).k(0.3f); m.cone(mh(0.2f, 0, 2.5f), mh(2.7f, 0, 3.3f), 0.62f, 0.78f).k(0.4f); m.bez(mh(0.1f, 0, 2.6f), mh(-1.3f, 0, 3.0f), mh(-2.2f, 0, 4.4f), 0.52f, 0.40f).k(0.3f);
+  m.cyl(mh(0, 0.35f, 0), mh(0, -0.45f, 0), 0.95f, 0.85f, 0.15f); m.cone(mh(0, 0, 0), mh(0.2f, 0, 2.5f), 0.72f, 0.60f).k(0.3f); m.cone(mh(0.2f, 0, 2.5f), mh(2.7f, 0, 3.3f), 0.62f, 0.78f).k(0.4f); m.bez(mh(0.1f, 0, 2.6f), mh(-1.3f, 0, 3.0f), mh(-2.2f, 0, 4.4f), 0.55f, 0.46f).k(0.3f); m.box(mh(-2.1f, 0, 4.5f), V3(1.0f, 0.78f, 0.24f), W.r * rotY(mart) * rotY(52), 0.14f).k(0.2f); for (int i = -1; i <= 1; i++) { V3 e = V3(-2.1f, 0, 4.5f) + rotY(52) * V3(i * 0.5f, 0, 0.28f); m.cap(mh(e.x, -0.9f, e.z), mh(e.x, 0.9f, e.z), 0.10f).sub(0.02f).mat_(HIE); }
   m.group(); m.use(COB); m.cyl(w(2.6f, -3.1f, 1.9f), w(2.6f, -3.6f, 2.7f), 0.52f, 0.48f, 0.08f);
   if (fuego) {
     V3 b = w(29, 0, 0); Fuego a; a.c = b + V3(9, 0, 1); a.r = 25; a.semilla = 5; a.nucleo = 0.55f; a.ruido = 0.34f; a.fr = 0.22f; a.tibio = 0.42f; a.leng = {{96, 44, 1.02f}, {52, 34, 0.92f}, {142, 36, 1.0f}, {14, 34, 1.02f}, {180, 32, 0.95f}, {-28, 30, 0.80f}, {214, 34, 0.85f}, {-62, 30, 0.6f}, {246, 30, 0.6f}}; llamarada(m, a);

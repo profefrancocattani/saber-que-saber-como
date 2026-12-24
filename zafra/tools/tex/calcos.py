@@ -114,14 +114,15 @@ def palabra(X, Y, t, cx, y0, H, v, h, gap, maximo=110):
     for c in t: a = ancho(c, W, v); d = np.minimum(d, letra(c, X - x, Y - y0, a, H, v, h)); x += a + gap
     return d
 # letra chica de 3x5
-MINI = dict(A="010101111101101", B="110101110101110", C="011100100100011", D="110101101101110", E="111100110100111", F="111100110100100", G="011100101101011", H="101101111101101", I="111010010010111", J="001001001101010", K="101101110101101", L="100100100100111", M="101111111101101", N="110101101101101", O="111101101101111", P="110101110100100", R="110101110101101", S="011100010001110", T="111010010010010", U="101101101101111", V="101101101101010", X="101101010101101", Y="101101010010010", Z="111001010100111")
+MINI = dict(A="010101111101101", B="110101110101110", C="011100100100011", D="110101101101110", E="111100110100111", F="111100110100100", G="011100101101011", H="101101111101101", I="111010010010111", J="001001001101010", K="101101110101101", L="100100100100111", M="1000111011101011000110001", N="10011101101110011001", O="111101101101111", P="110101110100100", R="110101110101101", S="011100010001110", T="111010010010010", U="101101101101111", V="101101101101010", X="101101010101101", Y="101101010010010", Z="111001010100111")
 MINI.update({"0": "111101101101111", "1": "010110010010111", "2": "110001010100111", "3": "110001010001110", "4": "101101111001001", "5": "111100110001110", "6": "011100111101111", "7": "111001010010010", "8": "111101111101111", "9": "111101111001110", ".": "000000000000010", " ": "0" * 15})
-def mini(w, h, t, x, y, paso=4):
+def largo(t): return sum(len(MINI[c]) // 5 + 1 for c in t) - 1
+def mini(w, h, t, x, y):
     m = np.zeros((h, w))
     for c in t:
-        g = np.array([int(k) for k in MINI[c]]).reshape(5, 3); hh, ww = min(5, h - y), min(3, w - x)
+        n = len(MINI[c]) // 5; g = np.array([int(k) for k in MINI[c]]).reshape(5, n); hh, ww = min(5, h - y), min(n, w - x)
         if ww > 0 and hh > 0: m[y:y + hh, x:x + ww] = np.maximum(m[y:y + hh, x:x + ww], g[:hh, :ww])
-        x += paso
+        x += n + 1
     return np.kron(m, np.ones((S, S)))
 
 # ---------- chapa esmaltada ----------
@@ -132,7 +133,7 @@ def chapa(X, Y, d, campo, signo, color, sem, filete=None, tor=(), gasto=1.0, ras
     w, h = X.shape[1] / S, X.shape[0] / S; n = fbm(X, Y, .07, sem) * .5 + .5; col = np.ones(X.shape + (3,)) * hx(campo); col = col * (.80 + .36 * n)[..., None]
     if filete is not None: col = mezcla(col, hx(color), filete < 0)
     for q, c in signo: col = mezcla(col, hx(color if c is None else c) * 1.0, ss(.12, -.12, q))
-    z = 1.7 * ss(0, 2.4, -d) + 1.9 * (1 - ((Y - h / 2) / (h / 2)) ** 2)
+    z = 1.7 * ss(0, 2.4, -d) + 1.2 * (1 - ((Y - h / 2) / (h / 2)) ** 2)
     # reflejo diagonal del esmalte y mugre que baja
     col = col * (1 + .16 * ss(9, 0, np.abs(X + .55 * Y - w * .30 - 6)) + .10 * ss(4, 0, np.abs(X + .55 * Y - w * .30 - 22)))[..., None]; col = col * (1 - .30 * ss(.52, .75, fbm(X, Y * .22, .16, sem + 5) * .5 + .5) - .22 * ss(h * .6, h, Y))[..., None]
     # saltaduras: borde, tornillos y algun golpe suelto; abajo asoma la chapa oxidada con un filo de base clara
@@ -142,32 +143,37 @@ def chapa(X, Y, d, campo, signo, color, sem, filete=None, tor=(), gasto=1.0, ras
     u = .52 / max(.4, gasto); hueco = c - u; ox = fbm(X, Y, .5, sem + 21, 3) * .5 + .5; hierro = mezcla(np.ones(col.shape) * hx(0x1c1216), hx(0x9a3f14), ss(.35, .75, ox)); col = mezcla(col, hx(0xcdbb98), ss(-.075, -.03, hueco) * .75); col = mezcla(col, hierro, ss(-.02, .02, hueco)); z = z - .85 * ss(-.04, .04, hueco)
     for r in rasgu: k = ss(.35, -.35, r); col = mezcla(col, mezcla(np.ones(col.shape) * hx(0x2a1c1e), hx(0x8a8a90), ss(.2, .9, ox)), k); z = z - 1.1 * ss(.5, -.5, r); col = mezcla(col, hx(0xcdbb98), ss(.9, .55, r) * (1 - k) * .5)
     # chorreadas de oxido
-    st = np.zeros(X.shape); f = (hueco > 0) * 1.0; ac = np.zeros(X.shape[1]); ve = ruido(X, Y * 0, .8, sem + 40)[0] * .5 + .5; dec = .5 ** (1 / (S * (1.5 + 8 * ve)))
+    st = np.zeros(X.shape); f = (hueco > 0) * 1.0; ac = np.zeros(X.shape[1]); ve = ruido(X, Y * 0, .8, sem + 40)[0] * .5 + .5; dec = .5 ** (1 / (S * (.8 + 6 * ve ** 2)))
     for j in range(X.shape[0]): ac = np.maximum(ac * dec, f[j]); st[j] = ac
-    col = mezcla(col, hx(0x7a3210), sat(st * (.30 + .5 * (ox > .42)) * (1 - f)) * .62)
+    col = mezcla(col, hx(0x2c150e), sat(st * (.25 + .6 * (ox > .45)) * (1 - f)) * .48)
     so = np.ones(X.shape)
     for i, (tx, ty) in enumerate(tor):
         q, zt = tornillo(X, Y, tx, ty, ang=.5 + i * 1.3); so = so * (1 - .55 * ss(1.2, -.6, np.hypot(X - tx - .8, Y - ty - 1.0) - 2.4) * (q > 0)); col = np.where((q < 0)[..., None], mezcla(np.ones(col.shape) * hx(0x8c8e98), hx(0x8a3a14), ss(.45, .7, ox)), col); z = np.where(q < 0, z + 0 * z + zt + .4, z)
     c = alumbrar(col, difu(z, .3), .42 * (1 - ss(-.02, .02, hueco)) + .04, 26, so); c = c * (1 - .55 * ss(-1.0, 0, d) * ((Y > h * .5) | (X > w * .5)))[..., None]; return c
-def cartel(nombre, t, campo, color, sem, H=18, y0=15, v=3, h=3, gap=3, chico=True, gasto=1.0, doble=False, rasgu=False, bajo=None, maximo=110):
+def cartel(nombre, t, campo, color, sem, H=18, y0=15, v=3, h=3, gap=3, chico=True, gasto=1.0, doble=False, rasgu=False, bajo=None, maximo=104, tor=((7.5, 20), (120.5, 20))):
     w, hh = 128, 40; X, Y = grilla(w, hh); ab = .35 * ruido(X, Y, .09, sem + 2); d = caja(X, Y, .4, .4, w - .4, hh - .4, 3.2) + ab * .6; f = caja(X, Y, 3, 3, w - 3, hh - 3, 3); fil = np.maximum(f, -f - 1)
     if doble: g = caja(X, Y, 5, 5, w - 5, hh - 5, 2); fil = np.minimum(fil, np.maximum(g, -g - 1))
     sg = [(palabra(X, Y, t, w / 2, y0, H, v, h, gap, maximo), None)]
-    if chico: tx = "INGENIO EL DESVELO"; sg.append((.5 - mini(w, hh, tx, 64 - len(tx) * 2, 6), None))
-    ra = [np.maximum(tramo(X, Y, 84 + i * 7.5, 3 + i * 1.5, 72 + i * 7.5, 34 + i * 1.2, .35, 1.25), tramo(X, Y, 84 + i * 7.5, 3 + i * 1.5, 72 + i * 7.5, 34 + i * 1.2, .35, 1.25)) + .3 * ruido(X, Y, .6, sem + i) for i in range(4)] if rasgu else ()
-    c = chapa(X, Y, d, campo, sg, color, sem, fil, ((7.5, 20), (w - 7.5, 20)), gasto, ra, bajo); return cerrar(nombre, c, (d < 0) * 1.0)
+    if chico: tx = "INGENIO EL DESVELO"; sg.append((.5 - mini(w, hh, tx, 64 - largo(tx) // 2, 6), None))
+    ra = [np.maximum(tramo(X, Y, 99 + i * 5.5, 2 + i * 1.5, 88 + i * 5.5, 35 + i * 1.0, .15, .75), -9e9) + .25 * ruido(X, Y, .6, sem + i) for i in range(4)] if rasgu else ()
+    c = chapa(X, Y, d, campo, sg, color, sem, fil, tor, gasto, ra, bajo); return cerrar(nombre, c, (d < 0) * 1.0)
 def flecha(nombre, der):
     w, h = 80, 40; X, Y = grilla(w, h); Q = X if der else w - X; ab = .3 * ruido(X, Y, .1, 71 + der); pt = lambda k: [(k, k), (w - 21 - k * .4, k), (w - 1 - k * 1.45, h / 2), (w - 21 - k * .4, h - k), (k, h - k)]
     d = poli(Q, Y, pt(.5)) + ab * .5; f = poli(Q, Y, pt(3)); fil = np.maximum(f, -f - 1); a = np.minimum(caja(Q, Y, 15, 15, 42, 25), poli(Q, Y, [(39, 7), (65, 20), (39, 33)]))
     c = chapa(X, Y, d, 0x1c3a86, [(a, None)], 0xf6ecd0, 71 + der * 7, fil, ((9 if der else w - 9, 20),), 1.0); return cerrar(nombre, c, (d < 0) * 1.0)
 
 # ---------- melaza ----------
-def liquido(X, Y, d, sem, plano=False):
-    """d = contorno liso. Borde ambar fino, centro casi negro, brillo mojado"""
-    n = fbm(X, Y, .09, sem) * .5 + .5; gr = 1 - np.exp(np.minimum(d, 0) / 2.6); col = mezcla(np.ones(X.shape + (3,)) * hx(0x9a4c10), hx(0x2c0f0a), ss(.10, .80, gr)); col = col * (.75 + .5 * n)[..., None]
-    z = (2.6 if plano else 3.4) * gr + (.9 if plano else 1.5) * gr * fbm(X, Y, .10 if plano else .14, sem + 4, 3)
-    if plano: col = mezcla(col, hx(0x2e3f86), ss(.45, .80, fbm(X * .6, Y * 1.5, .07, sem + 8, 3) * .5 + .5 + .10 * (1 - Y / Y.max())) * gr * .55)
-    return alumbrar(col, difu(z, .35), 1.5, 46) + hx(0xffd9a0) * (.55 * ss(.80, .96, ruido(X, Y, .16, sem + 6)) * ss(.5, .9, gr) * (0 if plano else 1))[..., None]
+def liquido(X, Y, d, sem):
+    """d = contorno liso. Borde pardo fino, centro casi negro, brillo mojado"""
+    n = fbm(X, Y, .09, sem) * .5 + .5; gr = 1 - np.exp(np.minimum(d, 0) / 2.4); col = mezcla(np.ones(X.shape + (3,)) * hx(0x74360e), hx(0x230b08), ss(.12, .72, gr)); col = col * (.75 + .5 * n)[..., None]
+    z = 3.0 * gr + 1.1 * gr * fbm(X, Y, .13, sem + 4, 3); return alumbrar(col, difu(z, .4), 1.05, 60)
+def espejo(X, Y, d, sem):
+    """charco visto de arriba: liso, con menisco, media luna de brillo y reflejo de la noche"""
+    w = X.max(); n = fbm(X, Y, .05, sem) * .5 + .5; dd = difu(d, 1.2); gy, gx = np.gradient(dd, 1.0 / S); lado = -(gx * -.62 + -gy * .78)  # 1 = orilla que mira a la luz
+    col = mezcla(np.ones(X.shape + (3,)) * hx(0x74360e), hx(0x1c0a0a), ss(0, -3.2, d)); col = mezcla(col, hx(0x2c2a5a), ss(.45, .85, n + .25 * (1 - (X + Y) / (2 * w))) * ss(-3, -9, d) * .75)
+    onda = np.sin((np.hypot(X - w * .52, (Y - w * .46) * 1.25) + 2.0 * ruido(X, Y, .06, sem + 2)) * .62); col = mezcla(col, hx(0x5f6aa8), ss(.90, 1.0, onda) * ss(-6, -10, d) * ss(.35, .7, n) * .55)
+    b1 = ss(1.5, .4, np.abs(d + 4.6 + 1.2 * ruido(X, Y, .10, sem + 5))) * ss(-.35, -.75, lado); b2 = ss(1.2, .3, np.abs(d + 3.6)) * ss(.45, .85, lado); col = mezcla(col, hx(0xfff0cc), sat(b1 * 1.2)); col = mezcla(col, hx(0xb86a1c), b2 * .85)
+    z = 1.7 * (1 - np.exp(np.minimum(d, 0) / 1.3)); return alumbrar(col, difu(z, .35), .5, 40)
 def mancha(nombre, k):
     w, h = 56, 80; X, Y = grilla(w, h); R = np.random.RandomState(40 + k); wob = 1.1 * fbm(X, Y, .16, 60 + k, 3); d = np.full(X.shape, 1e9)
     def add(e, s=3.0): nonlocal d; d = smin(d, e, s)
@@ -181,9 +187,9 @@ def mancha(nombre, k):
         for x, l, r in ((18, 20, 1.3), (26, 40, 1.9), (34, 28, 1.6), (42, 46, 1.8)): gota(x, 30 - (x - 18) * .5, l, r)
         sal = 20
     else:        # mano arrastrada hacia abajo
-        add(np.hypot((X - 29) * 1.0, (Y - 31) * .86) - 9.4)
-        for (ax, ay, bx, by, r) in ((22, 26, 14.5, 9, 2.6), (27, 24, 24, 4, 2.7), (33, 24, 33.5, 5, 2.7), (37, 27, 42, 11, 2.4), (21, 35, 8.5, 26, 2.8)): add(tramo(X, Y, ax, ay, bx, by, r * .88, r), 1.6)
-        for i, (x, l) in enumerate(((20.5, 34), (26, 43), (32, 38), (37.5, 26))): e = tramo(X, Y, x, 34, x + 1.5, 34 + l, 2.6, .9) + 1.7 * ss(.1, .75, fbm(X * 1.6, Y * .22, .3, 90 + i) * .5 + .5) * ss(38, 56, Y); add(e, 1.4)
+        add(np.hypot((X - 29) * 1.0, (Y - 35) * .92) - 10.6)
+        for (ax, ay, bx, by, r) in ((22, 28, 16.5, 11.5, 3.2), (27, 26, 26, 6, 3.3), (33.5, 26, 35.5, 8, 3.2), (37.5, 30, 45, 17, 2.8), (20, 39, 7, 30, 3.4)): add(tramo(X, Y, ax, ay, bx, by, r * .92, r), 1.8)
+        for i, (x, l) in enumerate(((21.5, 29), (27, 41), (32.5, 35), (37, 22))): e = tramo(X, Y, x, 37, x + 1.2, 37 + l, 2.7, .9) + 1.7 * ss(.1, .75, fbm(X * 1.6, Y * .22, .3, 90 + i) * .5 + .5) * ss(44, 60, Y); add(e, 1.4)
         sal = 5
     for i in range(sal): a = R.uniform(0, 6.3); q = R.uniform(15, 27); r = R.uniform(.7, 1.9); x, y = 28 + np.cos(a) * q, 20 + np.sin(a) * q * .85; d = np.minimum(d, np.hypot((X - x), (Y - y) * .8) - r) if 2 < x < w - 2 and 2 < y < h - 3 else d
     d = d + wob * (.9 if k != 2 else .45); m = np.maximum(d, caja(X, Y, .5, .5, w - .5, h - .5)); return cerrar(nombre, liquido(X, Y, m, 20 + k * 7), (m < 0) * 1.0)
@@ -192,27 +198,28 @@ def charco(nombre, k):
     for (x, y), r in B: d = smin(d, np.hypot(X - x, (Y - y) * 1.12) - r, 7)
     d = d + 2.6 * fbm(X, Y, .10, 80 + k * 5, 3)
     for i in range(9): a = R.uniform(0, 6.3); q = R.uniform(26, 34); x, y = 36 + np.cos(a) * q, 36 + np.sin(a) * q * .95; d = np.minimum(d, np.hypot(X - x, Y - y) - R.uniform(.9, 2.3))
-    d = np.maximum(d, caja(X, Y, .5, .5, w - .5, h - .5)); return cerrar(nombre, liquido(X, Y, d, 50 + k * 9, True), (d < 0) * 1.0)
+    d = np.maximum(d, caja(X, Y, .5, .5, w - .5, h - .5)); return cerrar(nombre, espejo(X, Y, d, 50 + k * 9), (d < 0) * 1.0)
 
 # ---------- marcas ----------
 def agujero(nombre, k):
-    w = h = 12; X, Y = grilla(w, h); x, y = X - 6, Y - 6; a = np.arctan2(y, x); r = np.hypot(x, y); R1 = 4.3 + .8 * np.sin(a * 3 + k * 2) + .55 * np.sin(a * 7 + k) ; R0 = 2.0 + .35 * np.sin(a * 4 + 1 + k); d = r - R1
-    for g in ((.4, 2.6, 4.3) if k == 0 else (1.3, 3.5, 5.4)): d = np.minimum(d, tramo(x, y, np.cos(g) * 3, np.sin(g) * 3, np.cos(g) * 5.8, np.sin(g) * 5.8, .75, .4))
-    col = mezcla(np.ones(X.shape + (3,)) * hx(0x8c7a68), hx(0x3a2a2a), ss(.3, .8, fbm(X, Y, .5, k + 3) * .5 + .5)); col = mezcla(col, hx(0x07050a), ss(.35, -.25, r - R0)); z = 2.6 * ss(R0 * .7, R1 * 1.0, r)
-    return cerrar(nombre, alumbrar(col, difu(z, .25), .05, 8), (d < 0) * 1.0)
+    """balazo: agujero negro redondo, cascara saltada con luz abajo a la derecha y tres rajas"""
+    w = h = 14; X, Y = grilla(w, h); x, y = X - 7, Y - 7; a = np.arctan2(y, x); r = np.hypot(x, y); R1 = 4.55 + .55 * np.sin(a * 3 + k * 2.2 + .5) + .30 * np.sin(a * 5 + k); d = r - R1; ra = np.full(X.shape, 1e9)
+    for g in ((.35, 2.5, 4.5) if k == 0 else (1.2, 3.3, 5.4)): ra = np.minimum(ra, tramo(x, y, np.cos(g) * 2, np.sin(g) * 2, np.cos(g + .15) * 6.4, np.sin(g + .15) * 6.4, .70, .45))
+    luz = ss(-.55, .75, (x * .62 + y * .78) / np.maximum(r, .3)); col = mezcla(np.ones(X.shape + (3,)) * hx(0x5a463e), hx(0xe8d8b4), luz); col = mezcla(col, hx(0x1c1216), (ra < 0) * (r > 2.6)); col = mezcla(col, hx(0x030206), ss(.35, -.35, np.hypot(x + .2, y + .2) - 2.35)); return cerrar(nombre, col, (np.minimum(d, ra) < 0) * 1.0)
 def quemado(nombre):
-    w = h = 80; X, Y = grilla(w, h); x, y = X - 40, Y - 40; a = np.arctan2(y, x); r = np.hypot(x, y); lenguas = .5 * cresta(np.cos(a) * 9, np.sin(a) * 9, 1.0, 5) + .35 * ruido(np.cos(a) * 26, np.sin(a) * 26 + r * .02, 1.0, 9); e = r / (27 + 11 * lenguas + 3 * fbm(X, Y, .1, 4)); f = 1 - ss(.35, 1.06, e)
-    n = fbm(X, Y, .16, 11) * .5 + .5; col = mezcla(np.ones(X.shape + (3,)) * hx(0x3a2320), hx(0x0b070b), ss(.15, .75, f)); ce = ss(.32, .05, e + .25 * (n - .5)); col = mezcla(col, hx(0x7a7078), ce * .75 * n); col = col * (.75 + .5 * n)[..., None]
-    # borde que se esfuma: tramado por pixel
-    b = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0 + .03; ped = np.kron(np.tile(b, (h // 4, w // 4)), np.ones((S, S))); fm = f.reshape(h, S, w, S).mean((1, 3)); fm = np.kron(fm, np.ones((S, S))); al = (fm * 1.55 + .12 * ruido(X, Y, .9, 3) > ped) & (fm > .05)
-    return cerrar(nombre, alumbrar(col, difu(1.2 * n, .4), .06, 8), al * 1.0)
+    """marca de explosion: centro carbonizado, lenguas radiales y borde que se esfuma con tramado"""
+    w = h = 80; X, Y = grilla(w, h); x, y = X - 40, Y - 40; a = np.arctan2(y, x); r = np.hypot(x, y); cx, sy = np.cos(a), np.sin(a); lenguas = .60 * cresta(cx * 4, sy * 4, 1.0, 5) + .40 * ruido(cx * 11, sy * 11, 1.0, 9); rayo = cresta(cx * 12, sy * 12, 1.0, 21, 2) * .5 + .5
+    e = r / (37 + 13 * lenguas); f = (1 - ss(.38, 1.0, e)) * ss(39.6, 35, r); n = fbm(X, Y, .25, 11) * .5 + .5; col = mezcla(np.ones(X.shape + (3,)) * hx(0x5a3420), hx(0x08050a), ss(.10, .75, f * (.62 + .7 * rayo))); gr = (ruido(X, Y, .6, 13) > .62) & (e < .5); col = np.where(gr[..., None], hx(0x4a4048), col); col = col * (.75 + .45 * n)[..., None]
+    b = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0 + .04; ped = np.kron(np.tile(b, (h // 4, w // 4)), np.ones((S, S))); fm = (f * (.55 + .85 * rayo)).reshape(h, S, w, S).mean((1, 3)); fm = np.kron(fm, np.ones((S, S))); al = fm * 2.4 > ped
+    return cerrar(nombre, alumbrar(col, difu(.5 * n, .3), .05, 8), al * 1.0)
 def zarpazo(nombre, k):
-    w = h = 60; X, Y = grilla(w, h); d = np.full(X.shape, 1e9); prof = np.zeros(X.shape); G = [((10, 8), (17, 30), (12, 55), 2.3), ((23, 3), (31, 28), (26, 57), 2.9), ((36, 3), (44, 28), (39, 56), 2.8), ((49, 9), (55, 28), (51, 48), 2.1)] if k == 0 else [((55, 6), (32, 17), (4, 20), 2.2), ((57, 18), (34, 30), (3, 34), 2.9), ((55, 32), (34, 43), (7, 47), 2.7), ((49, 46), (34, 53), (17, 56), 1.9)]
-    for i, (a, b, c, g) in enumerate(G):
+    """cuatro surcos hondos: fondo negro, filo iluminado abajo a la derecha y cascaras saltadas"""
+    w = h = 60; X, Y = grilla(w, h); d = np.full(X.shape, 1e9); G = [((11, 9), (17, 30), (11, 54), 2.6), ((23, 2), (31, 28), (24, 58), 3.4), ((36, 2), (44, 28), (37, 57), 3.3), ((49, 9), (55, 28), (50, 48), 2.4)] if k == 0 else [((56, 5), (33, 17), (3, 19), 2.5), ((58, 18), (35, 30), (2, 33), 3.4), ((56, 32), (35, 43), (6, 46), 3.1), ((49, 46), (34, 53), (16, 55), 2.1)]
+    for a, b, c, g in G:
         p = curva([a, b, c], 12); n = len(p) - 1
-        for j in range(n): g0, g1 = [g * (np.sin(min(1, t * 1.35 + .10) * np.pi * .5) * (1 - t) ** .55 + .12) for t in (j / n, (j + 1) / n)]; e = tramo(X, Y, *p[j], *p[j + 1], g0, g1); d = np.minimum(d, e)
-    d = d + .8 * fbm(X, Y, .45, 30 + k, 3); prof = ss(.2, -2.2, d); borde = d - 1.25 - .9 * ruido(X, Y, .35, 8 + k); n = fbm(X, Y, .5, 12 + k) * .5 + .5
-    col = mezcla(np.ones(X.shape + (3,)) * hx(0xb09a80), hx(0x6a564a), n); col = mezcla(col, hx(0x120a0e), ss(.05, .75, prof)); z = -3.4 * prof + .4 * n; return cerrar(nombre, alumbrar(col, difu(z, .3), .06, 8), (borde < 0) * 1.0)
+        for j in range(n): g0, g1 = [g * min(1, (t * 3.2) ** .7) * max(0, 1 - t) ** .60 + .22 for t in (j / n, (j + 1) / n)]; d = np.minimum(d, tramo(X, Y, *p[j], *p[j + 1], g0, g1))
+    d = d + .75 * fbm(X, Y, .5, 30 + k, 3); prof = ss(.1, -1.7, d); casc = 2.3 * ss(.15, .75, ruido(X, Y, .22, 8 + k)) + .55; n = fbm(X, Y, .5, 12 + k) * .5 + .5; gy, gx = np.gradient(difu(d, .5), 1.0 / S); luz = ss(-.5, .8, gx * .62 + gy * .78)
+    col = mezcla(np.ones(X.shape + (3,)) * hx(0x54403c), hx(0xd8c4a0), luz * (.6 + .5 * n)); col = mezcla(col, hx(0x070409), prof); return cerrar(nombre, col, (d < casc) * 1.0)
 
 # ---------- papeles ----------
 def papel(w, h, sem, base=0xd9c494, claro=0xf6ebc6):
@@ -224,7 +231,7 @@ def pegar(nombre, X, Y, d, col, z, clavos):
     c = alumbrar(col, difu(z, .4), .08, 10, so); s = np.maximum(d, -9); k = max(1, int(S)); sh = np.pad(s, ((k, 0), (k, 0)), mode="constant", constant_values=9)[:-k, :-k]; a = (d < 0) | (sh < 0); c = np.where((d < 0)[..., None], c, hx(0x0c0810)); return cerrar(nombre, c, a * 1.0)
 def tinta(col, m, c, k=1.0): return mezcla(col, hx(c), sat(m) * k)
 def almanaque(nombre):
-    w, h = 68, 90; X, Y, d, col, n = papel(w, h, 3); col0 = col
+    w, h = 68, 96; X, Y, d, col, n = papel(w, h, 3); col0 = col
     # estampa: noche de zafra con chimenea, luna y surcos de cania
     m = caja(X, Y, 4, 5, 63, 33); y = (Y - 5) / 28; cie = mezcla(np.ones(col.shape) * hx(0x141a4c), hx(0xc8541c), ss(.30, .80, y + .06 * fbm(X, Y, .08, 6))); cie = mezcla(cie, hx(0xf8c860), ss(.60, .80, y) * ss(26, 4, np.abs(X - 40))); lu = np.maximum(np.hypot(X - 17, Y - 12.5) - 5.0, 3.9 - np.hypot(X - 19.4, Y - 11.6)); cie = tinta(cie, lu < 0, 0xfff0c8)
     hu = np.full(X.shape, 1e9)
@@ -234,9 +241,9 @@ def almanaque(nombre):
     ca = Y - 27.2 + 1.6 * np.abs(np.sin(X * .9)) + 1.3 * ruido(X, Y * 0, .5, 3); cie = np.where((ca > 0)[..., None], mezcla(np.ones(col.shape) * hx(0x1c3a1c), hx(0x7a9a34), ss(.2, .9, np.sin(X * 1.8 + Y * .7) * .5 + .5) * ss(34, 27, Y)), cie); col = np.where((m < 0)[..., None], cie, col); col = tinta(col, (np.abs(m) < .5), 0x3a2018)
     # titulo, dias y numeros
     t = caja(X, Y, 4, 36, 63, 47); col = tinta(col, t < 0, 0x9a1c1c); q = palabra(X, Y, "AGOSTO", 24, 38, 7, 1, 1, 1, 33); col = tinta(col, ss(.12, -.12, q), 0xfdf0cc); col = tinta(col, mini(w, h, "1932", 45, 39), 0xfdf0cc)
-    for i, c in enumerate("LMMJVSD"): col = tinta(col, mini(w, h, c, 5 + i * 9 - (1 if i > 5 else 0) + 1, 50), 0x9a1c1c if i == 6 else 0x2a2038)
+    for i, c in enumerate("LMMJVSD"): col = tinta(col, mini(w, h, c, 6 + i * 9 - len(MINI[c]) // 10, 50), 0x9a1c1c if i == 6 else 0x2a2038)
     col = tinta(col, caja(X, Y, 4, 56, 63, 57) < 0, 0x2a2038, .6)
-    for k in range(1, 32): f, c = (k - 1) // 7, (k - 1) % 7; s = str(k); x = 3 + c * 9 + (2 if len(s) == 1 else 0); col = tinta(col, mini(w, h, s, x, 59 + f * 6), 0xa81c1c if c == 6 else 0x2a2038)
+    for k in range(1, 32): f, c = (k - 1) // 7, (k - 1) % 7; s = str(k); x = 3 + c * 9 + (3 if len(s) == 1 else 0); col = tinta(col, mini(w, h, s, x, 59 + f * 6), 0xa81c1c if c == 6 else 0x2a2038)
     e = np.hypot((X - 24.6) / 6.6, (Y - 79.6) / 4.7); an = np.arctan2(Y - 79.6, X - 24.6); col = tinta(col, np.abs(e - 1 - .06 * np.sin(an * 2 + 1)) * 5 < .62, 0xd02418)
     z = .5 * ss(1.2, 0, np.abs(Y - 34.5)) * -1 + 1.1 * fbm(X, Y, .05, 5) + 1.0 * ss(0, 3, h - 2 - Y) + .8 * ss(0, 2, -d); col = col * (.9 + .15 * n)[..., None]; return pegar(nombre, X, Y, d, col, z, ((34, 3.2),))
 def planilla(nombre):
@@ -245,9 +252,9 @@ def planilla(nombre):
     col = tinta(col, np.abs(X - 22.5) < .5, 0xb84a3a, .55); col = tinta(col, ss(.12, -.12, q), 0x241a30); G = ["E. SOSA", "R. LUNA", "M. VERA", "J. PAZ", "T. ROJAS", "A. CRUZ", "C. MOYA", "F. NIEVA", "L. PEREA", "P. TOLOZA"]
     for i in range(11):
         y = int(round(19.4 + i * 6.5)); col = tinta(col, mini(w, h, str(1922 + i), 5, y), 0x4a3a48)
-        if i < 10: col = tinta(col, mini(w, h, G[i], 25, y), 0x241a30); e = tramo(X, Y, 24, y + 2.6 + .5 * np.sin(i * 2.1), 26 + len(G[i]) * 4, y + 2.4 - .6 * np.sin(i * 1.7), .5, .62); col = tinta(col, ss(.3, -.3, e), 0xc01c18, .92)
+        if i < 10: col = tinta(col, mini(w, h, G[i], 25, y), 0x241a30); e = tramo(X, Y, 24, y + 2.6 + .5 * np.sin(i * 2.1), 26 + largo(G[i]) + 1, y + 2.4 - .6 * np.sin(i * 1.7), .5, .62); col = tinta(col, ss(.3, -.3, e), 0xc01c18, .92)
     # el renglon de este anio sigue en blanco, con un dedo marcado
-    e = np.hypot((X - 47) / 4.2, (Y - 87) / 5.0); hu = ss(1.05, .85, e) * (.35 + .65 * (np.sin(e * 15 + X * .3) > -.1)); col = tinta(col, hu, 0x3a160c, .85); z = 1.2 * fbm(X, Y, .05, 25) + .8 * ss(0, 2, -d) - .5 * ss(1, 0, np.abs(Y - 49)) - .4 * ss(1, 0, np.abs(X - 40 + Y * .05)); return pegar(nombre, X, Y, d, col, z, ((6, 4), (61, 4.4)))
+    e = np.hypot((X - 47) / 4.2, (Y - 87) / 5.0); hu = ss(1.05, .85, e) * (.35 + .65 * (np.sin(e * 15 + X * .3) > -.1)); col = tinta(col, hu, 0x2a0c08, 1.0); z = 1.2 * fbm(X, Y, .05, 25) + .8 * ss(0, 2, -d) - .5 * ss(1, 0, np.abs(Y - 49)) - .4 * ss(1, 0, np.abs(X - 40 + Y * .05)); return pegar(nombre, X, Y, d, col, z, ((6, 4), (61, 4.4)))
 
 # ---------- tiza ----------
 def tiza(nombre, w, h, trazos, sem, grosor=1.55):
@@ -278,10 +285,10 @@ def tizas():
     o = [tiza("d_tiza_flecha", 72, 40, [[(5, 23), (24, 19), (46, 20), (64, 19)], [(46, 6), (56, 12), (66, 19)], [(66, 19), (57, 27), (49, 35)], (1.1, [(8, 27), (26, 23), (44, 24)])], 3, 1.9)]
     pal = []
     for g in (0, 1): x0 = 7 + g * 36; pal += [[(x0 + i * 6.4, 5 + (i * 7 + g * 3) % 4), (x0 + i * 6.4 - 1.2 + (i % 2), 36 - (i * 5 + g) % 4)] for i in range(4)]; pal += [[(x0 - 5, 30 - g * 2), (x0 + 24, 10 + g * 3)]]
-    o.append(tiza("d_tiza_diez", 76, 42, pal, 11, 1.7)); o.append(tiza("d_tiza_poraca", 68, 66, escribir("POR", 7, 6, 14, 21, 19, -.6) + escribir("ACÁ", 6, 40, 15, 21, 20, -.5), 21, 1.7)); o.append(tiza("d_tiza_nobajes", 88, 64, escribir("NO", 24, 5, 16, 22, 22, .4) + escribir("BAJES", 5, 36, 13, 22, 16.4, -.4) + [(1.3, [(8, 61), (44, 60), (81, 60)])], 33, 1.7))
-    # golondrina en vuelo: alas largas, pecho claro y cola en horquilla
-    g = [[(35, 21), (27, 12), (15, 6), (3, 7)], [(3, 7), (15, 13), (23, 21), (28, 29)], [(41, 20), (48, 9), (60, 4), (76, 8)], [(76, 8), (62, 12), (52, 19), (46, 28)], [(35, 21), (36, 15), (41, 14), (43, 18), (41, 20)], (1.0, [(42.5, 15.5), (47, 14.5)]), [(28, 29), (24, 39), (13, 51)], [(13, 51), (27, 44), (33, 38)], [(33, 38), (34, 46), (30, 57)], [(30, 57), (39, 46), (43, 36), (46, 28)]]
-    g += [(.9, [(12, 8.5), (24, 16), (31, 25)]), (.9, [(65, 8), (52, 14), (44, 24)]), (.9, [(32, 27), (36, 33), (40, 27)])]; o.append(tiza("d_tiza_golondrina", 80, 62, g, 45, 1.45)); return o
+    o.append(tiza("d_tiza_diez", 76, 42, pal, 11, 1.7)); o.append(tiza("d_tiza_poraca", 68, 69, escribir("POR", 7, 6, 14, 21, 19, -.6) + escribir("ACÁ", 6, 43, 15, 21, 20, -.5), 21, 1.7)); o.append(tiza("d_tiza_nobajes", 88, 68, escribir("NO", 24, 5, 16, 22, 22, .4) + escribir("BAJES", 5, 36, 13, 22, 16.4, -.4) + [(1.3, [(8, 64), (44, 63), (81, 63)])], 33, 1.7))
+    # golondrina en vuelo hacia arriba a la derecha: alas en hoz, cola en horquilla larga
+    g = [[(50, 20), (42, 9), (28, 4), (9, 4)], [(9, 4), (24, 11), (34, 19), (39, 29)], [(55, 24), (65, 31), (70, 42), (71, 60)], [(71, 60), (62, 47), (54, 40), (45, 36)], [(50, 20), (53, 14), (59, 13), (61, 18), (55, 24)], (1.2, [(60, 14.5), (66, 11)]), [(39, 29), (27, 38), (8, 43)], [(8, 43), (24, 44), (33, 42)], [(33, 42), (29, 50), (17, 63)], [(17, 63), (34, 53), (45, 36)]]
+    g += [(1.0, [(20, 6), (34, 13), (43, 25)]), (1.0, [(31, 7), (41, 14), (47, 23)]), (1.0, [(69, 51), (62, 40), (51, 32)]), (1.0, [(67, 40), (61, 33), (54, 28)]), (1.1, [(53, 21), (56, 22), (58, 19)])]; o.append(tiza("d_tiza_golondrina", 78, 68, g, 45, 1.45)); return o
 
 # ---------- lista completa ----------
 H0 = 0xf6ecd0
@@ -289,13 +296,13 @@ LISTA = {
     "d_cartel_trapiche": lambda n: cartel(n, "TRAPICHE", 0x1c5a50, H0, 11, v=3),
     "d_cartel_tachos": lambda n: cartel(n, "TACHOS", 0xd09a34, 0x2a1210, 12, v=4, gap=4, maximo=100),
     "d_cartel_calderas": lambda n: cartel(n, "CALDERAS", 0xa8431a, H0, 13, v=3, gasto=1.12),
-    "d_cartel_administracion": lambda n: cartel(n, "ADMINISTRACIÓN", 0x1c2c74, 0xf4cf66, 14, v=2, h=2, gap=2, maximo=111, doble=True, gasto=.8),
+    "d_cartel_administracion": lambda n: cartel(n, "ADMINISTRACIÓN", 0x1c2c74, 0xf4cf66, 14, v=2, h=2, gap=2, maximo=111, doble=True, gasto=.8, tor=((10, 9.5), (118, 9.5))),
     "d_cartel_sotano": lambda n: cartel(n, "SÓTANO", 0x20202c, H0, 15, v=4, gap=4, maximo=100, gasto=1.2, rasgu=True),
-    "d_cartel_balanza": lambda n: cartel(n, "BALANZA", 0xe6d9b4, 0x1c3a86, 16, v=3, gap=3, maximo=106),
+    "d_cartel_balanza": lambda n: cartel(n, "BALANZA", 0xe6d9b4, 0x1c3a86, 16, v=3, gap=3),
     "d_cartel_peligro": lambda n: cartel(n, "PELIGRO", 0xb01418, 0xfff0c0, 27, H=24, y0=8, v=4, h=4, gap=3, maximo=106, chico=False),
     "d_cartel_salida": lambda n: cartel(n, "SALIDA", 0x2c6a2c, H0, 18, v=4, gap=4, maximo=100),
-    "d_cartel_canaveral": lambda n: cartel(n, "CAÑAVERAL", 0x5c7a22, 0xfff4cc, 19, v=3, gap=2, maximo=108),
-    "d_cartel_cuadrilla": lambda n: cartel(n, "CUADRILLA", 0x5a2420, 0xf4d9a0, 20, v=3, gap=3, maximo=108),
+    "d_cartel_canaveral": lambda n: cartel(n, "CAÑAVERAL", 0x5c7a22, 0xfff4cc, 19, v=3, gap=2),
+    "d_cartel_cuadrilla": lambda n: cartel(n, "CUADRILLA", 0x5a2420, 0xf4d9a0, 20, v=3, gap=3),
     "d_flecha_izq": lambda n: flecha(n, False), "d_flecha_der": lambda n: flecha(n, True),
     "d_mancha0": lambda n: mancha(n, 0), "d_mancha1": lambda n: mancha(n, 1), "d_mancha2": lambda n: mancha(n, 2), "d_charco0": lambda n: charco(n, 0), "d_charco1": lambda n: charco(n, 1),
     "d_agujero0": lambda n: agujero(n, 0), "d_agujero1": lambda n: agujero(n, 1), "d_quemado": quemado, "d_zarpazo0": lambda n: zarpazo(n, 0), "d_zarpazo1": lambda n: zarpazo(n, 1), "d_almanaque": almanaque, "d_planilla": planilla}

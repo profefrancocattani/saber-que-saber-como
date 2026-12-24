@@ -20,7 +20,7 @@ static void nichos(Model& m, const std::string&, float) {
   for (auto& n : V) m.light(V3(2, n.y, n.z), V3(1.0f, 0.86f, 0.72f), 15, 0.50f);   // farol de quien los busca
   // chapitas con numero: dos cifras del anio de cada zafra
   int CH = m.mat([](const Ctx& c) { Surf s; float n = vnoise(c.w * 0.5f), g = vnoise(c.w * 1.8f); s.col = rampa(0.5f + 0.35f * n + 0.15f * g, {hex(0x5a4418), hex(0x86682a), hex(0xae8c40)}); s.metal = 0.5f; s.spec = 0.4f; s.gloss = 20; return s; }); static const char* NU[6] = {"22", "23", "24", "25", "26", "27"};
-  int k = 0; for (auto& n : V) { float z = n.z + BA - 3.8f; std::string t = NU[k]; float g = 2.5f * hs(k, 2840); k++; float y = n.y; int MN = m.mat([=](const Ctx& c) { Surf s = m.mats[CH].fn(c); return s; }); (void)MN; MatFn base = m.mats[CH].fn; int MT = m.mat([=](const Ctx& c) { Surf s = base(c); if (texto(t.c_str(), c.l.y, c.l.z, 0.5f, 0.5f) > 0) { s.col = hex(0x1e1416); s.spec = 0; s.metal = 0; } return s; }); m.group(); m.use(MT); m.box(V3(2.6f, y, z), V3(0.55f, 4.6f, 2.7f), rotX(g), 0.3f); m.use(CH); for (float d : {-3.7f, 3.7f}) m.ell(V3(3.2f, y + d, z - 0.05f * d), V3(0.35f, 0.5f, 0.5f)); }
+  int k = 0; for (auto& n : V) { float z = n.z + BA - 3.8f; std::string t = NU[k]; float g = 2.5f * hs(k, 2840); k++; float y = n.y; MatFn base = m.mats[CH].fn; int MT = m.mat([=](const Ctx& c) { Surf s = base(c); if (texto(t.c_str(), c.l.y, c.l.z, 0.5f, 0.5f) > 0) { s.col = hex(0x1e1416); s.spec = 0; s.metal = 0; } return s; }); m.group(); m.use(MT); m.box(V3(2.6f, y, z), V3(0.55f, 4.6f, 2.7f), rotX(g), 0.3f); m.use(CH); for (float d : {-3.7f, 3.7f}) m.ell(V3(3.2f, y + d, z - 0.05f * d), V3(0.35f, 0.5f, 0.5f)); }
   // objetos
   int PA = m.mat([](const Ctx& c) { Surf s; float a = std::atan2(c.l.z, c.l.y), r = std::hypot(c.l.y, c.l.z); float w = std::sin(a * 26) * 0.5f + std::sin(r * 5.0f) * 0.5f; float n = vnoise(c.l * 0.3f); s.col = mix(hex(0x5a4222), hex(0xb09050), sat(0.48f + 0.30f * w + 0.45f * n)); s.bump = 0.12f * w; s.spec = 0.05f; return s; });
   int CI = m.mat(mCloth(hex(0x5a2a2a), hex(0x2c1a1e), 2.4f, 0.5f)), LO = m.mat(mCloth(hex(0x3c4870), hex(0x222438), 2.6f, 0.45f)), LO2 = m.mat(mCloth(hex(0x7a6c5c), hex(0x3c3030), 2.6f, 0.5f)), SO = m.mat(mFiber(hex(0x5c4426), hex(0xb0905a), 1.6f, 0.35f)), OS = m.mat(mPlain(hex(0x17101a), 0)), AC = m.mat(hierro(hop(0x7a808a, 0.34f, 80))), MA = m.mat(mFiber(hex(0x3c2418), hex(0x84583a), 1.6f, 0.1f, 0.15f));
@@ -33,7 +33,7 @@ static void nichos(Model& m, const std::string&, float) {
   sombrero(48, 62.0f, -14, true);
   // azada con el cabo partido
   { m.group(); m.use(MA); m.cap(V3(-6.2f, 9.8f, 13.2f), V3(-4.2f, 19.4f, 30.5f), 0.95f); m.group(); m.use(AC); m.custom(V3(-3.6f, 20.0f, 27.0f), 9, [=](V3 q) { V3 l = rotX(-28).inv(q - V3(-3.4f, 21.5f, 26.5f)); float an = 3.6f - 0.10f * l.z; return std::max(std::max(std::fabs(l.y) - an, std::fabs(l.z) - 4.6f), std::fabs(l.x + 0.03f * l.z * l.z) - 0.35f) * 0.75f; }); m.cyl(V3(-4.4f, 18.6f, 28.6f), V3(-4.0f, 20.4f, 32), 1.5f, -1, 0.3f).k(0.6f); }
-  alpar(45.2f, 18.5f, 12, LO2); { m.group(); m.use(LO2); }   // la otra no aparecio
+  alpar(45.2f, 18.5f, 12, LO2);   // la otra no aparecio
   { m.group(); m.use(m.mat(mNoise(hex(0x9a8e78), hex(0xc8bca0), 0.8f, 0.1f, 0.2f, 16))); m.cyl(V3(-3.5f, 53.6f, 11.2f), V3(-3.5f, 53.6f, 15.8f), 1.5f, 1.3f, 0.3f); m.ell(V3(-3.2f, 53.6f, 11.4f), V3(2.6f, 2.8f, 0.8f)).k(0.8f); m.use(OS); m.group(); m.cap(V3(-3.5f, 53.6f, 15.5f), V3(-3.3f, 53.9f, 17.0f), 0.28f); }
 }
 // ---------- puertas de hierro con ficha ----------

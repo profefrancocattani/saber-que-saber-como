@@ -13,7 +13,7 @@ inline float fpx() { return 165.f / std::tan(rad(V_FOV * 0.5f)); }
 inline V3 enPixel(float px, float py, float x) { float k = x / fpx(); return V3(x, (220 - px) * k, (165 - py) * k); }
 inline Config camaraArma(const char* nombre, std::vector<std::string> cuadros) {
   Config cf; cf.name = nombre; cf.persp = true; cf.w = 440; cf.h = 330; cf.eye = V3(0, 0, 0); cf.look = V3(1, 0, 0); cf.fov = V_FOV; cf.far = 170;
-  cf.normEps = 0.05f; cf.stepK = 0.78f; cf.rim = 0.7f;
+  cf.normEps = 0.05f; cf.stepK = 0.78f; cf.rim = 0.7f; cf.rimCol = V3(0.44f, 0.46f, 0.78f);
   for (auto& s : cuadros) cf.frames.push_back({s, 1});
   return cf;
 }
@@ -134,7 +134,7 @@ inline MatFn mPiel(const Model& m, const Mano& h) {
     float mug = sstep(0.56f, 0.80f, fbm(l + V3(20, 3, 5), 0.6f, 3) * 0.5f + 0.5f); s.col = mix(s.col, hex(0x3a2018), 0.45f * mug);  // tierra y jugo de cania
     float r = rincon(m, c.w, c.n, 0.45f); s.col = s.col * (1 - 0.6f * r); s.spec = 0.26f * (1 - r); s.gloss = 15; return s; };
 }
-inline MatFn mUna() { return [](const Ctx& c) { Surf s; s.col = mix(hex(0xa87455), hex(0xc99c78), sat(0.5f + c.l.x * 0.9f)); if (c.l.x > 0.46f) s.col = hex(0x35221c); s.spec = 0.35f; s.gloss = 26; return s; }; }
+inline MatFn mUna() { return [](const Ctx& c) { Surf s; s.col = mix(hex(0x9c6a4c), hex(0xbc906c), sat(0.5f + c.l.x * 0.9f)); if (c.l.x > 0.46f) s.col = hex(0x35221c); s.spec = 0.24f; s.gloss = 20; return s; }; }
 
 // tiras de trapo: planos que cortan una cascara alrededor de la palma y de la muneca
 struct Tira { bool brazo; V3 n; float c, w, t; };

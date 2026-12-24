@@ -67,7 +67,7 @@ void main(){ vec3 d = vec3(uDir.x * uDir.z, uDir.y * uDir.z, uDir.w) + vec3(uDir
     this.tTex = tx(A2, gl.NEAREST_MIPMAP_NEAREST); gl.texStorage3D(A2, 5, gl.R8, 128, 128, Arte.capas); for (let c = 0; c < Arte.capas; c++) { let p = Arte.tpix.subarray(c * 16384, (c + 1) * 16384), w = 128; for (let l = 0; l < 5; l++) { gl.texSubImage3D(A2, l, 0, 0, c, w, w, 1, gl.RED, gl.UNSIGNED_BYTE, p); if (l < 4) p = Arte.mitad(p, w, w); w >>= 1; } }
     this.tAt = tx(A2, gl.NEAREST_MIPMAP_NEAREST); gl.texStorage3D(A2, 3, gl.R8, PAG, PAG, Math.max(1, Arte.pags.length)); Arte.pags.forEach((P, c) => { let p = P, w = PAG; for (let l = 0; l < 3; l++) { gl.texSubImage3D(A2, l, 0, 0, c, w, w, 1, gl.RED, gl.UNSIGNED_BYTE, p); if (l < 2) p = Arte.mitad(p, w, w); w >>= 1; } });
     this.tCM = tx(T2); gl.texImage2D(T2, 0, gl.RGBA8, 256, 32 * Arte.nBancos, 0, gl.RGBA, gl.UNSIGNED_BYTE, Arte.luz);
-    this.tRam = tx(T2); const r = new Uint8Array(128); RAMPA_VAR.forEach((f, i) => r.set(f, i * 16)); gl.texImage2D(T2, 0, gl.R8, 16, 8, 0, gl.RED, gl.UNSIGNED_BYTE, r);
+    this.tRam = tx(T2); const r = new Uint8Array(256); RAMPA_VAR.forEach((f, i) => r.set(f, i * 16)); gl.texImage2D(T2, 0, gl.R8, 16, 16, 0, gl.RED, gl.UNSIGNED_BYTE, r);
     this.tSec = tx(T2); this.secD = new Float32Array(256 * 8 * 4); gl.texImage2D(T2, 0, gl.RGBA32F, 256, 8, 0, gl.RGBA, gl.FLOAT, this.secD); this.tCie = tx(T2); this.cieloN = ''; },
   cielo(nombre) { const gl = this.gl, p = Arte.meta.pics[nombre]; if (this.cieloN === nombre) return; this.cieloN = nombre; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tCie); let d; if (p) d = Arte.pic.subarray(p[0], p[0] + p[1] * p[2]); else { d = new Uint8Array(1024 * 256); for (let y = 0; y < 256; y++) for (let x = 0; x < 1024; x++) d[y * 1024 + x] = y > 212 ? 193 : 193 + clamp((y / 26 + ((x ^ y) & 1) * 0.5) | 0, 0, 7); } gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1024, 256, 0, gl.RED, gl.UNSIGNED_BYTE, d); },
   // ---- geometria fija del nivel ----
@@ -146,6 +146,8 @@ void main(){ vec3 d = vec3(uDir.x * uDir.z, uDir.y * uDir.z, uDir.w) + vec3(uDir
       if (this.tinte[3] > 0.004) { this.lavado(); gl.useProgram(P.p); gl.bindVertexArray(this.vaoQ); }
       if (this.nq > this.nq0) { gl.disable(gl.DEPTH_TEST); gl.uniform1f(P.u.u2D, 1); gl.uniformMatrix4fv(P.u.uVP, false, this.ID); gl.drawElements(gl.TRIANGLES, (this.nq - this.nq0) * 6, gl.UNSIGNED_SHORT, this.nq0 * 12); } }
     gl.bindVertexArray(null); },
+  // manda a la placa lo que juntaron la vista y el tablero
+  dibujar2D() { this.dibujar(Vista.t); },
   ID: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]),
   lavado() { const gl = this.gl, P = this.prog.t, c = this.tinte; gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.useProgram(P.p); gl.bindVertexArray(this.vacio); gl.uniform4f(P.u.uC, c[0], c[1], c[2], c[3]); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.BLEND); },
 };

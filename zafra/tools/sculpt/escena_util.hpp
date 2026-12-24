@@ -143,9 +143,11 @@ inline void leafLocal(const Leaf& L, V3 q, float& t, float& s, float& n, float& 
 inline float leafWidth(const Leaf& L, float t) { return L.w * (L.base + (1 - L.base) * sat(t * 4)) * std::max(0.f, 1 - std::pow(t, L.tipK)); }
 inline Prim& leaf(Model& m, Leaf L) {
   float LL = (len(L.b - L.a) + len(L.c - L.b) + len(L.c - L.a)) * 0.5f; V3 bc = (L.a + L.c) * 0.25f + L.b * 0.5f; float br = std::max(len(bc - L.a), std::max(len(bc - L.b), len(bc - L.c))) * 0.98f + L.w + 0.3f;
-  return m.custom(bc, br, [=](V3 q) { float t, s, n, tt; leafLocal(L, q, t, s, n, tt); float as = std::fabs(s), W = std::max(leafWidth(L, t), t < 0.97f ? 0.34f : 0.22f), ds = as - W; n += L.fold * as; float dn = std::fabs(n) - std::max(L.th, 0.22f);
+  return m.custom(bc, br, [=](V3 q) { float t, s, n, tt; leafLocal(L, q, t, s, n, tt); float as = std::fabs(s), W = std::max(leafWidth(L, t), t < 0.97f ? 0.36f : 0.24f), ds = as - W; n += L.fold * as; float dn = std::fabs(n) - std::max(L.th, mixf(0.22f, 0.33f, sstep(0.45f, 0.85f, t)));  // punta mas gruesa: de canto no se corta
     if (L.gap > 0 && as > 0.28f && t < 0.90f) { float u = (t * LL + as * L.slant) / L.gap; float g = (std::fabs(fractf(u) - 0.5f) - L.duty * 0.5f) * L.gap * 0.75f; ds = std::max(ds, std::min(g, as - 0.28f)); }
-    float o = V3(std::max(ds, 0.f), std::max(dn, 0.f), std::fabs(tt)).x; float d = (ds > 0 || dn > 0 || std::fabs(tt) > 0.02f) ? len(V3(o, std::max(dn, 0.f), tt)) : std::max(ds, dn); return d * 0.72f; });
+    float o = V3(std::max(ds, 0.f), std::max(dn, 0.f), std::fabs(tt)).x; float d = (ds > 0 || dn > 0 || std::fabs(tt) > 0.02f) ? len(V3(o, std::max(dn, 0.f), tt)) : std::max(ds, dn);
+    float nervio = len(V3(s, n - L.fold * as, tt)) - mixf(0.31f, 0.22f, sstep(0.90f, 1.0f, t));  // nervio redondo: une la hoja donde gira de canto
+    return std::min(d * 0.72f, nervio); });
 }
 // material de hoja con nervadura clara y punta seca
 inline MatFn mLeaf(Leaf L, V3 dark, V3 light, V3 dry, float dryK = 0.3f, float seed = 0) {

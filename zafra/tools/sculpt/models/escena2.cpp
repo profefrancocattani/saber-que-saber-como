@@ -215,9 +215,9 @@ static void escritorio(Model& m) {
 
 // ---------- velas en el piso ----------
 static void velas(Model& m, int f) {
-  int WX = m.mat(mGround(mWax(hex(0xb89c74), hex(0xf4e4bc)), 1.2f, .3f)), CO = m.mat(mPlain(hex(0x120a0a), 0)); Rng R(5);
+  int WX = m.mat(mGround(mWax(hex(0xa8988c), hex(0xf2e8d8)), 1.0f, .35f)), CO = m.mat(mPlain(hex(0x120a0a), 0)); Rng R(5);
   m.group(.6f); m.use(WX); m.ell(V(.5f, 0, .1f), V(4.6f, 6.4f, .75f)).bumpy(.3f, .5f); m.ell(V(2, 4.4f, .1f), V(2.6f, 3.2f, .6f)).k(.6f); m.ell(V(2.5f, -5.0f, .1f), V(2.4f, 2.8f, .6f)).k(.6f);
-  static const float C[5][4] = {{-1.4f, -.4f, 6.2f, 1.35f}, {.6f, -3.9f, 4.2f, 1.25f}, {.8f, 3.4f, 3.4f, 1.3f}, {3.0f, .6f, 2.2f, 1.4f}, {-1.2f, 5.9f, 1.9f, 1.15f}}; for (int i = 0; i < 5; i++) { float g = ((i + f) & 1) ? .3f : 1.f; vela(m, V(C[i][0], C[i][1], .2f), C[i][3], C[i][2], WX, CO, i == 4 ? 0 : g, g > .5f ? -.45f : .6f); }
+  static const float C[5][4] = {{-1.4f, -1.3f, 6.4f, 1.35f}, {.6f, -4.7f, 4.0f, 1.25f}, {.4f, 4.1f, 3.5f, 1.25f}, {2.4f, 1.45f, 1.7f, 1.3f}, {1.6f, 6.2f, 1.5f, 1.1f}}; for (int i = 0; i < 5; i++) { float g = ((i + f) & 1) ? .3f : 1.f; vela(m, V(C[i][0], C[i][1], .2f), C[i][3], C[i][2], WX, CO, i == 4 ? 0 : g, g > .5f ? -.45f : .6f); }
 }
 
 static void build(Model& m, const std::string& f, float) {

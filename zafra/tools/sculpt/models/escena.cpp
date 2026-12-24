@@ -151,7 +151,7 @@ static void fogon(Model& m, int f, bool on) {
     m.group(.35f); m.use(EN); lathe(m, {M3(), o}, VP{{4.6f, 0}, {5.6f, .8f}, {5.7f, 2.4f}, {4.6f, 5.0f}, {3.0f, 6.3f}, {2.7f, 6.6f}, {2.9f, 6.9f}, {1.4f, 7.8f}, {.5f, 8.0f}}, .15f); m.sph(o + V(0, 0, 8.5f), .75f); tube(m, {o + V(.5f, -4.6f, 2.0f), o + V(.8f, -7.4f, 2.8f), o + V(1, -7.4f, 6.0f), o + V(1.1f, -9.2f, 7.4f)}, 1.25f, .62f, .5f); m.group(); m.use(IR); tube(m, {o + V(0, -3.6f, 5.6f), o + V(0, -4.4f, 9.4f), o + V(0, 0, 11.6f), o + V(0, 4.4f, 9.4f), o + V(0, 3.6f, 5.6f)}, .42f, .42f); }
   // mate y bombilla sobre una piedra chata
   { V3 p(9.6f, 9.4f, 3.0f); int MA = m.mat([=](const Ctx& c) { Surf s; float n = fbm(c.w, .8f, 3) * .5f + .5f; s.col = mix(hex(0x5a2a14), hex(0xb8743a), n); s.spec = .5f; s.gloss = 30; s.bump = .1f * n; return s; }), AL = m.mat(mPlain(hex(0xc8ccd0), 1.0f, 40)), YE = m.mat(mNoise(hex(0x40501c), hex(0x9aa040), 1.8f, .2f)); m.group(); m.use(ST); m.ell(p - V(0, 0, 1.6f), V(3.6f, 4.2f, 1.7f)).bumpy(.4f, .35f); m.group(); m.use(MA); m.ell(p + V(0, 0, 1.9f), V(1.95f, 2.05f, 2.1f)); m.group(); m.use(AL); m.tor(p + V(0, 0, 3.6f), V(0, 0, 1), 1.25f, .36f); m.use(YE); m.group(); m.ell(p + V(0, 0, 3.7f), V(1.1f, 1.1f, .4f)); m.group(); m.use(AL); tube(m, {p + V(0, .3f, 3.4f), p + V(.2f, 1.2f, 6.2f), p + V(.3f, 2.8f, 7.4f)}, .38f, .34f); }
-  if (on) { flame(m, V(-2.4f, .4f, 2.4f), 16, 20.0f, ph, 7, 5, .92f, 0, 2.0f); flame(m, V(3.4f, -3.4f, 3.0f), 6.4f, 8.6f, ph + 1.8f, 4, 8, 1.05f, 0); flame(m, V(3.6f, 3.6f, 2.8f), 6.0f, 7.4f, ph + 3.6f, 4, 15, 1.05f, 0);
+  if (on) { flame(m, V(-2.4f, .4f, 2.4f), 16, 18.8f, ph, 7, 5, .92f, 0, 2.0f); flame(m, V(3.4f, -3.4f, 3.0f), 6.4f, 8.6f, ph + 1.8f, 4, 8, 1.05f, 0); flame(m, V(3.6f, 3.6f, 2.8f), 6.0f, 7.4f, ph + 3.6f, 4, 15, 1.05f, 0);
     m.light(V(6, 0, 6), V(1, .46f, .12f), 24, 2.1f * k); m.light(V(0, 0, 9), V(1, .46f, .12f), 26, 1.6f * k); m.light(V(7, 0, 17), V(1, .5f, .15f), 16, .6f * k); }
   place(m, .92f, V(-1, 0, 0));
 }
@@ -213,7 +213,8 @@ static void cadena(Model& m) {
   m.use(DK); chainPath(m, [](float u) { return V(-1.4f, 1.6f + 3.6f * std::sin(u * 2.6f), -3.4f - u * 32); }, 1.35f, 1.1f, .46f, 60); m.group(); m.use(WO); m.tor(V(-1.4f, 3.6f, -37.4f), V(1, .4f, 0), 2.0f, .55f);
   // collar abierto a la fuerza: de aca se solto algo grande
   Bone b = {rotZ(14) * rotY(76) * rotX(4), V(0, -.7f, -63.0f)}; m.group(); m.use(IR); m.custom(b.o, 9.4f, [=](V3 q) { V3 l = b.r.inv(q - b.o); float a = std::atan2(l.y, l.x), r = hyp(l.x, l.y); float open = std::fabs(a + .35f); float R = 7.0f + .9f * sstep(1.2f, .3f, open); float d = std::max(std::fabs(r - R) - .62f, std::fabs(l.z) - 1.75f); return std::max(d, (.34f - open) * 6.0f) * .85f; });
-  m.use(DK); rivets(m, b, 7.7f, 0, 9, .7f, .5f); for (int i = 0; i < 7; i++) { float a = 1.0f + i * .72f; m.group(); m.use(WO); m.cone(b(std::cos(a) * 7.4f, std::sin(a) * 7.4f, 0), b(std::cos(a) * 10.0f, std::sin(a) * 10.0f, 0), .85f, .16f); }
+  m.use(DK); for (int i = 0; i < 7; i++) { float a = .60f + i * .73f; m.group(); m.sph(b(std::cos(a) * 7.75f, std::sin(a) * 7.75f, 0), .72f); }  // remaches lejos del corte
+  for (int i = 0; i < 6; i++) { float a = .96f + i * .73f; m.group(); m.use(WO); m.cone(b(std::cos(a) * 7.4f, std::sin(a) * 7.4f, 0), b(std::cos(a) * 10.0f, std::sin(a) * 10.0f, 0), .85f, .16f); }
   m.group(.3f); m.use(FUR); Rng R(6); for (int i = 0; i < 8; i++) { float a = R.r(2.4f, 4.4f); V3 p = b(std::cos(a) * 6.6f, std::sin(a) * 6.6f, R.r(-1, 1)); m.cone(p, p + V(R.r(.2f, 1), R.r(-.8f, .8f), R.r(-3.4f, -1.6f)), .5f, .1f); }
   m.group(); m.use(IR); m.tor(V(0, -.6f, -55.2f), V(1, 0, .1f), 1.7f, .62f); place(m, .98f);
 }

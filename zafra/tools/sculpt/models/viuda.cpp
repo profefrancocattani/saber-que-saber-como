@@ -75,8 +75,8 @@ Surf tul(float u, float v, float cre, float bo, bool adentro) {
 }
 struct Gesto {
   V3 raiz; float yaw = 0, lean = 8, side = 0, twist = 0, hPitch = 4, hRoll = 0, hYaw = 0, cintura = 43, talle = 13, ruedoZ = 5;
-  V3 haL{8, 15.5f, 37}, haR{8, -15.5f, 37}, diL{0.4f, 0.45f, -1}, diR{0.4f, -0.45f, -1}, paL{0.8f, -0.6f, 0}, paR{0.8f, 0.6f, 0}, poL{-0.6f, 1, -0.2f}, poR{-0.6f, -1, -0.2f};
-  float abre = 0.17f, curva = 0.35f, cara = 1, palma = 0, fase = 0, falda = 1, velo = 1, olaF = 1, olaV = 1; V3 colaF, colaV;  // colas: desvio del ruedo de la falda y del velo
+  V3 haL{8, 15.5f, 37}, haR{8, -15.5f, 37}, diL{0.4f, 0.45f, -1}, diR{0.4f, -0.45f, -1}, paL{0.93f, 0.32f, 0}, paR{0.8f, 0.6f, 0}, poL{-0.6f, 1, -0.2f}, poR{-0.6f, -1, -0.2f};
+  float abre = 0.24f, curva = 0.30f, cara = 1, palma = 0, fase = 0, falda = 1, velo = 1, olaF = 1, olaV = 1; V3 colaF, colaV;  // colas: desvio del ruedo de la falda y del velo
   bool cuerpo = true, brazos = true, tiras = false, suelto = false; V3 veloZ; float veloR = 17;  // veloZ: el velo se despega
 };
 }  // namespace
@@ -114,7 +114,7 @@ static void build(Model& m, const std::string& f, float) {
   int HU = m.mat(mBone(hex(0xf4e8cc), hex(0x9a8a78))), PEI = m.mat(mBone(hex(0xdcc8a4), hex(0x66564c)));
   Gesto g; char c0 = f[0]; int n = f.size() > 1 ? f[1] - '0' : 0;
   // ---------- poses ----------
-  if (c0 == 'w') { g.fase = n * PI / 2; float s = std::sin(g.fase), c = std::cos(g.fase); g.raiz = V3(0, 0, s * 1.1f); g.side = c * 2.5f; g.hRoll = -c * 3; g.haL += V3(s * 1.2f, c * 0.8f, c * 1.4f); g.haR += V3(-s * 1.2f, c * 0.8f, -c * 1.4f); g.colaF = V3(-3 - s * 1.2f, c * 2.0f, 0); g.colaV = V3(-3 + c * 1.5f, s * 2.4f, 0); g.curva = 0.35f + 0.1f * s; }
+  if (c0 == 'w') { g.fase = n * PI / 2; float s = std::sin(g.fase), c = std::cos(g.fase); g.raiz = V3(0, 0, s * 1.1f); g.side = c * 2.5f; g.hRoll = -c * 3; g.haL += V3(s * 1.2f, c * 0.8f, c * 1.4f); g.haR += V3(-s * 1.2f, c * 0.8f, -c * 1.4f); g.colaF = V3(-3 - s * 1.2f, c * 2.0f, 0); g.colaV = V3(-3 + c * 1.5f, s * 2.4f, 0); g.curva = 0.28f + 0.1f * s; }
   if (c0 == 'a' && n == 0) { g.raiz = V3(-1, 0, 2); g.lean = -7; g.hPitch = 12; g.haL = V3(4, 16, 74); g.haR = V3(4, -16, 74); g.diL = V3(0.1f, 0.38f, 1); g.diR = V3(0.1f, -0.38f, 1); g.paL = V3(1, -0.25f, 0.1f); g.paR = V3(1, 0.25f, 0.1f); g.poL = V3(-0.3f, 1, -0.6f); g.poR = V3(-0.3f, -1, -0.6f); g.abre = 0.26f; g.curva = 0.22f; g.palma = 1; g.cara = 1.2f; g.fase = 0.8f; g.colaF = V3(-2, 0, 0); g.colaV = V3(-4, 0, 0); g.velo = 1.12f; g.olaV = 1.4f; }
   if (c0 == 'a' && n == 1) { g.raiz = V3(3, 0, 0); g.lean = 22; g.side = 3; g.twist = -8; g.hPitch = -8; g.haL = V3(27, 9.5f, 57); g.haR = V3(25, -10, 49); g.diL = V3(0.45f, 0.35f, 1); g.diR = V3(0.5f, -0.5f, 0.85f); g.paL = V3(1, -0.05f, -0.35f); g.paR = V3(1, 0.05f, -0.35f); g.poL = V3(-0.2f, 1, -0.7f); g.poR = V3(-0.2f, -1, -0.7f); g.abre = 0.30f; g.curva = 0.15f; g.palma = 1.35f; g.cara = 1.25f; g.fase = 2.4f; g.colaF = V3(-8, 0, 0); g.colaV = V3(-10, 2, 0); g.olaF = 1.3f; g.olaV = 1.6f; }
   if (c0 == 's') { g.cuerpo = g.brazos = false; g.tiras = true; g.lean = 2; g.cara = 0.8f; g.fase = 1.5f; g.falda = 1.12f; g.velo = 1.12f; g.colaF = V3(0, 4, 0); g.colaV = V3(0, -5, 0); g.olaF = 1.6f; g.olaV = 1.8f; g.raiz = V3(0, 0, 1); }
@@ -126,13 +126,13 @@ static void build(Model& m, const std::string& f, float) {
   }
   if (c0 == 'd' && n >= 3) {  // queda el vestido vacio: monton de tela, manos sueltas, peineton y el velo que baja
     int k = n - 3; Monton mo; static const float HH[3] = {14, 9.2f, 6.8f}, RY[3] = {16, 19.5f, 21}, RX[3] = {12, 12.5f, 13}; mo.c = V3(-3, 0, 0); mo.h = HH[k]; mo.ry = RY[k]; mo.rx = RX[k]; mo.ph = 0.8f; mo.n = k ? 9 : 13; mo.am = k ? 0.30f : 0.22f; mo.des = k ? 0.22f : 0.05f;
-    int TE = m.mat([mo](const Ctx& c) { float r, a; mo.alto(c.w.x, c.w.y, r, a); Surf s = seda(V3(a * 9, 3, r * 18), mo.cresta(r, a) * 0.45f); s.col = s.col * (mo.h > 12 ? 0.40f : 0.62f); s.spec *= mo.h > 12 ? 0.3f : 0.7f; return s; });
+    int TE = m.mat([mo](const Ctx& c) { float r, a; mo.alto(c.w.x, c.w.y, r, a); Surf s = seda(V3(a * 9, 3, r * 18), mo.cresta(r, a) * 0.45f); s.col = s.col * (mo.h > 12 ? 0.55f : 0.62f); s.spec *= mo.h > 12 ? 0.55f : 0.7f; return s; });
     m.group(); m.use(TE); m.custom(V3(-3, 0, 3), 27, [mo](V3 q) { return mo.dist(q); });
     // jirones del ruedo alrededor
     m.group(); m.use(TE); for (int i = 0; i < 11; i++) { float a = -1.7f + i * 0.34f, l = 2.5f + 3 * hash1(i + 4); V3 b(std::cos(a) * mo.rx * 0.93f - 3, std::sin(a) * mo.ry * 0.95f, 0.5f), d(std::cos(a + 0.4f * (hash1(i) - 0.5f)), std::sin(a), 0); m.cone(b, b + d * l, 1.2f, 0.3f); }
-    // volado de encaje que asoma por la izquierda
-    { static const V3 FA[7] = {{3, -15.5f, 3.2f}, {7.5f, -11, 2.4f}, {9.8f, -5, 2.0f}, {10.3f, 1, 2.3f}, {9.6f, 7, 1.9f}, {7.0f, 12, 2.4f}, {2.5f, 15.5f, 3.0f}}; const V3* F = FA; int nf = k ? 0 : 6;
-      int VO = m.mat([](const Ctx& c) { Surf s; float e = encaje(c.l.z, 1.5f - c.l.y, 2.0f); if (c.l.y < -0.95f) e = 1; s.col = mix(ENC0, ENC1, e); s.spec = 0.08f; return s; }); m.group(); m.use(VO); for (int i = 0; i < nf; i++) { V3 a = F[i], b = F[i + 1], d = norm(b - a); M3 R; R.c = d; R.b = norm(V3(0, 0, 1) - d * d.z); R.a = cross(R.b, d); m.box((a + b) * 0.5f, V3(0.35f, 1.5f, len(b - a) * 0.5f + 0.4f), R, 0.2f).k(0.6f).disp(0.4f, [](V3 l) { return std::sin(l.z * 2.2f); }); } }
+    // ruedo de encaje vencido: festones irregulares al pie del monton
+    if (!k) { int VO = m.mat([](const Ctx& c) { Surf s; float e = std::fabs(std::sin(c.t * 7.5f)) > 0.45f ? 0.95f : 0.45f; s.col = mix(ENC0, ENC1, e); s.spec = 0.08f; return s; }); m.group(); m.use(VO); float a = -1.18f;
+      for (int i = 0; i < 8; i++) { float b = a + 0.22f + 0.16f * hash1(i * 5 + 2), z0 = 2.4f + 1.6f * hash1(i * 7 + 1), z1 = 2.4f + 1.6f * hash1(i * 7 + 8), c = (a + b) * 0.5f; V3 p(std::cos(a) * 12.8f - 3, std::sin(a) * 17, z0), q(std::cos(b) * 12.8f - 3, std::sin(b) * 17, z1), v(std::cos(c) * 15.0f - 3, std::sin(c) * 18.5f, -1.0f); m.bez(p, v, q, 0.62f, 0.62f); m.cone(p, V3(std::cos(a) * 11.0f - 3, std::sin(a) * 15.5f, z0 + 3.0f), 0.5f, 0.2f); a = b; } }
     if (k) { m.group(0.8f); m.use(TE); m.bez(V3(5.5f, -15, 0.8f), V3(12.5f, -4, 1.3f), V3(8.5f, 9, 0.8f), 1.5f, 1.2f); m.bez(V3(2, -18, 0.8f), V3(9, -11, 2.6f), V3(6, -2, 3.2f), 1.3f, 1.0f); }
     if (k == 0) { M3 R = rotX(-44) * rotY(30); m.group(1.5f); m.use(TE); m.ell(V3(-2, 4, 14), V3(3.2f, 4.8f, 6), R).bumpy(0.4f, 0.3f); m.ell(V3(-2, 4, 14) + R * V3(0, 4.6f, 3.5f), V3(2.6f, 3, 3.6f), R).k(1.5f); m.ell(V3(-2, 4, 14) + R * V3(0, -4.6f, 3.5f), V3(2.6f, 3, 3.6f), R).k(1.5f); }  // corpino vencido
     // manos de hueso: el dorso de una sobre la ladera, la otra en el piso con la palma hacia arriba
