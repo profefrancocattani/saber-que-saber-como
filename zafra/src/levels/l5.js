@@ -3,7 +3,7 @@
 NIVEL({
   id: 'l5', nombre: 'El sótano', lugar: 'Debajo del ingenio · 03:33', cielo: 'CIELO_ALBA', musica: 'l5',
   antes: [
-    'La escotilla estaba atrás del altar de la casa grande. La abriste con las llaves del administrador. Sale un aire tibio, con olor a melaza quemada.',
+    'Al fondo de la bodega del chalet, un túnel termina en un portón de hierro. La ficha de verdín lo abrió. Sale un aire tibio, con olor a melaza quemada.',
     'En la planilla de la zafra hay un renglón que se repite cada agosto: un nombre, un año y la palabra «entregado».',
     'Este año el renglón tiene cinco nombres anotados con lápiz: Rosa, Eusebio, Nicanor, Santos y el Chango Ibarra. Tu cuadrilla.',
     'Abajo suena una cadena.'],
@@ -32,11 +32,11 @@ NIVEL({
     M.base({ f: 0, c: 176, ft: 'TIERRA', ct: 'ROCA', w: 'ROCA', l: 128, ext: 'ROCA' });
 
     // =====================================================================
-    // 1. la escotilla y la nave de los nichos (z 96 a 0)
+    // 1. la entrada y la nave de los nichos (z 96 a 0)
     // =====================================================================
     const esco = M.sec('escotilla', [[640, 4192], [704, 4128], [896, 4128], [960, 4192], [960, 4352], [896, 4416], [704, 4416], [640, 4352]], { f: 96, c: 232, l: 150 });
     igual(esco, 'escotilla_l', M.ngon(752, 4272, 88, 8, 22.5), { l: 206 });
-    M.pared([640, 4192], [640, 4352], { tex: 'TABLAS' });
+    M.sec('entrada', rect(632, 4208, 8, 128), { f: 96, c: 224, w: 'PORTON', l: 230 }); // el portón por el que se entra desde la bodega del chalet
     M.sec('raices0', rect(960, 4208, 112, 128), { f: 96, c: 216, w: 'RAICES', l: 120 });
     M.escalera('baja', 1072, 4208, 'e', 2, { dz: -16, z0: 96, c: 208, w: 'RAICES', l: 120 });
     M.sec('raices1', [[1136, 4208], [1136, 4336], [1232, 4352], [1264, 4304], [1264, 3984], [1200, 3960], [1136, 4008], [1120, 4112]], { f: 64, c: 192, w: 'RAICES', l: 120 });
@@ -233,7 +233,7 @@ function poblar({ M, dif, pon, pt, POZO, G, FP, FG }) {
 
   M.inicio(720, 4272, 0);
 
-  // ---------- 1. escotilla y nave ----------
+  // ---------- 1. entrada y nave ----------
   pon('chapita', [[1010, 4272], [1060, 4272], [1200, 4240], [1200, 4150]]);
   M.cosa('guarapo', 720, 4176);
   M.alMorir('nave', [['abrir', 'rejas_n', 'queda'], ['mensaje', 'Se levantan las rejas del fondo de la nave', 3]]);
@@ -337,9 +337,9 @@ function poblar({ M, dif, pon, pt, POZO, G, FP, FG }) {
 
 // luces, objetos quietos y calcos
 function escena({ M, pon, pt, POZO, G, FP, FG }) {
-  // escotilla
+  // entrada
   pon('farol_pie', [[680, 4320]]); pon('barril', [[912, 4180], [890, 4160]]); M.cosa('atado', 700, 4380); M.cosa('sombrero', 850, 4370);
-  M.calco('d_cartel_sotano', 640, 4272, 0, { z: 72 }); M.calco('d_tiza_golondrina', 1264, 4150, 180); M.calco('d_tiza_nobajes', 1264, 4060, 180, { z: 60 });
+  M.calco('d_tiza_golondrina', 1264, 4150, 180); M.calco('d_tiza_nobajes', 1264, 4060, 180, { z: 60 });
   M.cosa('antorcha', 1240, 4000);
   // nave
   pon('candelabro', [[1580, 4048], [2010, 4048], [2262, 4048]]); pon('vela', [[2396, 4020], [2396, 4076], [2140, 4300], [1424, 3860], [2340, 3860]]); pon('huesos', [[1500, 4236], [1750, 3856], [2000, 3856], [2340, 4180]]); pon('sombrero', [[2210, 4304], [2150, 3860]]);
