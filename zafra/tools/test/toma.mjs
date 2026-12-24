@@ -1,0 +1,6 @@
+// capturas del nivel de prueba: node tools/test/toma.mjs salida.png "x,y,z,ang,pitch" ...
+import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('playwright'); import path from 'node:path'; import { RAIZ } from './base.mjs';
+const [sal, ...vs] = process.argv.slice(2); const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1200, height: 540 }, deviceScaleFactor: 1 }); pg.on('console', m => console.log('consola', m.text())); pg.on('pageerror', e => console.log('error', e.message));
+await pg.goto('file://' + path.join(RAIZ, 'build/prueba.html')); await pg.waitForFunction(() => window.__zafra && (window.__zafra.listo || window.__zafra.error), null, { timeout: 60000 }); console.log(await pg.evaluate(() => window.__zafra.error || JSON.stringify(window.__zafra.tiempos.map(x => Math.round(x)))));
+let i = 0; for (const v of vs) { const n = v.split(',').map(Number); const r = await pg.evaluate(n => { const c = document.getElementById('lienzo'); c.style.width = '1200px'; c.style.height = '540px'; const r = window.__zafra.toma(...n); r.png = c.toDataURL('image/png'); return r; }, n); const fs = await import('node:fs'); const f = sal.replace('.png', i++ + '.png'); fs.writeFileSync(f, Buffer.from(r.png.split(',')[1], 'base64')); delete r.png; console.log(f, JSON.stringify(r)); }
+await b.close();
