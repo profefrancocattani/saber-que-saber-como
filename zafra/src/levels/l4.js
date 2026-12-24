@@ -11,7 +11,7 @@ NIVEL({
     'En la cuadrilla se decía que el patrón anota a los entregados en una planilla y que la guarda en su despacho, bajo llave.',
     'Desde el salón llega un vals. La señora de la casa murió en 1919 y todavía baja a bailar.',
   ],
-  vistas: [[2464, 560, 96, 1.36, 0.10, 0.14], [2300, 2620, 190, 1.13, -0.10, 0.18]],
+  vistas: [[2520, 640, 104, 1.52, 0.10, 0.12], [2400, 2760, 236, 1.15, -0.10, 0.16]],
   crear(M, dif) {
     // ================= herramientas de dibujo =================
     const R = (x, y, w, h) => M.rect(x, y, w, h), ALTA = 128;
@@ -97,10 +97,10 @@ NIVEL({
     // ================= 3. biblioteca y pasaje oculto =================
     const BIB = { ...INT, c: 256, ct: 'TECHO_V', w: 'BIBLIOTECA', l: 108 };
     M.sec('biblioteca', R(1216, 1696, 992, 576), BIB);
-    M.sec('lectura', R(1696, 1760, 160, 448), { ...BIB, ft: 'ALFOMBRA', l: 146 });
+    M.sec('lectura', R(1824, 1760, 224, 448), { ...BIB, ft: 'ALFOMBRA', l: 146 });
     // estantes sueltos: se salta de uno a otro. Rincón 2: el último
     const estante = (id, x, y, h, o = {}) => M.sec(id, R(x, y, 64, h), { ...BIB, f: 96, ft: 'TABLON', wl: 'BIBLIOTECA', l: 128, ...o });
-    estante('estante', 1408, 1888, 256); estante('estante', 1632, 1824, 256); estante('ultimo', 1856, 1888, 256, { secreto: true, l: 156 });
+    estante('estante', 1408, 1888, 256); estante('estante', 1568, 1824, 256); estante('ultimo', 1728, 1888, 256, { secreto: true, l: 156 });
     M.sec('banqueta', R(1344, 1952, 64, 96), { ...BIB, f: 48, ft: 'TABLON', wl: 'MADERA', l: 130 });
     hogar(1712, 2272, 128, 24, 0, BIB);
     for (const x of [1504, 1984]) ventanaS(x, 1664, 128, 64, 112);
@@ -140,7 +140,8 @@ NIVEL({
     M.escalera('ec', 4000, 2048, 's', 7, { ...COM, ancho: 160, ft: 'ESCALON_M', wl: 'ESCALON_M', l: 130 });
     M.sec('rellano', R(4000, 1696, 160, 128), { ...COM, f: ALTA, l: 150 });
     M.puente('entrepiso', [[3168, 2272], [3296, 2272], [3296, 1696], [4000, 1696], [4000, 2432], [3168, 2432]], piso1);
-    baranda(3296, 1696, 3296, 2272); baranda(3168, 2272, 3296, 2272); baranda(4000, 1824, 4000, 2432);
+    baranda(3296, 1696, 3296, 2272); baranda(3168, 2272, 3296, 2272); baranda(4000, 2048, 4000, 2432);
+    for (let i = 0; i < 7; i++) baranda(4000, 2016 - i * 32, 4000, 2048 - i * 32, ALTA - 16 * (i + 1)); // la altura se mide desde cada escalón
     for (const [x, y] of [[3264, 1920], [3264, 2240], [4000, 2208]]) M.hueco(R(x, y, 32, 32));
     M.puente('billar', R(3568, 1984, 192, 96), { alto: ALTA + 40, grosor: 40, ft: 'ALFOMBRA', ct: 'MADERA', tex: 'MADERA' });
     vano('p_ventanal', 3584, 1664, 128, 32, { f: ALTA, tex: 'PUERTA_H' }, { l: 170 });
@@ -182,6 +183,8 @@ NIVEL({
     M.sec('salon', R(2048, 2528, 1280, 1088), SAL);
     M.sec('ronda', M.ngon(2688, 3136, 400, 16, 11.25), { ...SAL, l: 150 });
     M.sec('pista', M.ngon(2688, 3136, 336, 16, 11.25), { ...SAL, f: -16, wl: 'LOSA', l: 176 });
+    // sillones contra la pista: cobertura de media altura para los dos bandos
+    for (const x of [2344, 2904]) for (const y of [2832, 3400]) M.sec('sillon', R(x, y, 128, 40), { ...SAL, f: 48, ft: 'ALFOMBRA', wl: 'MADERA', l: 150 });
     M.sec('grada', R(2560, 3584, 256, 32), { ...SAL, f: 24, wl: 'ESCALON_M' });
     M.sec('tarima', R(2400, 3616, 576, 192), { ...SAL, f: 48, c: 320, ft: 'TABLON', w: 'VENTANA_C', wl: 'MADERA', l: 168 });
     for (const x of [2048, 3168]) M.escalera('es', x, 3264, 'n', 7, { ...SAL, ancho: 160, z0: ALTA, dz: -16, ft: 'ALFOMBRA', wl: 'ESCALON_M', l: 138 });
@@ -212,12 +215,12 @@ NIVEL({
     M.sec('caja_fuerte', R(3520, 3680, 160, 96), { ...DES, c: 240, w: 'HIERRO', ft: 'CHAPA_P', l: 120, secreto: true });
 
     // ================= 10. bodega, túnel y salida =================
-    const BOD = { f: -176, c: 32, ft: 'LAJA', ct: 'TECHO_H', w: 'PIEDRA', wl: 'PIEDRA', l: 100 };
+    const BOD = { f: -176, c: 32, ft: 'LAJA', ct: 'TECHO_H', w: 'PIEDRA', wl: 'PIEDRA', l: 128 };
     M.sec('antebodega', R(4192, 2784, 128, 192), { ...BOD, f: 0, c: 144, w: 'LADRILLO', l: 130 });
     M.escalera('eb', 4192, 2976, 'n', 7, { ...BOD, c: 96, ancho: 128, z0: 0, dz: -16, ft: 'ESCALON_P', w: 'LADRILLO', l: 112 });
-    M.sec('altillo', R(4096, 3200, 928, 192), { ...BOD, f: -112, ft: 'TABLON', l: 124 });
+    M.sec('altillo', R(4096, 3200, 928, 192), { ...BOD, f: -112, ft: 'TABLON', l: 146 });
     M.sec('bodega', [[4096, 3392], [5024, 3392], [5024, 4064], [4896, 4192], [4096, 4192]], BOD);
-    M.sec('bodega_l', M.ngon(4544, 3808, 160, 12), { ...BOD, l: 150 });
+    M.sec('bodega_l', M.ngon(4544, 3808, 160, 12), { ...BOD, l: 184 });
     for (const x of [4096, 4896]) M.escalera('ea', x, 3392, 'n', 3, { ...BOD, ancho: 128, z0: -112, dz: -16, ft: 'ESCALON_P', l: 116 });
     baranda(4224, 3392, 4896, 3392, 64);
     // cubas de roble. Rincón 4: la del fondo está vacía y tiene una boca del lado del este
@@ -229,6 +232,7 @@ NIVEL({
     M.sec('tunel', [[4064, 3968], [4064, 4096], [3584, 4096], [3584, 4320], [3456, 4320], [3456, 3968]], TUN);
     M.sec('tunel_l', R(3456, 3968, 128, 128), { ...TUN, l: 150 });
     M.sec('boca', R(3328, 4320, 384, 192), { ...TUN, c: -24, l: 170 });
+    nicho(3456, 4512, 128, 8, { ...TUN, c: -48, w: 'PORTON', l: 236 }); // el portón del sótano, al fondo y con luz
 
     poblar(M, dif);
   },
@@ -252,14 +256,14 @@ function poblar(M, dif) {
   C('viuda', 2688, 3712, 270, { grupo: 'viuda', aparece: true });
   // salida
   M.zona(R(3360, 4384, 320, 112), { accion: [['salir']] });
-  varios('fogon', [[2912, 1790], [1560, 2520], [4080, 2580], [3488, 3584]]);
+  varios('fogon', [[2768, 1610], [1560, 2520], [4080, 2580], [3480, 3240]]);
 
   // ---- enemigos: lista de [x, y, ángulo, dificultad mínima, z] ----
   const E = (t, l, p = {}) => l.forEach(([x, y, a, min = 0, z]) => C(t, x, y, a, { ...(min ? { min } : {}), ...(z ? { z } : {}), ...p }));
   // jardín: perros en el rosedal, luces en el palmar, tiradores en las terrazas
   E('perro', [[3552, 880, 200], [3456, 656, 200, 1], [4460, 780, 200], [2400, 1344, 270, 2]], { emboscada: true });
   E('luzmala', [[1200, 940, 330], [1120, 640, 20], [1560, 440, 60, 1], [1700, 980, 0, 2], [960, 1408, 0, 3]], { emboscada: true });
-  E('capataz', [[2240, 1590, 300, 0, ALTA], [3100, 1590, 240, 1, ALTA], [4000, 1590, 220, 2, ALTA], [1408, 1590, 300, 3, ALTA]]); E('peon', [[4500, 1080, 180, 1]]);
+  E('capataz', [[2240, 1590, 300, 0, ALTA], [3100, 1590, 240, 2, ALTA], [4000, 1590, 220, 2, ALTA], [1408, 1590, 300, 3, ALTA]]); E('peon', [[4500, 1080, 180, 1]]);
   // la guardia del portal: cuando cae, la puerta principal queda abierta
   const guardia = { grupo: 'guardia' };
   E('capataz', [[2688, 1590, 270]], guardia); E('peon', [[2624, 1360, 270], [2776, 1400, 270, 1]], guardia);
@@ -267,45 +271,45 @@ function poblar(M, dif) {
   // puertas adentro, cada cuarto espera a verte: el ruido del hall no levanta toda la casa
   const quietos = { emboscada: true };
   // hall
-  E('capataz', [[2560, 2352, 270, 0, ALTA], [2816, 2352, 270, 2, ALTA], [3056, 2352, 230, 3, ALTA]]);
-  E('peon', [[2448, 2000, 270], [2928, 2000, 270], [2624, 2350, 270, 2]]); E('mayordomo', [[2752, 2130, 270, 1]]);
+  E('capataz', [[2560, 2352, 270, 0, ALTA], [2816, 2352, 270, 2, ALTA], [3056, 2352, 230, 3, ALTA]], quietos);
+  E('peon', [[2448, 2000, 270], [2928, 2000, 270], [2624, 2350, 270, 2]], quietos); E('mayordomo', [[2820, 2390, 270, 1]], quietos);
   // biblioteca y pasaje
-  E('peon', [[1984, 2200, 270], [1540, 2200, 340], [1290, 1810, 0, 1]], quietos); E('capataz', [[1760, 2200, 290, 2]], quietos); E('luzmala', [[1120, 2700, 270, 1]], quietos); E('quemado', [[1300, 2210, 0, 3]], quietos);
+  E('peon', [[1984, 2200, 270], [1540, 2200, 340], [1290, 1810, 0, 1]], quietos); E('capataz', [[1760, 2200, 290, 1]], quietos); E('luzmala', [[1120, 2700, 270, 1]], quietos); E('quemado', [[1300, 2210, 0, 3]], quietos);
   // dormitorios
   E('capataz', [[1290, 2368, 0]], quietos); E('peon', [[1720, 2720, 270], [1560, 2368, 0, 2]], quietos); E('quemado', [[1420, 2700, 270, 1]], quietos); E('mayordomo', [[1840, 3400, 220, 1]], quietos); E('capataz', [[1290, 3400, 320, 3]], quietos);
   M.zona(R(1408, 3104, 352, 480), { si: 'ficha:hueso', accion: [['sonido', 'puerta_abre'], ['mensaje', 'Pasos en el corredor.', 3], ['despertar', 'amb_h']] });
   E('capataz', [[1420, 2580, 90]], { grupo: 'amb_h', aparece: true }); E('peon', [[1290, 2970, 60, 1]], { grupo: 'amb_h', aparece: true }); E('quemado', [[1720, 2540, 90]], { grupo: 'amb_h', aparece: true }); E('mayordomo', [[1500, 2368, 0, 3]], { grupo: 'amb_h', aparece: true }); E('peon', [[1860, 2980, 120, 3]], { grupo: 'amb_h', aparece: true });
   // comedor y cocina
   E('peon', [[3420, 1810, 180], [3620, 2140, 200], [3930, 2290, 200, 1], [3210, 2210, 270, 3]], { grupo: 'mesa' });
-  M.alMorir('mesa', [['abrir', 'p_cocina', 'queda'], ['mensaje', 'Se destraba la puerta de la cocina.', 4]]); E('capataz', [[3600, 2350, 210, 0, ALTA], [3860, 1790, 200, 2, ALTA]]); E('mayordomo', [[3936, 1900, 180, 3]]);
-  E('quemado', [[3580, 2820, 20], [3640, 2540, 0]], quietos); E('peon', [[3960, 2880, 270, 2]], quietos);
+  M.alMorir('mesa', [['abrir', 'p_cocina', 'queda'], ['mensaje', 'Se destraba la puerta de la cocina.', 4]]); E('capataz', [[3600, 2350, 210, 0, ALTA], [3860, 1790, 200, 1, ALTA]]); E('mayordomo', [[3936, 1900, 180, 3]]);
+  E('quemado', [[3580, 2820, 20], [3640, 2540, 0, 1]], quietos); E('peon', [[3960, 2880, 270, 2]], quietos);
   // patio e invernadero
   E('perro', [[4860, 2590, 180], [4740, 2690, 180, 2], [4480, 2490, 180, 3]], quietos);
-  E('almamula', [[4592, 1880, 90]], quietos); E('luzmala', [[4290, 1730, 60], [4890, 1800, 160, 1], [4890, 1730, 120, 3]], quietos); E('peon', [[4290, 2040, 90, 3]], quietos);
+  E('almamula', [[4592, 1880, 90]], quietos); E('luzmala', [[4290, 1730, 60], [4890, 1730, 120, 3]], quietos); E('peon', [[4290, 2040, 90, 3]], quietos);
   M.zona(R(4448, 1664, 288, 224), { si: 'ficha:cobre', accion: [['sonido', 'perro_ve'], ['mensaje', 'Ladridos en el jardín.', 3], ['despertar', 'amb_c']] });
   E('perro', [[4320, 1380, 60], [4600, 1260, 90, 3], [4820, 1340, 110, 2]], { grupo: 'amb_c', aparece: true }); E('capataz', [[3960, 1590, 340, 1, ALTA]], { grupo: 'amb_c', aparece: true });
   // el baile: una pareja que gira y, después, la corte de La Viuda
   E('peon', [[2650, 3136, 0], [2728, 3136, 180, 1]]);
   E('viuda', [[2540, 3700, 280, 3]], { grupo: 'viuda', aparece: true });
   const corte = { grupo: 'corte', aparece: true };
-  E('peon', [[2110, 3550, 330], [3266, 3550, 210, 1]], corte); E('capataz', [[3248, 2900, 200, 1, ALTA], [2128, 2900, 340, 2, ALTA]], corte); E('quemado', [[2920, 3690, 230, 2]], corte);
+  E('peon', [[2110, 3550, 330], [3266, 3550, 210, 2]], corte); E('capataz', [[3248, 2900, 200, 2, ALTA], [2128, 2900, 340, 3, ALTA]], corte); E('quemado', [[2920, 3690, 230, 2]], corte);
   // con la ficha de verdín en la mano, la casa se da por enterada
   M.zona(R(3552, 3200, 352, 320), { si: 'ficha:verdin', accion: [['mensaje', 'Abajo se mueven muebles.', 3], ['despertar', 'amb_v']] });
   const casa = { grupo: 'amb_v', aparece: true };
   E('mayordomo', [[3620, 2560, 60]], casa); E('capataz', [[3248, 2760, 90, 0, ALTA], [3960, 2880, 180, 1]], casa); E('peon', [[2900, 2900, 40]], casa); E('perro', [[2500, 3300, 0, 2]], casa); E('quemado', [[3500, 2500, 60, 3]], casa);
   // bodega y túnel
   E('perro', [[4544, 3860, 90], [4240, 4110, 60]]); E('peon', [[4560, 3540, 90], [4930, 3800, 120]]); E('capataz', [[4550, 4140, 90]]); E('mayordomo', [[4170, 3860, 60, 1]]); E('quemado', [[4920, 4050, 120, 2]]);
-  E('peon', [[3520, 4030, 0]]);
+  E('peon', [[3520, 4030, 0]]); E('luzmala', [[2080, 1800, 0, 1]], quietos);
 
   // ---- botín ----
-  varios('vale', [[2688, 864], [1888, 2016], [1248, 2784], [3560, 3730], [4736, 3968]]); C('vale', 2420, 1580, 0, { z: ALTA });
-  C('peto', 5060, 2560); C('locro', 5060, 2620); C('guardamonte', 2688, 3660); C('guardamonte', 3440, 2790); C('peto', 3640, 3730); C('guardamonte', 1300, 1580, 0, { z: ALTA }); C('metralla', 700, 380); C('mate', 750, 260); C('melaza', 4736, 3930); C('poncho', 1830, 2510);
-  varios('chapita', [[1350, 780], [1400, 780], [1824, 480], [960, 1370], [2300, 1720], [3080, 1720], [3700, 3240], [3800, 3240], [1300, 3000], [4900, 2700]]);
+  varios('vale', [[2688, 864], [1760, 2016], [1248, 2784], [3560, 3730], [4736, 3968]]); C('vale', 2420, 1580, 0, { z: ALTA });
+  C('peto', 5060, 2560); C('locro', 5060, 2620); C('guardamonte', 2688, 3660); C('guardamonte', 2688, 2200); C('guardamonte', 4256, 2850); C('guardamonte', 1584, 3180); C('peto', 3640, 3730); C('guardamonte', 1300, 1580, 0, { z: ALTA }); C('metralla', 700, 380); C('mate', 750, 260); C('melaza', 4736, 3930); C('poncho', 1830, 2510);
+  varios('chapita', [[1350, 780], [1400, 780], [1824, 480], [960, 1370], [2300, 1720], [3080, 1720], [3700, 3240], [3800, 3240], [1300, 3000], [4900, 2700], [1600, 1940]]);
   varios('locro', [[2560, 3680], [2816, 3680], [1900, 2368], [960, 1430], [1250, 2230], [4060, 2300], [3720, 2690], [4850, 3300], [1840, 2700]]);
-  C('guarapo', 2270, 2400, 0, { z: ALTA }); C('locro', 3106, 2400, 0, { z: ALTA }); varios('guarapo', [[1830, 560], [3552, 752], [3580, 752], [2290, 1880], [3790, 2690], [4400, 1880], [4784, 2200], [3480, 3300], [3480, 3340], [4900, 2500], [2740, 3750], [2640, 3750], [4290, 2900]]);
+  C('guarapo', 2270, 2400, 0, { z: ALTA }); C('locro', 3106, 2400, 0, { z: ALTA }); varios('guarapo', [[3100, 3560], [3100, 3590], [1830, 560], [3552, 752], [2270, 3590], [2290, 1880], [3790, 2690], [4400, 1880], [2270, 3560], [3590, 3300], [3590, 3340], [4900, 2500], [2740, 3750], [2640, 3750], [4290, 2900]]);
   varios('tableta', [[2600, 700], [2776, 700], [2688, 600], [1296, 3540 - 80], [4160, 3300], [4200, 3300], [4240, 3300]]);
-  varios('balas', [[2480, 1560], [4500, 780], [3080, 1880], [1440, 2060], [3230, 2190], [4240, 2700], [3970, 3120], [4400, 3300]]); varios('balas_c', [[2600, 3740]]);
-  varios('metralla', [[2640, 3780], [3552, 620], [1660, 1960], [4130, 2390], [4400, 2200], [4700, 3300]]);
+  varios('balas', [[2480, 1560], [4500, 780], [3080, 1880], [1680, 1740], [3230, 2190], [4240, 2700], [3940, 3180], [4400, 3300]]); varios('balas_c', [[2600, 3740]]);
+  varios('metralla', [[2640, 3780], [3552, 620], [1560, 2230], [4130, 2390], [4400, 2200], [4700, 3300]]);
   varios('remaches', [[2900, 2380], [1300, 2500], [3270, 3540], [2736, 3770]]); C('remaches_c', 3990, 2920); C('remaches', 3400, 1740, 0, { z: ALTA });
   varios('melaza', [[1850, 3260], [4784, 1900], [3480, 3120]]); varios('centella', [[1120, 2160], [1120, 2920], [2780, 3700], [4290, 2340]]);
 
@@ -318,7 +322,7 @@ function poblar(M, dif) {
   // hall y biblioteca
   varios('candelabro', [[2420, 2030], [2956, 2030], [2580, 2400], [2796, 2400]]); C('reloj', 2270, 1990, 0); varios('maceta', [[2270, 1910], [3106, 1910], [2560, 1720], [2816, 1720]]);
   varios('farol_colg', [[2688, 2340], [1776, 1980], [1300, 1840], [2060, 1900], [3480, 2016], [3808, 2016], [3790, 2700], [3520, 2850], [2128, 3000], [3248, 3000], [2400, 2600], [2976, 2600], [1400, 2368], [2000, 2368], [1400, 2640], [1500, 3000], [4256, 2860], [4300, 3290], [4820, 3290], [4544, 3808], [3520, 4032], [3520, 4400]]);
-  C('escritorio', 1290, 2110, 0); varios('silla', [[1340, 1800], [1760, 1800], [1790, 2160]]); varios('vela', [[1888, 1910], [1440, 1910], [1664, 1850], [1070, 2060], [1070, 2500], [1170, 2820], [1070, 3000]]);
+  C('escritorio', 1290, 2110, 0); varios('silla', [[1340, 1800], [1760, 1800], [1790, 2160]]); varios('vela', [[1760, 1910], [1440, 1910], [1600, 1850], [1070, 2060], [1070, 2500], [1170, 2820], [1070, 3000]]);
   // comedor, cocina y patio
   varios('candelabro', [[3456, 2016], [3840, 2016], [3200, 1720], [4130, 2100]]); varios('silla', [[3440, 1920], [3540, 1920], [3740, 1920], [3840, 1920], [3440, 2110], [3540, 2110], [3740, 2110], [3840, 2110]]); C('reloj', 3200, 2400, 0);
   varios('barril', [[3450, 2490], [3490, 2490], [4130, 2700], [4130, 2740], [4230, 2730], [4930, 2460], [4210, 2800]]); varios('bolsas', [[3850, 2500], [3900, 2500], [3450, 2950]]); varios('atado', [[4700, 2460], [4740, 2460], [5080, 2520], [5080, 2660]]); C('carro', 4800, 2470); C('antorcha', 4210, 2590); C('antorcha', 4940, 2720); C('tambor', 4420, 2720);
@@ -329,16 +333,16 @@ function poblar(M, dif) {
   varios('candelabro', [[1480, 3240], [1688, 3240], [1900, 2850], [1240, 3460]]); varios('silla', [[1300, 2600], [1380, 2600], [1700, 2860], [1330, 3120]]); C('reloj', 1240, 3160, 0); C('escritorio', 1560, 2800, 180); C('maceta', 1240, 2330); C('maceta', 2180, 2330);
   // salón, despacho y bodega
   varios('candelabro', [[2240, 3040], [3136, 3040], [2420, 3640], [2956, 3640], [2090, 3590], [3286, 3590], [2600, 2560], [2780, 2560]]); varios('silla', [[2090, 2900], [2090, 2960], [3290, 2700], [3290, 2760], [2470, 3760], [2530, 3770], [2860, 3770], [2920, 3760]]); C('reloj', 2690, 3785, 270);
-  C('escritorio', 3744, 3500, 270); C('silla', 3744, 3580, 270); varios('candelabro', [[3600, 3220], [3880, 3220], [3700, 3620]]); C('maceta', 3450, 3220); varios('vela', [[3530, 3700], [3670, 3760], [4736, 4010]]);
+  C('escritorio', 3744, 3500, 270); C('silla', 3744, 3580, 270); varios('candelabro', [[3600, 3220], [3880, 3220], [3700, 3620]]); C('maceta', 3460, 3610); varios('vela', [[3530, 3700], [3670, 3760], [4736, 4010]]);
   varios('barril', [[4120, 3230], [4160, 3230], [4990, 3230], [4990, 3270], [4130, 4150], [4170, 4150], [4210, 4150], [4990, 3900], [4990, 3940], [4800, 4150]]); varios('tambor', [[4544, 3420], [4440, 3830], [4900, 4000]]); varios('antorcha', [[4110, 3940], [4110, 4124], [4544, 4176], [5010, 3620]]); varios('cadena', [[3600, 4030], [3520, 4200]]); varios('antorcha', [[3350, 4340], [3690, 4340]]);
 
-  // ---- calcos ----
+  // ---- calcos (z se mide desde el piso de cada cuarto) ----
   M.calco('d_cartel_administracion', 2560, 1664, 270, { z: 110 }); M.calco('d_tiza_golondrina', 2560, 120, 0, { z: 56 }); M.calco('d_tiza_flecha', 832, 300, 0, { z: 50 });
   for (const [x, y, a] of [[2400, 1696, 90], [2976, 1696, 90], [3136, 1960, 180], [2240, 1960, 0]]) M.calco('d_retrato', x, y, a, { z: 80 });
-  M.calco('d_retrato', 1300, 2304, 90, { z: ALTA + 60 }); M.calco('d_retrato', 1900, 2304, 90, { z: ALTA + 60 }); M.calco('d_retrato', 1216, 3300, 0, { z: ALTA + 60 });
-  M.calco('d_planilla', 3728, 3648, 270, { z: ALTA + 54, esc: 1.5 }); M.calco('d_planilla', 3808, 3648, 270, { z: ALTA + 54, esc: 1.5 }); M.calco('d_retrato', 3440, 3648, 270, { z: ALTA + 70, esc: 1.4 }); M.calco('d_almanaque', 4032, 3400, 180, { z: ALTA + 56 }); M.calco('d_zarpazo0', 3520, 3648, 270, { z: ALTA + 40 });
-  M.calco('d_almanaque', 3900, 2464, 90, { z: 60 }); M.calco('d_zarpazo1', 4960, 2540, 180, { z: 40 }); M.calco('d_tiza_nobajes', 4192, 2900, 0, { z: 60 }); M.calco('d_tiza_diez', 4064, 4192 - 60, 180, { z: -120 });
-  M.calco('d_cartel_sotano', 4096, 3900, 0, { z: -80 }); M.calco('d_flecha_izq', 4096, 3840, 0, { z: -80 }); M.calco('d_cartel_sotano', 3520, 4512, 270, { z: -90, esc: 1.3 }); M.calco('d_tiza_poraca', 1056, 2300, 0, { z: 90 });
+  M.calco('d_retrato', 1300, 2304, 90, { z: 60 }); M.calco('d_retrato', 1900, 2304, 90, { z: 60 }); M.calco('d_retrato', 1216, 3300, 0, { z: 60 });
+  M.calco('d_planilla', 3728, 3648, 270, { z: 54, esc: 1.5 }); M.calco('d_planilla', 3808, 3648, 270, { z: 54, esc: 1.5 }); M.calco('d_retrato', 3440, 3648, 270, { z: 70, esc: 1.4 }); M.calco('d_almanaque', 4032, 3400, 180, { z: 56 }); M.calco('d_zarpazo0', 3520, 3648, 270, { z: 40 });
+  M.calco('d_almanaque', 3900, 2464, 90, { z: 60 }); M.calco('d_zarpazo1', 4960, 2540, 180, { z: 40 }); M.calco('d_tiza_nobajes', 4192, 2900, 0, { z: 60 }); M.calco('d_tiza_diez', 4064, 4192 - 60, 180, { z: 56 });
+  M.calco('d_cartel_sotano', 4096, 3900, 0, { z: 90 }); M.calco('d_flecha_izq', 4096, 3840, 0, { z: 90 }); M.calco('d_cartel_sotano', 3400, 4512, 270, { z: 76 }); M.calco('d_cartel_sotano', 3640, 4512, 270, { z: 76 }); M.calco('d_tiza_poraca', 1056, 2300, 0, { z: 90 });
   M.mancha('d_charco0', 4592, 2300); M.mancha('d_mancha1', 2300, 3400); M.mancha('d_mancha0', 4300, 3560); M.mancha('d_mancha2', 3850, 2850); M.mancha('d_charco1', 1500, 2700);
   M.sonido('grillos', 1376, 800, 0.9); M.sonido('grillos', 3552, 760, 0.7); M.sonido('viento', 2688, 1500, 0.6); M.sonido('fuego', 3440, 2640, 0.8); M.sonido('cadena', 3520, 4200, 0.9);
 }
