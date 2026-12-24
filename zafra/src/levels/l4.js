@@ -261,9 +261,9 @@ function poblar(M, dif) {
   // ---- enemigos: lista de [x, y, ángulo, dificultad mínima, z] ----
   const E = (t, l, p = {}) => l.forEach(([x, y, a, min = 0, z]) => C(t, x, y, a, { ...(min ? { min } : {}), ...(z ? { z } : {}), ...p }));
   // jardín: perros en el rosedal, luces en el palmar, tiradores en las terrazas
-  E('perro', [[3552, 880, 200], [3456, 656, 200, 1], [4460, 780, 200], [2400, 1344, 270, 2]], { emboscada: true });
-  E('luzmala', [[1200, 940, 330], [1120, 640, 20], [1560, 440, 60, 1], [1700, 980, 0, 2], [960, 1408, 0, 3]], { emboscada: true });
-  E('capataz', [[2240, 1590, 300, 0, ALTA], [3100, 1590, 240, 2, ALTA], [4000, 1590, 220, 2, ALTA], [1408, 1590, 300, 3, ALTA]]); E('peon', [[4500, 1080, 180, 1]]);
+  E('perro', [[3552, 880, 200], [3456, 656, 200, 1], [4460, 780, 200], [2400, 1344, 270, 3]], { emboscada: true });
+  E('luzmala', [[1200, 940, 330], [1120, 640, 20], [1560, 440, 60, 1], [1700, 980, 0, 3], [960, 1408, 0, 3]], { emboscada: true });
+  E('capataz', [[2240, 1590, 300, 0, ALTA], [3100, 1590, 240, 3, ALTA], [4000, 1590, 220, 3, ALTA], [1408, 1590, 300, 3, ALTA]]); E('peon', [[4500, 1080, 180, 1]]);
   // la guardia del portal: cuando cae, la puerta principal queda abierta
   const guardia = { grupo: 'guardia' };
   E('capataz', [[2688, 1590, 270]], guardia); E('peon', [[2624, 1360, 270], [2776, 1400, 270, 1]], guardia);
