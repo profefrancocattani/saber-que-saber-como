@@ -71,6 +71,7 @@ NIVEL({
     M.sec('portal', R(2496, 1472, 384, 192), { ...FRE, f: 16, muro: 416, ft: 'BALDOSA', wl: 'ESCALON_P', l: 214 });
     for (const x of [1216, 1472, 1728, 1984, 2240, 2880, 3136, 3392, 3648, 3904, 4128]) M.sec('pilar', R(x, 1472, 32, 32), { ...JAR, f: ALTA, ft: 'LOSA', wl: 'REVOQUE', l: 160 });
     M.escalera('ext', 992, 1536, 'e', 7, { ...FRE, ancho: 128, z0: 0, ft: 'ESCALON_P', muro: 176, l: 130 });
+    M.escalera('exe', 4384, 1504, 'o', 7, { ...FRE, ancho: 128, z0: 0, ft: 'ESCALON_P', muro: 176, l: 130 });
     const terraza = { alto: ALTA, grosor: 16, ft: 'BALDOSA', ct: 'TECHO_V', tex: 'LOSA' };
     M.puente('terrazaO', R(1216, 1504, 1248, 160), terraza); M.puente('terrazaE', R(2912, 1504, 1248, 160), terraza);
     baranda(1216, 1504, 2464, 1504, 112); baranda(2464, 1504, 2464, 1664, 112); baranda(2912, 1504, 4160, 1504, 112); baranda(2912, 1504, 2912, 1664, 112);
@@ -142,7 +143,7 @@ NIVEL({
     baranda(3296, 1696, 3296, 2272); baranda(3168, 2272, 3296, 2272); baranda(4000, 1824, 4000, 2432);
     for (const [x, y] of [[3264, 1920], [3264, 2240], [4000, 2208]]) M.hueco(R(x, y, 32, 32));
     M.puente('billar', R(3568, 1984, 192, 96), { alto: ALTA + 40, grosor: 40, ft: 'ALFOMBRA', ct: 'MADERA', tex: 'MADERA' });
-    M.sec('ventanal', R(3584, 1664, 128, 32), { ...INT, f: ALTA, c: 256, l: 170 });
+    vano('p_ventanal', 3584, 1664, 128, 32, { f: ALTA, tex: 'PUERTA_H' }, { l: 170 });
     ventanaS(3328, 1664, 128, 48, 112); ventanaS(3776, 1664, 128, 48, 112);
 
     // ================= 6. cocina y patio de servicio =================
@@ -258,10 +259,10 @@ function poblar(M, dif) {
   // jardín: perros en el rosedal, luces en el palmar, tiradores en las terrazas
   E('perro', [[3552, 880, 200], [3456, 656, 200, 1], [4460, 780, 200], [2400, 1344, 270, 2]]);
   E('luzmala', [[1376, 1060, 330], [1120, 680, 20, 1], [1560, 500, 60], [1700, 980, 0, 2], [960, 1408, 0, 3]], { emboscada: true });
-  E('capataz', [[4000, 1590, 220, 2, ALTA], [1408, 1590, 300, 3, ALTA]]); E('peon', [[4500, 1080, 180, 1]]);
+  E('capataz', [[2240, 1590, 300, 0, ALTA], [3100, 1590, 240, 1, ALTA], [4000, 1590, 220, 2, ALTA], [1408, 1590, 300, 3, ALTA]]); E('peon', [[4500, 1080, 180, 1]]);
   // la guardia del portal: cuando cae, la puerta principal queda abierta
   const guardia = { grupo: 'guardia' };
-  E('capataz', [[2240, 1590, 300, 0, ALTA], [3100, 1590, 240, 0, ALTA]], guardia); E('peon', [[2624, 1360, 270], [2776, 1400, 270, 1]], guardia);
+  E('capataz', [[2688, 1590, 270]], guardia); E('peon', [[2624, 1360, 270], [2776, 1400, 270, 1]], guardia);
   M.alMorir('guardia', [['abrir', 'p_frente', 'queda'], ['mensaje', 'Cayó la guardia. La puerta principal cede.', 4]]);
   // hall
   E('capataz', [[2560, 2352, 270, 0, ALTA], [2816, 2352, 270, 2, ALTA], [3056, 2352, 230, 3, ALTA]]);
@@ -274,13 +275,13 @@ function poblar(M, dif) {
   E('capataz', [[1420, 2580, 90]], { grupo: 'amb_h', aparece: true }); E('peon', [[1290, 2970, 60, 1]], { grupo: 'amb_h', aparece: true }); E('quemado', [[1720, 2540, 90]], { grupo: 'amb_h', aparece: true }); E('mayordomo', [[1500, 2368, 0, 3]], { grupo: 'amb_h', aparece: true }); E('peon', [[1860, 2980, 120, 3]], { grupo: 'amb_h', aparece: true });
   // comedor y cocina
   E('peon', [[3420, 1810, 180], [3620, 2140, 200], [3930, 2290, 200, 1], [3210, 2210, 270, 3]], { grupo: 'mesa' });
-  M.alMorir('mesa', [['abrir', 'p_cocina', 'queda'], ['mensaje', 'Se destraba la puerta de la cocina.', 4]]); E('capataz', [[3600, 2350, 210, 0, ALTA], [3860, 1790, 200, 1, ALTA]]); E('mayordomo', [[3936, 1900, 180, 3]]);
+  M.alMorir('mesa', [['abrir', 'p_cocina', 'queda'], ['mensaje', 'Se destraba la puerta de la cocina.', 4]]); E('capataz', [[3600, 2350, 210, 0, ALTA], [3860, 1790, 200, 2, ALTA]]); E('mayordomo', [[3936, 1900, 180, 3]]);
   E('quemado', [[3580, 2820, 20], [3640, 2540, 0]]); E('peon', [[3960, 2880, 270, 2]]);
   // patio e invernadero
   E('perro', [[4860, 2590, 180], [4740, 2690, 180, 2], [4480, 2490, 180, 3]]);
   E('almamula', [[4592, 1880, 90]]); E('luzmala', [[4290, 1730, 60], [4890, 1800, 160, 1], [4890, 1730, 120, 3]]); E('peon', [[4290, 2040, 90, 3]]);
   M.zona(R(4448, 1664, 288, 224), { si: 'ficha:cobre', accion: [['sonido', 'perro_ve'], ['mensaje', 'Ladridos en el jardín.', 3], ['despertar', 'amb_c']] });
-  E('perro', [[4320, 1380, 60], [4600, 1260, 90, 3], [4820, 1340, 110, 2]], { grupo: 'amb_c', aparece: true }); E('capataz', [[4100, 1590, 340, 1, ALTA]], { grupo: 'amb_c', aparece: true });
+  E('perro', [[4320, 1380, 60], [4600, 1260, 90, 3], [4820, 1340, 110, 2]], { grupo: 'amb_c', aparece: true }); E('capataz', [[3960, 1590, 340, 1, ALTA]], { grupo: 'amb_c', aparece: true });
   // el baile: una pareja que gira y, después, la corte de La Viuda
   E('peon', [[2650, 3136, 0], [2728, 3136, 180, 1]]);
   E('viuda', [[2540, 3700, 280, 3]], { grupo: 'viuda', aparece: true });

@@ -75,7 +75,7 @@ NIVEL({
     M.sec('acequia', senda(CAUCE_N, 160), agua); M.sec('acequia', senda(CAUCE_S, 160), agua); M.sec('laguna', M.ngon(3312, 1776, 152, 9, 10), { ...agua, l: 84 });
     // escalones para salir del agua: uno en cada orilla, uno al norte
     const baja = (x, y, w, h, dx, dy) => { [-24, -48].forEach((f, i) => M.sec('grada', R(x + dx * i, y + dy * i, w, h), { f, ft: 'TABLON', wl: 'TABLAS', l: 132 })); };
-    baja(3152, 2960, 40, 80, 40, 0); baja(2736, 4016, 32, 160, 32, 0);
+    [2784, 2960].forEach(y => baja(3152, y, 40, 80, 40, 0)); baja(2736, 4016, 32, 160, 32, 0);
     // matas que cortan las orillas y obligan a meterse o a saltar
     mata(M.ngon(3344, 3168, 56, 7, 20)); mata(M.ngon(3112, 3296, 52, 7)); mata(M.ngon(3224, 3704, 56, 6, 15));
 
@@ -97,7 +97,7 @@ NIVEL({
     M.puente('alcantarilla', senda([[3336, 2442], [3200, 2360], [3024, 2250]], 176), { alto: 64, grosor: 32, ft: 'TABLON', ct: 'TABLON', tex: 'LADRILLO_H', l: 112 });
     M.sec('playita', [[3448, 1664], [3584, 1632], [3664, 1760], [3600, 1904], [3448, 1888]], { ft: 'PASTO', l: 96, secreto: true });
     [[3416, -24], [3384, -48]].forEach(([x, f]) => M.sec('grada', R(x, 1736, 32, 80), { f, ft: 'TABLON', wl: 'TABLAS', l: 104 }));
-    baja(3272, 2784, 40, 80, -40, 0);
+    [2784, 2960].forEach(y => baja(3272, y, 40, 80, -40, 0));
     mata(M.ngon(3104, 2592, 52, 7, 10)); mata(M.ngon(3280, 2496, 40, 6));
 
     // ================= 6. la quema =================
@@ -177,33 +177,33 @@ NIVEL({
     // llegada: uno solo y de espaldas; después dos, con un farol atrás
     E('peon', 4040, 4352, 225); E('peon', 3712, 3520, 250); E('peon', 3872, 3560, 200);
     // ranchería
-    E('peon', 3860, 3180, 270, 0, ronda([3860, 3180], [3860, 2840])); E('peon', 4110, 3250, 180, 1, { emboscada: true }); E('perro', 4340, 3340, 90, 2); E('peon', 4200, 2760, 180, 3); E('capataz', 3640, 2700, 90, 3);
+    E('peon', 3860, 3180, 270, 0, ronda([3860, 3180], [3860, 2840])); E('peon', 4110, 3250, 180, 1, { emboscada: true }); E('perro', 4340, 3340, 90, 2); E('peon', 4200, 2760, 180, 3);
     // acequia
     E('peon', 3056, 2880, 180); E('luzmala', 3150, 3560, 270, 2, { emboscada: true }); E('luzmala', 3176, 2560, 90, 3);
     // claro: el capataz arriba manda sobre la calle, los perros esperan entre los surcos
     E('capataz', 2256, 3184, 255, 0, { z: 208, emboscada: true }); E('peon', 2620, 2912, 20); E('peon', 2060, 2960, 300, 0, { emboscada: true }); E('peon', 2360, 2790, 250, 1, { emboscada: true }); E('perro', 2440, 2330, 90, 0, { emboscada: true }); E('perro', 2112, 2440, 80, 2, { emboscada: true });
-    E('peon', 2720, 3280, 300, 2); E('quemado', 1920, 2300, 60, 2, { emboscada: true }); E('capataz', 2300, 3500, 270, 3, { z: 208 }); E('perro', 2760, 2420, 60, 3, { emboscada: true });
+    E('quemado', 1920, 2300, 60, 2, { emboscada: true }); E('capataz', 2300, 3500, 270, 3, { z: 208 }); E('perro', 2760, 2420, 60, 3, { emboscada: true });
     // galpón
-    E('peon', 2430, 3600, 270); E('peon', 2320, 3720, 300, 1); E('peon', 2560, 3700, 240, 3);
+    E('peon', 2430, 3600, 270); E('peon', 2320, 3720, 300, 1);
     // quema: no oyen los tiros de lejos, hay que entrar
     const brasero = (x, y, ang, min) => E('quemado', x, y, ang, min, { emboscada: true });
     brasero(2480, 4060, 0, 0); brasero(1960, 4400, 0, 0); brasero(1420, 4240, 0, 1); brasero(1160, 4100, 0, 2); brasero(1880, 3960, 0, 3);
     // playón, antes de tener la ficha
-    E('peon', 760, 2912, 0, 0, { ...ronda([760, 2760], [760, 3060]), emboscada: true }); E('peon', 720, 2400, 45, 1, { emboscada: true }); E('peon', 1100, 3300, 0, 2);
+    E('peon', 760, 2912, 0, 0, { ...ronda([760, 2760], [760, 3060]), emboscada: true }); E('peon', 720, 2400, 45, 1, { emboscada: true });
     // cortinas: los perros abajo, el capataz sobre las vías
     E('perro', 2208, 1560, 60, 0, { emboscada: true }); E('perro', 2528, 1440, 70, 1, { emboscada: true }); E('capataz', 2700, 1500, 150, 0, ronda([2700, 1500], [2820, 1800])); E('perro', 2060, 1280, 60, 2, { emboscada: true }); E('cenizo', 2440, 1330, 60, 3, { emboscada: true });
     // balanza
-    E('peon', 1960, 1040, 60); E('peon', 1500, 720, 45); E('capataz', 2120, 620, 100, 2); E('peon', 1440, 460, 60, 2); E('peon', 1700, 1090, 60, 3);
+    E('peon', 1960, 1040, 60); E('peon', 1500, 720, 45); E('capataz', 2120, 620, 100, 2);
     // al levantar la ficha: quemados desde la caña, por los cuatro costados
     const sale = (tipo, x, y, ang, min, grupo) => E(tipo, x, y, ang, min, { grupo, aparece: true });
-    sale('quemado', 2180, 960, 220, 0, 'quemados'); sale('quemado', 1420, 940, 300, 0, 'quemados'); sale('quemado', 1800, 1130, 270, 1, 'quemados2'); sale('quemado', 1390, 700, 0, 1, 'quemados2'); sale('quemado', 2160, 620, 180, 0, 'quemados2'); sale('quemado', 2080, 1100, 250, 2, 'quemados'); sale('quemado', 1560, 1100, 280, 2, 'quemados2'); sale('capataz', 1760, 1140, 270, 3, 'quemados');
+    sale('quemado', 2180, 960, 220, 0, 'quemados'); sale('quemado', 1420, 940, 300, 0, 'quemados'); sale('quemado', 1800, 1130, 270, 1, 'quemados2'); sale('quemado', 2160, 620, 180, 0, 'quemados2'); sale('quemado', 2080, 1100, 250, 2, 'quemados'); sale('capataz', 1760, 1140, 270, 3, 'quemados');
     M.zona(R(1624, 328, 240, 208), { si: 'ficha:cobre', accion: [['sonido', 'cadena'], ['abrir', 'barrera', 'queda'], ['mensaje', 'El cañaveral se movió. Salí de la casilla.', 4], ['despertar', 'quemados'], ['temblor', 1], ['esperar', 3], ['mensaje', 'Se abrió la barrera del ramal, al oeste.', 4], ['esperar', 7], ['despertar', 'quemados2']] });
     // ramal
-    E('peon', 960, 1500, 270); E('perro', 1020, 1880, 270, 1); E('capataz', 960, 1700, 270, 3);
+    E('peon', 960, 1500, 270); E('perro', 1020, 1880, 270, 1);
     // pelea del portón
     M.zona([[400, 2064], [400, 3504], [1088, 3504], [1200, 3260], [1200, 2564], [1040, 2064]], { si: 'ficha:cobre', accion: [['mensaje', 'Te esperaban en el portón.', 3], ['sonido', 'cadena'], ['despertar', 'final']] });
     sale('capataz', 464, 3304, 0, 0, 'final'); sale('peon', 560, 2720, 20, 0, 'final'); sale('peon', 560, 3120, 340, 0, 'final'); sale('peon', 720, 3440, 300, 1, 'final'); sale('perro', 600, 2240, 60, 1, 'final');
-    sale('capataz', 464, 2520, 0, 2, 'final'); sale('quemado', 440, 2912, 0, 2, 'final'); sale('quemado', 480, 2840, 0, 3, 'final'); sale('mayordomo', 600, 2912, 0, 3, 'final');
+    sale('capataz', 464, 2520, 0, 2, 'final'); sale('mayordomo', 600, 2912, 0, 3, 'final');
     M.alMorir('final', [['mensaje', 'Silencio. El portón es tuyo.', 4]]);
 
     // ================= mensajes =================
@@ -216,7 +216,7 @@ NIVEL({
     O('ficha_cobre', [1744, 380]);
     O('fogon', [3496, 2920], [2420, 2064], [2080, 1040], [1010, 1760]);
     O('w_trabuco', [2536, 3480]); O('metralla', [2300, 3460]);
-    O('balas', [1320, 4240], [2880, 2950], [2360, 1990], [3888, 4060], [4090, 3420], [2976, 3040], [2032, 3300], [2120, 1440], [2050, 1000], [1650, 350], [480, 2500, 96]); O('balas_c', [916, 1790], [500, 2560, 96, { min: 2 }], [2300, 3570, undefined, { min: 3 }]);
+    O('balas', [1320, 4240], [2880, 2950], [2360, 1990], [3888, 4060], [4090, 3420], [2976, 3040], [2032, 3300], [2120, 1440], [2050, 1000], [480, 2500, 96]); O('balas_c', [916, 1790], [500, 2560, 96, { min: 2 }], [2300, 3570, undefined, { min: 3 }]);
     O('guarapo', [4360, 4260], [3500, 3140], [2900, 2700], [2480, 3300], [2780, 2130], [2820, 4090], [2240, 1290], [2120, 1000], [1100, 1100], [1060, 3180]); O('locro', [4210, 3440], [1900, 2700], [1840, 350], [1000, 1840], [1000, 4000], [2280, 900], [620, 3460]);
     O('tableta', [4232, 3400], [4232, 3420], [3600, 2660], [3640, 2640], [3680, 2628], [3000, 2300, 64], [2960, 2200, 64], [2900, 2090, 64]); O('chapita', [2270, 3500, 208], [2400, 3700, 208], [2560, 3560, 208], [2256, 3230, 208]);
     O('vale', [2208, 3216, 208], [3560, 1760], [2440, 624], [2900, 1940, 112]);

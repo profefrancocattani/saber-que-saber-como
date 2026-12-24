@@ -28,10 +28,11 @@ class Mundo {
   sectorEn(x, y) {
     const i = ((x - this.x0) / 64) | 0, j = ((y - this.y0) / 64) | 0; if (i < 0 || j < 0 || i >= this.tw || j >= this.th) return -1; const l = this.gt[j * this.tw + i];
     for (let k = 0; k < l.length; k++) { const t = l[k]; if ((t.bx - t.ax) * (y - t.ay) - (t.by - t.ay) * (x - t.ax) >= -1e-3 && (t.cx - t.bx) * (y - t.by) - (t.cy - t.by) * (x - t.bx) >= -1e-3 && (t.ax - t.cx) * (y - t.cy) - (t.ay - t.cy) * (x - t.cx) >= -1e-3) return t.s; } return -1; }
-  // busca en el sector el hueco vertical mas alto donde entra un cuerpo de alto h con los pies en z, pudiendo subir `paso`
+  // busca en el sector el hueco vertical mas alto donde entra un cuerpo de alto h con los pies en z, pudiendo subir `paso`.
+  // una losa que quedo por debajo del piso (una pileta llena, por ejemplo) no cuenta
   hueco(s, z, h, paso) {
     const n = s.losas.length; if (!n) { this.gf = s.f; this.gc = s.c; return s.f - z <= paso && s.c - (z > s.f ? z : s.f) >= h; }
-    let lo = s.f, ok = false; for (let i = 0; i <= n; i++) { const hi = i < n ? s.losas[i].b : s.c; if (lo - z <= paso && hi - (z > lo ? z : lo) >= h) { this.gf = lo; this.gc = hi; ok = true; } if (i < n) lo = s.losas[i].t; } if (!ok) { this.gf = s.f; this.gc = s.c; } return ok; }
+    let lo = s.f, ok = false; for (let i = 0; i <= n; i++) { const hi = i < n ? s.losas[i].b : s.c; if (lo - z <= paso && hi - (z > lo ? z : lo) >= h) { this.gf = lo; this.gc = hi; ok = true; } if (i < n && s.losas[i].t > lo) lo = s.losas[i].t; } if (!ok) { this.gf = s.f; this.gc = s.c; } return ok; }
   // la linea L frena al cuerpo e?
   traba(e, L) {
     if (L.b < 0) return true; const a = this.sec[L.f], b = this.sec[L.b], paso = e.paso; if (!this.hueco(a, e.z, e.h, paso)) return true; let lo = this.gf, hi = this.gc; if (!this.hueco(b, e.z, e.h, paso)) return true; const l2 = this.gf; if (l2 > lo) lo = l2; if (this.gc < hi) hi = this.gc;

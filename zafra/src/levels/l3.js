@@ -282,8 +282,8 @@ NIVEL({
     // 4. rotonda: el primer calderero, solo
     M.cosa('calderero', 760, 1088, { ang: 180, grupo: 'cald1', emboscada: true });
     tanda(...CP, [['luzmala', 960, 760, 90, { grupo: 'cald1' }]]);
-    M.alMorir('cald1', [['despertar', 'premio1'], ['abrir', 'p_rotN', 'queda'], ['mensaje', 'Soltó una ficha. Se abrió la puerta del norte.', 4]]);
-    M.cosa('ficha_cobre', 960, 1440, { grupo: 'premio1', aparece: true });
+    M.alMorir('cald1', [['despertar', 'premio1'], ['abrir', 'p_rotN', 'queda'], ['mensaje', 'Dejó su lanzamelaza y una ficha. Se abrió el norte.', 4]]);
+    M.cosa('w_lanzamelaza', 960, 1424, { grupo: 'premio1', aparece: true }); M.cosa('ficha_cobre', 960, 1512, { grupo: 'premio1', aparece: true });
     // 2 bis. con la ficha en la mano, el mayordomo espera del otro lado de la sala
     M.zona(R(1760, 2176, 128, 928), { si: 'ficha:cobre', accion: [['mensaje', 'El mayordomo cuida la puerta de cobre.', 3], ['despertar', 'guardia']] });
     const guardia = { grupo: 'guardia', aparece: true };
@@ -293,7 +293,7 @@ NIVEL({
     tanda(...CP, [['luzmala', 2624, 1550, 180, { ...guardia, ...arriba }]]);
     // 5. calderas: el segundo calderero tira por encima del foso
     tanda(...TODAS, [['calderero', 4200, 2020, 200, { grupo: 'cald2' }], ['peon', 3760, 2400, 270], ['quemado', 4200, 2880, 230], ['peon', 4200, 1600, 180], ['capataz', 4460, 2620, 200, { z: 160 }]]);
-    tanda(...G, [['quemado', 4700, 2780, 200], ['peon', 4100, 2780, 230], ['luzmala', 4680, 2400, 180, { emboscada: true }]]);
+    
     tanda(...MA, [['capataz', 4460, 1680, 180, { z: 160 }], ['quemado', 4680, 2900, 180]]);
     tanda(...CP, [['luzmala', 4680, 1900, 180]]);
     const foso = { grupo: 'foso', aparece: true }, boca = { grupo: 'boca', aparece: true };
@@ -303,11 +303,11 @@ NIVEL({
     tanda(...CP, [['cenizo', 4064, 1960, 90, foso]]);
     // 6. cenicero: la almamula entre lomas de ceniza
     tanda(...TODAS, [['almamula', 4120, 960, 110], ['cenizo', 4460, 900, 160]]);
-    tanda(...G, [['cenizo', 3700, 820, 60]]);
+    tanda(...G, [['cenizo', 3700, 820, 60], ['peon', 3420, 1320, 0]]);
     tanda(...MA, [['capataz', 4270, 752, 110]]);
     // 7. tableros
     tanda(...TODAS, [['capataz', 2496, 3560, 270]]);
-    tanda(...G, [['peon', 2300, 3420, 300]]);
+    tanda(...G, [['peon', 2300, 3420, 300], ['quemado', 1856, 3260, 90]]);
     tanda(...MA, [['peon', 2720, 3500, 250]]);
     // 7 bis. con la pileta seca, lo último que queda en la sala
     const seca = { grupo: 'seca', aparece: true };
@@ -317,21 +317,21 @@ NIVEL({
     tanda(...CP, [['luzmala', 3232, 2704, 180, seca]]);
     // 8. playa de tanques: el tercer calderero, con gente
     tanda(...TODAS, [['calderero', 4320, 3800, 190, { grupo: 'cald3' }], ['peon', 3520, 3640, 180], ['cenizo', 4000, 3800, 180]]);
-    tanda(...G, [['peon', 4330, 3560, 180], ['peon', 3420, 3860, 200], ['capataz', 4500, 4260, 210], ['cenizo', 3800, 4200, 200]]);
+    tanda(...G, [['peon', 4330, 3560, 180], ['peon', 3420, 3860, 200], ['luzmala', 3712, 4060, 200], ['capataz', 4500, 4260, 210], ['cenizo', 3800, 4200, 200]]);
     tanda(...MA, [['capataz', 4610, 3340, 160], ['quemado', 3900, 3300, 180]]);
-    tanda(...CP, [['luzmala', 3712, 4100, 200], ['quemado', 4600, 3560, 180], ['peon', 3600, 3300, 180]]);
+    tanda(...CP, [['luzmala', 4144, 3700, 200], ['quemado', 4600, 3560, 180], ['peon', 3600, 3300, 180]]);
     M.alMorir('cald3', [['abrir', 'p_salida', 'queda'], ['mensaje', 'El portón del este cedió.', 4]]);
 
     // ================= botín =================
     const deja = l => l.forEach(([t, x, y, z]) => M.cosa(t, x, y, z === undefined ? {} : { z }));
     deja([
       ['balas', 1648, 900], ['metralla', 2000, 700, 16], ['tableta', 1600, 760], ['tableta', 1600, 820], ['guarapo', 2240, 860],
-      ['fogon', 2576, 1310], ['balas_c', 2660, 1300], ['locro', 2660, 1390], ['guarapo', 2560, 1400],
-      ['tableta', 2660, 3040, 128], ['tableta', 2780, 3040, 128], ['chapita', 1824, 1780], ['balas', 3424, 2480], ['guarapo', 2560, 2128], ['remaches', 2400, 2510], ['locro', 3430, 2320],
+      ['fogon', 2576, 1310], ['balas_c', 2660, 1300], ['locro', 2660, 1390],
+      ['tableta', 2660, 3040, 128], ['tableta', 2780, 3040, 128], ['chapita', 1824, 1780], ['balas', 3424, 2480], ['remaches', 2400, 2510], ['locro', 3430, 2320],
       ['locro', 420, 2560], ['botas', 400, 2448, 128], ['balas', 640, 1960], ['guardamonte', 1640, 2880, 128], ['remaches', 1640, 2560], ['guarapo', 1640, 2620],
-      ['fogon', 1640, 1420], ['metralla', 1660, 1500], ['locro', 1600, 1680], ['balas', 600, 960], ['guarapo', 1330, 1230], ['locro', 960, 660], ['metralla', 1320, 940],
-      ['w_lanzamelaza', 960, 1936],
-      ['fogon', 3620, 1560], ['guardamonte', 3700, 1548], ['locro', 3700, 1600], ['remaches_c', 3760, 1560], ['guarapo', 4680, 2700], ['balas', 4180, 2700], ['guarapo', 4464, 2640, 160], ['locro', 3700, 2940, 128], ['guarapo', 4000, 2850], ['metralla', 4680, 1700],
+      ['fogon', 1640, 1420], ['metralla', 1660, 1500], ['locro', 1600, 1680], ['balas', 600, 960], ['locro', 1330, 1230], ['locro', 960, 660], ['metralla', 1320, 940],
+      ['remaches_c', 960, 1936, 80],
+      ['fogon', 3650, 1608], ['guardamonte', 3720, 1680], ['locro', 3720, 1580], ['remaches', 3760, 1660], ['guarapo', 4680, 2700], ['balas', 4180, 2700], ['guarapo', 4464, 2640, 160], ['locro', 3700, 2940, 128], ['metralla', 4680, 1700],
       ['balas', 3700, 1200], ['guarapo', 4300, 752], ['locro', 3424, 1420], ['ficha_verdin', 4320, 1040],
       ['balas_c', 2240, 3230], ['locro', 2750, 3300], ['fogon', 2940, 3420],
       ['balas', 3360, 3700], ['metralla', 3440, 3240], ['guarapo', 3860, 3250], ['locro', 4600, 3340], ['melaza', 4640, 4240], ['remaches', 3500, 4100],
@@ -350,7 +350,7 @@ NIVEL({
       [3684, 752], [3660, 780], [3560, 3560], [3590, 3540], [4390, 3470], [4360, 3450], [3950, 4260], [3980, 4280], // cenicero y playa
     ]);
     pone('farol_colg', [[1648, 944], [2100, 1168], [2360, 700], [2624, 1168], [2624, 1344], [1632, 1130, -88], [1500, 1850], [2496, 3330], [2240, 3500], [2752, 3500], [1856, 3260], [1632, 1500], [960, 1650]]);
-    pone('farol_pie', [[1780, 2200, 0], [1780, 2440, 0], [3470, 2140, 0], [3470, 2900, 0], [3464, 1560], [3570, 1600], [4250, 2980], [4744, 1540], [4744, 2980], [1700, 2200], [380, 1910], [3376, 1264], [1580, 1330]]);
+    pone('farol_pie', [[1780, 2200, 0], [1780, 2440, 0], [3470, 2140, 0], [3470, 2900, 0], [3464, 1560], [3570, 1540], [4250, 2980], [4744, 1540], [4744, 2980], [1700, 2200], [380, 1910], [3376, 1264], [1580, 1330]]);
     pone('poste_luz', [[2470, 1756], [2960, 1756], [2110, 2900], [3130, 2900], [1304, 2200], [760, 2560], [3790, 1210], [4430, 760], [3300, 3300], [3400, 3900], [4000, 3580], [4720, 3640], [4720, 3910], [4040, 4340]]);
     pone('antorcha', [[1160, 1160], [1160, 1016], [760, 1160 + 96], [760, 1016 - 96]]);
     pone('bolsas', [[1700, 640], [1740, 644], [2420, 1120], [2460, 1124], [1560, 1220], [1604, 1224], [430, 1920], [480, 1914], [4600, 3260, 48], [4650, 3264, 48], [4540, 4380, 96], [4500, 4384, 96], [3380, 4100], [3380, 4060]]);
