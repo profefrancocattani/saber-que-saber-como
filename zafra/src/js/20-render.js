@@ -96,7 +96,7 @@ void main(){ vec3 d = vec3(uDir.x * uDir.z, uDir.y * uDir.z, uDir.w) + vec3(uDir
           if (!tapa) { const pu = Y.puerta; const alto = cimaX !== null ? K(Math.max(cimaX, Y.cielo ? 0 : Y.c0 + 8)) : [C(X.i), 0, 0, 0]; cara(Y.wu || X.wu || texM, cimaX !== null ? [C(Y.i), C(X.i), 2, 0] : [C(X.i), C(Y.i), 2, 0], alto, pu || Y.prensa ? h => [C(Y.i), h] : h => [-1, X.f0 + h], !!pu); }
           for (const l of Y.losas) if (!X.losas.some(m => m.b === l.b && m.t === l.t)) cara(l.tex, K(l.b), K(l.t), h => [-1, l.t], false); }
       }
-      if (L.malla) { const m = L.malla, t = Arte.t(m.tex), a = [F(A.i), F((B || A).i), 1, m.z], b = [F(A.i), F((B || A).i), 1, m.z + m.alto], ref = [F(A.i), m.z + Math.max(m.alto, 0)]; const c = corre(L, A.i, t[1] / 2); const T = [t[0], t[1], t[2], 1]; quad(p2, p1, a, b, c.b, c.a, ref, T, A.i, cont); quad(p1, p2, a, b, c.a, c.b, ref, T, (B || A).i, cont); }
+      if (L.malla) { const m = L.malla, t = Arte.t(m.tex), a = [F(A.i), F((B || A).i), 1, m.z], b = [F(A.i), F((B || A).i), 1, m.z + m.alto], ref = [F(A.i), m.z + t[2] / 2]; const c = corre(L, A.i, t[1] / 2); const T = [t[0], t[1], t[2], 1]; quad(p2, p1, a, b, c.b, c.a, ref, T, A.i, cont); quad(p1, p2, a, b, c.a, c.b, ref, T, (B || A).i, cont); }
     }
     // pisos, techos, losas y tejados
     const tri = (t, z, tex, sec, arriba, fl = 0, sh = 0) => { const T = Arte.t(tex), v = T[3] ? ma : op, m = dim(T); const p = arriba ? [[t.ax, t.ay], [t.bx, t.by], [t.cx, t.cy]] : [[t.ax, t.ay], [t.cx, t.cy], [t.bx, t.by]]; for (const q of p) v.push(q[0], q[1], z[0], z[1], z[2], z[3], 0, 0, 0, T[0], 1 | fl, sec, sh, m); };

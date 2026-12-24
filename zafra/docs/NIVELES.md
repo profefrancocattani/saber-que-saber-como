@@ -57,7 +57,7 @@ Medidas en unidades: ancho x alto. La pared se alinea desde el piso del sector.
 - 128x128: LADRILLO, ADOBE, REVOQUE, PIEDRA, TRAPICHE (engranajes).
 - Pisos (64x64): TIERRA, PASTO, CENIZA, CEMENTO, LAJA, TABLON, BALDOSA, MOSAICO, REJILLA, CHAPA_P, AZUCAR, ALFOMBRA, CINTA, TRAMPILLA, LOSA, ROCA. Escalones: ESCALON_M (madera), ESCALON_P (piedra). Líquidos: MELAZA, MELAZA_F (fría), AGUA, BRASAS.
 - Techos: TECHO_V (vigas), TECHO_C (chapa), TECHO_P (cielorraso), TECHO_H (hormigón), ROCA, LUZ (panel que alumbra).
-- Líneas: CANA_R (64x128), REJA, ALAMBRADO, BARANDA (64x64), CADENAS_M (64x128).
+- Líneas: CANA_R (64x128), REJA, ALAMBRADO (64x64), BARANDA (se usa con `alto: 36`, se puede saltar), CADENAS_M (64x128). El dibujo se apoya en el piso y se repite hacia arriba; ALAMBRADO tiene pasto al pie, así que va con `alto: 64`.
 - Cielos: CIELO_QUEMA (cañaveral ardiendo), CIELO_LUNA, CIELO_HUMO, CIELO_ALBA.
 - Calcos de pared: d_cartel_{trapiche, tachos, calderas, administracion, sotano, balanza, peligro, salida, canaveral, cuadrilla}, d_flecha_izq, d_flecha_der, d_almanaque, d_retrato, d_planilla, d_tiza_{flecha, diez, poraca, nobajes, golondrina}, d_zarpazo0/1, d_agujero0/1. De piso: d_mancha0/1/2, d_charco0/1, d_quemado.
 

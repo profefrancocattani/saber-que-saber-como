@@ -3,6 +3,8 @@ const DT = 1 / 60;
 const son = (n, x, y, o) => { if (typeof Snd === 'undefined') return 0; return x === undefined ? Snd.play(n, { ui: true, ...o }) : Snd.play(n, { x, y, ...o }); };
 const voz = (e, q, o) => son((DEF(e).voz || e.tipo) + '_' + q, e.x, e.y, o);
 const DEF = e => ENEMIGOS[e.tipo];
+// juego de cuadros que le toca ahora: el jefe suelto usa uno sin candado
+const SPR = e => { const d = DEF(e), S = d.spr2 && e.fase > 0 && Arte.spr[d.spr2]; return S && S.f[e.fr] ? d.spr2 : d.spr; };
 const NOFOTO = new Set(['contra', 'cnx', 'cny']);
 // distancia a lo largo de un rayo hasta un cilindro parado, o -1
 function rayoCil(ox, oy, oz, dx, dy, dz, x, y, z0, z1, r) {
@@ -11,11 +13,11 @@ function rayoCil(ox, oy, oz, dx, dy, dz, x, y, z0, z1, r) {
 // cuanto sube el dibujo para no hundirse en el piso
 const alza = (q, k) => Math.min(4, Math.max(0, (q.h - q.ay) / k));
 // puntos flojos que se ven desde (cx, cy), en el mundo: [x, y, z, radio, nombre]
-function flojosDe(e, cx, cy) { const d = DEF(e), S = Arte.spr[d.spr], R = []; if (!S) return R; const q = Arte.cuadro(d.spr, e.fr, Math.round((Math.atan2(cy - e.y, cx - e.x) - e.ang) / (TAU / 8))), fl = Arte.flip; if (!q.weak) return R; const k = S.ppu / (e.esc || 1), up = e.piso ? alza(q, k) : 0, a = Math.atan2(e.y - cy, e.x - cx), sa = Math.sin(a), ca = Math.cos(a); for (const w of q.weak) { if (!w.vis || !d.crit[w.id]) continue; if (d.jefe && ((e.fase === 0) !== (w.id === 'candado') || (w.id === 'corazon' && e.fr !== 's0'))) continue; const u = (fl ? -w.x : w.x) / k; R.push([e.x + sa * u, e.y - ca * u, e.z + up + w.y / k, w.r / k, w.id]); } return R; }
+function flojosDe(e, cx, cy) { const d = DEF(e), S = Arte.spr[SPR(e)], R = []; if (!S) return R; const q = Arte.cuadro(SPR(e), e.fr, Math.round((Math.atan2(cy - e.y, cx - e.x) - e.ang) / (TAU / 8))), fl = Arte.flip; if (!q.weak) return R; const k = S.ppu / (e.esc || 1), up = e.piso ? alza(q, k) : 0, a = Math.atan2(e.y - cy, e.x - cx), sa = Math.sin(a), ca = Math.cos(a); for (const w of q.weak) { if (!w.vis || !d.crit[w.id]) continue; if (d.jefe && ((e.fase === 0) !== (w.id === 'candado') || (w.id === 'corazon' && e.fr !== 's0'))) continue; const u = (fl ? -w.x : w.x) / k; R.push([e.x + sa * u, e.y - ca * u, e.z + up + w.y / k, w.r / k, w.id]); } return R; }
 // un rayo contra el dibujo del enemigo, pixel por pixel. tol = tolerancia en unidades
 function pegaSprite(e, ox, oy, oz, dx, dy, dz, tol = 0) {
-  const dh = Math.sqrt(dx * dx + dy * dy); if (dh < 1e-4) return null; const hx = dx / dh, hy = dy / dh, al = (e.x - ox) * hx + (e.y - oy) * hy; if (al <= 0) return null; const t = al / dh, u = (ox - e.x) * hy - (oy - e.y) * hx, v = oz + dz * t - e.z; const d = DEF(e), S = Arte.spr[d.spr]; if (!S) { return Math.abs(u) < e.r && v > 0 && v < e.h ? { t, parte: '' } : null; }
-  const rot = Math.round((Math.atan2(oy - e.y, ox - e.x) - e.ang) / (TAU / 8)), q = Arte.cuadro(d.spr, e.fr, rot), fl = Arte.flip, k = S.ppu / (e.esc || 1), up = e.piso ? alza(q, k) : 0; const ux = (fl ? -u : u) * k, vy = (v - up) * k; if (Math.abs(ux) > 400 || Math.abs(vy) > 400) return null; let parte = '';
+  const dh = Math.sqrt(dx * dx + dy * dy); if (dh < 1e-4) return null; const hx = dx / dh, hy = dy / dh, al = (e.x - ox) * hx + (e.y - oy) * hy; if (al <= 0) return null; const t = al / dh, u = (ox - e.x) * hy - (oy - e.y) * hx, v = oz + dz * t - e.z; const S = Arte.spr[SPR(e)]; if (!S) { return Math.abs(u) < e.r && v > 0 && v < e.h ? { t, parte: '' } : null; }
+  const rot = Math.round((Math.atan2(oy - e.y, ox - e.x) - e.ang) / (TAU / 8)), q = Arte.cuadro(SPR(e), e.fr, rot), fl = Arte.flip, k = S.ppu / (e.esc || 1), up = e.piso ? alza(q, k) : 0; const ux = (fl ? -u : u) * k, vy = (v - up) * k; if (Math.abs(ux) > 400 || Math.abs(vy) > 400) return null; let parte = '';
   if (q.weak) { let md = 1e9; for (const w of q.weak) { if (!w.vis) continue; const a = ux - w.x, b = vy - w.y, dd = Math.sqrt(a * a + b * b) - w.r - tol * k * 0.4; if (dd <= 0 && dd / w.r < md) { md = dd / w.r; parte = w.id; } } }
   const P = Arte.pags[q.pag], px = ux + q.ax, py = q.ay - vy, hay = (a, b) => { a = Math.floor(a); b = Math.floor(b); return a >= 0 && b >= 0 && a < q.w && b < q.h && P[(q.y + b) * PAG + q.x + a] !== 0; };
   if (parte || hay(px, py)) return { t, parte }; const T = tol * k; if (T > 0.6) for (const m of [0.5, 1]) for (let i = 0; i < 8; i++) if (hay(px + Math.cos(i * PI / 4) * T * m, py + Math.sin(i * PI / 4) * T * m)) return { t, parte: '' }; return null; }

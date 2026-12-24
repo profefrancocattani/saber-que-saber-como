@@ -271,8 +271,11 @@ static void bestia(Model& m, const Pos& p) {
   if (p.duro) { V3 cc = n0 + nd * (12.5f + (p.nE > -10 ? 7.5f * sat((26 - p.nE) / 26) : 0)), ab = norm(V3(0, 0, -0.85f) + cu->C.r * V3(0.45f, 0, 0)); ab = norm(ab - nd * dot(ab, nd)); float R = 21.5f; collar(m, M, cc, frameZ(nd, ab), R);
     M3 K = rotZ(p.pY + p.nY * 0.5f) * rotX(p.vaiven * 4) * rotY(std::min(12.f, -p.pP * 0.4f)); V3 o = cc + ab * (R + 2.5f) + V3(0, 0, -0.5f) + K * V3(2.8f, 0, -9.4f); o.z = std::max(o.z, 10.f);
     V3 o0 = o, ad = cu->C.r * V3(1, 0, 0); for (int j = 0; j < 40 && cu->casco(cu->rest(o)) < 6.4f; j++) o += ad;   // siempre por fuera de la reja
+#ifndef SIN_CANDADO
     if (len(o - o0) > 3) { V3 a = cc + ab * (R + 1) + nd * 4, b = o + K * V3(0, 0, 21), d = b - a; int ne = std::max(1, (int)std::lround(len(d) / 7.f)); std::vector<V3> v; for (int j = 0; j <= ne; j++) v.push_back(a + d * ((float)j / ne)); m.group(); m.use(M.HIE); for (int j = 0; j < ne; j++) { V3 e = norm(v[j + 1] - v[j]); V3 w = norm(cross(e, V3(0.2f, 1, 0.1f))); if (j & 1) w = cross(w, e); eslabon(m, (v[j] + v[j + 1]) * 0.5f, e, w, 2.0f, 2.6f, 1.3f); } }
-    candado(m, M, o, K, 0); m.light(o + K * V3(14, 5, 9), V3(1, 0.92f, 0.75f), 22, 0.75f); m.weakPoint("candado", o, 9); }
+    candado(m, M, o, K, 0); m.light(o + K * V3(14, 5, 9), V3(1, 0.92f, 0.75f), 22, 0.75f); m.weakPoint("candado", o, 9);
+#endif
+  }
 
   // ----- patas -----
   for (int i = 0; i < 4; i++) { bool del = i < 2; float sd = i & 1 ? -1.f : 1.f, g = del ? 1 : 0.92f, ab = p.abre[i]; int se = 1000 + i * 50; M3 PZ = rotZ(p.gz[i] + (del ? p.pY : p.cY) * 0.6f) * rotY(p.pz[i]); V3 pie = p.pie[i], mu, co, ho;
@@ -380,4 +383,10 @@ static void build(Model& m, const std::string& f, float) {
   }
   if (n > 4) restos(m, n);
 }
-int main(int c, char** v) { Config cf; cf.name = "familiar"; cf.ppu = 1.25f; cf.normEps = 0.10f; cf.rim = 1.1f; cf.rimCol = V3(0.40f, 0.48f, 0.86f); for (auto s : {"w0", "w1", "w2", "w3", "a0", "a1", "a2", "a3", "s0", "s1", "s2", "p"}) cf.frames.push_back({s, 5}); for (auto s : {"d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7"}) cf.frames.push_back({s, 1}); return runMain(c, v, cf, build); }
+int main(int c, char** v) { Config cf; cf.name = "familiar"; cf.ppu = 1.25f; cf.normEps = 0.10f; cf.rim = 1.1f; cf.rimCol = V3(0.40f, 0.48f, 0.86f); for (auto s : {"w0", "w1", "w2", "w3", "a0", "a1", "a2", "a3", "s0", "s1", "s2", "p"}) cf.frames.push_back({s, 5}); 
+#ifdef SIN_CANDADO
+  cf.name = "familiar2";   // el perro suelto: los mismos cuadros, sin el candado
+#else
+  for (auto s : {"d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7"}) cf.frames.push_back({s, 1});
+#endif
+  return runMain(c, v, cf, build); }

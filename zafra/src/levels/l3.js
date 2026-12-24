@@ -23,6 +23,10 @@ NIVEL({
     // cuadrilátero que sale hacia afuera desde el lado i de un polígono antihorario, entre las distancias d0 y d1
     const saliente = (p, i, d0, d1) => { const a = p[i], b = p[(i + 1) % p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (b[1] - a[1]) / l, ny = (a[0] - b[0]) / l, s = (q, d) => [q[0] + nx * d, q[1] + ny * d]; return [s(a, d0), s(b, d0), s(b, d1), s(a, d1)]; };
 
+    // puerta metida en el grueso de una pared. La hoja mide 16 y su centro cae en el centro de una celda de 32; `o` corre la hoja una celda.
+    // Las celdas de los dos lados tienen que estar libres de losas o los enemigos no la cruzan.
+    const vano = (id, x, y, w, h, p = {}, q = {}, o = 0) => { const f = p.f ?? 0; M.sec('u' + id, R(x, y, w, h), { f, c: f + 128, l: 130, ...q }); M.puerta(id, w > h ? R(x, y + o + 8, w, 16) : R(x + o + 8, y, 16, h), p); };
+
     M.base({ f: 0, c: 160, ft: 'LAJA', ct: 'TECHO_V', w: 'LADRILLO_H', l: 112 });
 
     // ================= 1. llegada: galería alta alrededor del pozo de tambores =================
@@ -32,11 +36,8 @@ NIVEL({
     M.escalera('ep', 2176, 896, 'n', 6, { ...pozo, ancho: 128, z0: 16, ft: 'ESCALON_P' });
     M.sec('deposito', R(1856, 656, 288, 144), { ...pozo, l: 88 });
     M.puente('piso_dep', R(1856, 656, 288, 144), { alto: 128, grosor: 16, ft: 'TABLON', ct: 'TECHO_V', tex: 'TABLAS' });
-    M.sec('mirilla', R(1468, 1024, 68, 128), { ...alta, c: 256, l: 96 });
-    M.linea([1500, 1024], [1500, 1152], { tex: 'REJA', alto: 128, ve: false });
-    M.sec('antesala', R(2528, 1248, 192, 208), { f: 128, c: 256, l: 120 });
-    M.puerta('p_sala', R(2560, 1456, 128, 16), { f: 128, tex: 'PUERTA_H' });
-    M.sec('umbral_s', R(2560, 1472, 128, 32), { f: 128, c: 256, l: 144 });
+    M.sec('antesala', R(2528, 1248, 192, 192), { f: 128, c: 256, l: 120 });
+    vano('p_sala', 2560, 1440, 128, 64, { f: 128, tex: 'PUERTA_H' }, { l: 144 });
 
     // ================= 2. sala de cocimiento =================
     const TECHO = 448, sala = { f: 0, c: TECHO, ft: 'LAJA', ct: 'TECHO_V', w: 'LADRILLO_H', l: 108 };
@@ -60,9 +61,10 @@ NIVEL({
     // boca de salida: pasa por debajo del andén norte y se destapa a medida que baja la melaza
     M.sec('bocaC', R(2880, 2848, 128, 256), { ...caldo, dmg: 0, l: 140, fx: '' });
     // --- seis tachos: tambor de cobre, melaza a la vista y campana hasta el techo
-    const campanas = [], tacho = (x, y, o = {}) => { const d = M.ngon(x, y, 80, 16); M.sec('tacho', M.ngon(x, y, 104, 16), { ...sala, f: 176, ft: 'COBRE', wl: 'COBRE', l: 156 }); M.sec('caldo_tacho', d, { ...caldo, f: 160, dmg: 14, l: 224, tag: '', ...o }); campanas.push(d); };
+    const campanas = [], tacho = (x, y, o = {}) => { const d = M.ngon(x, y, 80, 16); M.sec('tacho', M.ngon(x, y, 104, 16), { ...sala, f: o.id ? 176 : 192, ft: 'COBRE', wl: 'COBRE', l: 156 }); M.sec('caldo_tacho', d, { ...caldo, f: 176, dmg: 14, l: 224, tag: '', ...o }); campanas.push(d); };
     for (const y of [1936, 2320, 2704]) { if (y < 2704) tacho(2016, y); tacho(3232, y); }
     tacho(2016, 2704, { id: 'tacho_seco', f: 128, ft: 'COBRE', liq: false, dmg: 0, fx: '', l: 84, secreto: true });
+    M.sec('labio', R(1920, 2672, 48, 64), { ...sala, f: 176, ft: 'COBRE', wl: 'COBRE', l: 150 });
     // --- escaleras y montacargas a las pasarelas
     M.escalera('eb', 2880, 1504, 'e', 7, { ...sala, ancho: 96, z0: 128, dz: -16, ft: 'ESCALON_P' });
     M.escalera('so', 1760, 1824, 'n', 7, { ...sala, ancho: 128, z0: 0, ft: 'ESCALON_P' });
@@ -85,13 +87,33 @@ NIVEL({
     M.puente('pas1', R(1888, 2080, 1472, 96), pasarela);
     M.puente('pas2', R(1888, 2464, 1472, 96), pasarela);
     // chapones fijos sobre las compuertas: ahí la baranda se hundiría con ellas
-    [[2880, 2080], [2880, 2168], [2240, 2464], [2240, 2552]].forEach(([x, y], i) => M.puente('chapon' + i, R(x, y, 128, 8), { alto: 192, grosor: 64, ft: 'HIERRO', tex: 'HIERRO_R' }));
-    campanas.forEach((p, i) => M.puente('campana' + i, p, { alto: TECHO, grosor: TECHO - 272, ft: 'COBRE', ct: 'COBRE', tex: 'COBRE' }));
+    [[2880, 2080], [2880, 2168], [2240, 2464], [2240, 2552], [2880, 2976]].forEach(([x, y], i) => M.puente('chapon' + i, R(x, y, 128, 8), { alto: 192, grosor: 64, ft: 'HIERRO', tex: 'HIERRO_R' }));
+    campanas.forEach((p, i) => M.puente('campana' + i, p, { alto: TECHO, grosor: TECHO - 288, ft: 'COBRE', ct: 'COBRE', tex: 'COBRE' }));
+    // --- barandas. Las tinas B y C son hondas hasta que se vacían: se entra solo por las compuertas
+    for (const x of [2016, 3232]) { baranda(x, 2184, x, 2216); baranda(x, 2424, x, 2456); }
+    for (const [x1, x2] of [[2016, 2880], [3008, 3232]]) baranda(x1, 2184, x2, 2184);
+    for (const [x1, x2] of [[2016, 2240], [2368, 3232]]) baranda(x1, 2456, x2, 2456);
+    for (const [x1, x2] of [[2176, 2240], [2368, 3072]]) baranda(x1, 2568, x2, 2568);
+    for (const [x1, x2] of [[2176, 2880], [3008, 3072]]) baranda(x1, 2848, x2, 2848);
+    for (const x of [2176, 3072]) baranda(x, 2568, x, 2848);
+    // pasarelas: z se mide desde el piso de abajo (0 en los andenes, 24 en los diques)
+    const alta1 = (y, tramos) => tramos.forEach(([x1, x2]) => baranda(x1, y, x2, y, x1 >= 2016 && x2 <= 3232 ? 104 : 128));
+    alta1(2176, [[1888, 2016], [2016, 2880], [3008, 3232], [3232, 3360]]);
+    alta1(2080, [[2016, 2368], [2816, 2880], [3008, 3232]]);
+    alta1(2464, [[1888, 2016], [2016, 2240], [2368, 3232], [3232, 3360]]);
+    alta1(2560, [[1888, 2016], [2016, 2240], [2368, 3232], [3232, 3360]]);
+    for (const [y1, y2] of [[2048, 2080], [2176, 2464], [2560, 2656], [2752, 2976]]) baranda(1888, y1, 1888, y2, 128);
+    for (const [y1, y2] of [[2176, 2464], [2560, 2976]]) baranda(3360, y1, 3360, y2, 128);
+    for (const [x1, x2] of [[1888, 2880], [3008, 3360]]) baranda(x1, 2976, x2, 2976, 128);
+    for (const [x1, x2] of [[2368, 2560], [2688, 2880]]) baranda(x1, 1600, x2, 1600, 128);
+    baranda(2368, 1504, 2368, 1600, 128);
+    // el tacho seco se alcanza de un salto desde el balcón; del lado de la pileta tiene baranda
+    { const p = M.ngon(2016, 2704, 104, 16); p.forEach((a, i) => { const b = p[(i + 1) % 16]; if (a[0] + b[0] > 4040) baranda(a[0], a[1], b[0], b[1]); }); }
 
     // ================= 3. cristalizadores (oeste): válvula 1 =================
     const cri = { f: -32, c: 288, ft: 'CEMENTO', ct: 'TECHO_V', w: 'LADRILLO_H', l: 108 };
     M.sec('cristal', R(352, 1888, 1376, 1056), cri);
-    M.sec('abside', M.ngon(352, 2448, 176, 16), { ...cri, l: 140 });
+    M.sec('abside', M.ngon(368, 2448, 176, 16), { ...cri, l: 140 });
     const batea = (x, y, w, h) => { M.sec('batea', R(x, y, w, h), { ...cri, f: 16, ft: 'HIERRO', wl: 'HIERRO', l: 116 }); M.sec('templa', R(x + 16, y + 16, w - 32, h - 32), { ...cri, f: 0, ft: 'MELAZA_F', liq: true, wl: 'HIERRO', l: 124 }); };
     batea(544, 2048, 160, 736); batea(816, 2048, 160, 304); batea(816, 2544, 160, 240); batea(1088, 2048, 160, 304); batea(1088, 2544, 160, 240); batea(1360, 2048, 160, 304);
     M.sec('estrado', R(1568, 2496, 160, 448), { ...cri, f: 128, c: 256, ft: 'CHAPA_P', wl: 'HIERRO', l: 150 });
@@ -101,9 +123,9 @@ NIVEL({
     M.sec('arco_o', R(1728, 2240, 32, 160), { f: 0, c: 112, l: 128 });
     M.sec('ventana_o', R(1728, 2528, 32, 192), { ...cri, f: 176, c: 256, l: 150 });
     M.linea([1744, 2528], [1744, 2720], { tex: 'REJA', alto: 80, bala: false });
-    M.puerta('p_balO', R(1728, 2816, 16, 112), { f: 128, tex: 'PUERTA_H', modo: 'accion', espera: 0 });
-    M.sec('umbral_o', R(1744, 2816, 16, 112), { f: 128, c: 256, l: 130 });
-    M.sec('repisa', R(832, 1888, 256, 96), { ...cri, f: 40, ft: 'TABLON', wl: 'MADERA', l: 168 });
+    M.hueco(R(1696, 2784, 32, 160));
+    vano('p_balO', 1696, 2816, 64, 112, { f: 128, tex: 'PUERTA_H', modo: 'accion', espera: 0 });
+    M.sec('repisa', R(832, 1888, 256, 96), { ...cri, f: 80, ft: 'TABLON', wl: 'MADERA', l: 168 });
     M.puente('gal_cri', R(800, 2816, 768, 128), pasarela);
     M.puente('pas_cri', R(352, 2400, 1376, 96), pasarela);
 
@@ -114,34 +136,35 @@ NIVEL({
     M.sec('brocal', M.ngon(960, 1088, 128, 16), { ...rot, f: -64, ft: 'LAJA', wl: 'PIEDRA', l: 190, fx: 'fuego' });
     M.sec('brasero', M.ngon(960, 1088, 104, 16), { ...rot, f: -72, c: 1024, ct: 'CIELO', muro: 800, ft: 'BRASAS', liq: true, dmg: 10, l: 224, fx: 'fuego' });
     for (const [a, b] of [[1, 1], [-1, 1], [-1, -1], [1, -1]]) columna(960 + a * 240, 1088 + b * 240, 64, 'HIERRO', 12, 15);
-    [9, 11, 13].forEach(i => M.sec('fogata' + i, saliente(ROT, i, 0, 24), { ...rot, f: -56, c: 8, w: 'HORNO', l: 230, fx: 'fuego' }));
-    // entrada por el noreste, con su reparo
-    const umbR = { ...rot, c: 40, ft: 'CEMENTO', ct: 'TECHO_H', l: 112 };
-    M.sec('umbral_r', saliente(ROT, 2, 0, 32), umbR);
-    M.puerta('p_rot', saliente(ROT, 2, 32, 48), { f: -88, tex: 'PUERTA_H', espera: 5 });
-    const [, , purB, purA] = saliente(ROT, 2, 0, 48);
-    M.sec('purga', [purA, [1568, purA[1]], [1568, 1760], [purB[0], 1760], purB], { ...umbR, w: 'CANOS', l: 120 });
-    M.sec('cano2', R(1568, 1600, 192, 128), { ...umbR, c: 24, w: 'CANOS', l: 96 });
+    [9, 11, 13, 17].forEach(i => M.sec('fogata' + i, saliente(ROT, i, 0, i === 17 ? 36 : 24), { ...rot, f: -56, c: 8, w: 'HORNO', l: 230, fx: 'fuego' }));
+    // entrada por el este: caño, sala de purga, puerta y un codo que pasa por debajo de la galería de la llegada
+    const bajo = { ...rot, c: 40, ft: 'CEMENTO', w: 'CANOS', l: 104 };
+    M.sec('purga', R(1536, 1312, 192, 448), bajo);
+    M.sec('cano2', R(1728, 1600, 32, 128), { ...bajo, c: 24 });
+    vano('p_rot', 1568, 1280, 128, 32, { f: -88, tex: 'PUERTA_H', espera: 5 }, { l: 112 });
+    M.sec('codo', R(1568, 1248, 128, 32), bajo);
+    M.sec('codo_g', R(1568, 1024, 128, 224), { ...alta, f: -88, w: 'CANOS' });
+    M.sec('mirilla', R(1468, 1024, 100, 128), { ...alta, f: -88, c: 256, w: 'LADRILLO_H', l: 110 });
+    M.puente('piso_g', R(1568, 1024, 128, 224), { alto: 128, grosor: 88, ft: 'TABLON', ct: 'TECHO_H', tex: 'LADRILLO_H' });
+    M.puente('piso_m', R(1468, 1024, 100, 128), { alto: 128, grosor: 88, ft: 'TABLON', ct: 'TECHO_H', tex: 'LADRILLO_H' });
+    M.linea([1500, 1024], [1500, 1152], { tex: 'REJA', alto: 128, z: 216, ve: false });
     // salida al norte: sube a la repisa de los cristalizadores, sin vuelta
-    M.sec('umbral_n', R(896, 1596, 128, 28), umbR);
-    M.puerta('p_rotN', R(896, 1624, 128, 16), { f: -88, tex: 'PUERTA_H', modo: 'accion', espera: 0 });
-    M.sec('subida', R(896, 1640, 128, 24), { ...rot, c: 168, l: 110 });
-    M.escalera('es', 896, 1664, 'n', 7, { ...rot, c: 168, ancho: 128, z0: -88, ft: 'ESCALON_P', l: 116 });
+    M.sec('umbral_n', R(896, 1596, 128, 4), { ...bajo, w: 'LADRILLO_H' });
+    vano('p_rotN', 896, 1600, 128, 32, { f: -88, tex: 'PUERTA_H', modo: 'accion', espera: 0 });
+    M.sec('subida', R(896, 1632, 128, 64), { ...rot, c: 208, l: 110 });
+    M.escalera('es', 896, 1696, 'n', 6, { ...rot, c: 208, ancho: 128, z0: -88, dz: 24, ft: 'ESCALON_P', l: 116 });
 
     // ================= 5. calderas (este): válvula 2 =================
     const cal = { f: 0, c: 352, ft: 'LAJA', ct: 'TECHO_C', w: 'LADRILLO_H', l: 100 };
     M.sec('calderas', R(3552, 1504, 1216, 1504), cal);
-    M.sec('umb_c1', R(3488, 1600, 24, 128), { c: 128, l: 130 });
-    M.puerta('p_cobre', R(3512, 1600, 16, 128), { tex: 'PUERTA_COBRE', llave: 'cobre', espera: 0 });
-    M.sec('umb_c2', R(3528, 1600, 24, 128), { c: 128, l: 130 });
+    vano('p_cobre', 3488, 1600, 64, 128, { tex: 'PUERTA_COBRE', llave: 'cobre', espera: 0 });
     // cinta de bagazo sobre la pared oeste y tarima de la válvula
     M.sec('cinta', R(3552, 1856, 128, 1024), { ...cal, f: 128, ft: 'CINTA', wl: 'CANOS', sy: -150, l: 120 });
     M.sec('tarima', R(3552, 2880, 192, 128), { ...cal, f: 128, ft: 'CHAPA_P', wl: 'HIERRO', l: 160 });
     M.escalera('ev', 3968, 2880, 'o', 7, { ...cal, ancho: 128, z0: 0, ft: 'ESCALON_P' });
     M.sec('ventana_e', R(3488, 2560, 64, 224), { ...cal, f: 176, c: 272, l: 140 });
-    M.sec('umb_e1', R(3528, 2896, 24, 96), { f: 128, c: 256, l: 140 });
-    M.puerta('p_balE', R(3512, 2896, 16, 96), { f: 128, tex: 'PUERTA_H', modo: 'accion', espera: 0 });
-    M.sec('umb_e2', R(3488, 2896, 24, 96), { f: 128, c: 256, l: 140 });
+    M.linea([3520, 2560], [3520, 2784], { tex: 'REJA', alto: 96, bala: false });
+    vano('p_balE', 3488, 2880, 64, 96, { f: 128, tex: 'PUERTA_H', modo: 'accion', espera: 0 }, {}, 32);
     // foso de cenizas
     const cen = { ...cal, f: -112, ft: 'CENIZA', wl: 'LADRILLO_H', l: 112 };
     M.sec('foso', R(3872, 1504, 224, 1056), cen);
@@ -161,28 +184,24 @@ NIVEL({
     M.sec('cenicero', [[3616, 736], [3776, 672], [4416, 672], [4576, 832], [4576, 1152], [4416, 1344], [4160, 1376], [3616, 1376]], pat);
     M.sec('boca_cen', R(3872, 1376, 224, 128), { ...cen, c: 0, l: 120 });
     M.montacargas('ele_cen', R(3616, 1248, 128, 128), { ...pat, abajo: -112, arriba: 0, l: 130 });
-    M.sec('pasaje', [[3360, 1248], [3616, 1248], [3616, 1376], [3488, 1376], [3488, 1464], [3360, 1464]], { c: 128, l: 116 });
-    M.puerta('p_cen', R(3360, 1464, 128, 16), { tex: 'PUERTA_H', modo: 'accion', espera: 0 });
-    M.sec('umb_cen', R(3360, 1480, 128, 24), { c: 128, l: 130 });
+    M.sec('pasaje', [[3360, 1248], [3616, 1248], [3616, 1376], [3488, 1376], [3488, 1472], [3360, 1472]], { c: 128, l: 116 });
+    vano('p_cen', 3360, 1472, 128, 32, { tex: 'PUERTA_H', modo: 'accion', espera: 0 });
 
     // ================= 7. tableros (norte): válvula 3 =================
     const tab = { f: 128, c: 256, ft: 'BALDOSA', ct: 'TECHO_P', w: 'AZULEJO', l: 132 };
-    M.sec('tableros', [[2176, 3136], [2816, 3136], [2816, 3520], [2688, 3648], [2304, 3648], [2176, 3520]], tab);
-    M.sec('umb_v', R(2656, 3104, 128, 16), { f: 128, c: 256, l: 150 });
-    M.puerta('p_verdin', R(2656, 3120, 128, 16), { f: 128, tex: 'PUERTA_VERDIN', llave: 'verdin', espera: 0 });
-    [2240, 2432].forEach(x => { M.sec('ventana_t', R(x, 3104, 128, 32), { ...tab, f: 176, l: 160 }); M.linea([x, 3120], [x + 128, 3120], { tex: 'REJA', alto: 80, bala: false }); });
-    M.puerta('p_tabO', R(2160, 3376, 16, 128), { f: 128, tex: 'PUERTA_H', modo: 'accion', espera: 0 });
-    M.sec('umb_to', R(2144, 3376, 16, 128), { f: 128, c: 256, l: 120 });
+    M.sec('tableros', [[2176, 3168], [2816, 3168], [2816, 3552], [2688, 3680], [2304, 3680], [2176, 3552]], tab);
+    vano('p_verdin', 2656, 3104, 128, 64, { f: 128, tex: 'PUERTA_VERDIN', llave: 'verdin', espera: 0 }, { l: 150 }, 32);
+    [2240, 2432].forEach(x => { M.sec('ventana_t', R(x, 3104, 128, 64), { ...tab, f: 176, l: 160 }); M.linea([x, 3136], [x + 128, 3136], { tex: 'REJA', alto: 80, bala: false }); });
+    vano('p_tabO', 2144, 3376, 32, 128, { f: 128, tex: 'PUERTA_H', modo: 'accion', espera: 0 });
     M.escalera('eto', 2144, 3376, 'o', 7, { c: 256, ancho: 128, z0: 128, dz: -16, ft: 'ESCALON_P' });
-    M.sec('bajada', [[1792, 3152], [1920, 3152], [1920, 3504], [1792, 3504]], { c: 256, l: 104 });
-    M.puerta('p_no', R(1792, 3128, 128, 24), { tex: 'PUERTA_H', modo: 'accion', espera: 0 });
-    M.sec('umb_no', R(1792, 3104, 128, 24), { c: 112, l: 120 });
+    M.sec('bajada', R(1792, 3168, 128, 336), { c: 256, l: 104 });
+    vano('p_no', 1792, 3104, 128, 64, { tex: 'PUERTA_H', modo: 'accion', espera: 0 }, { c: 120 }, 32);
 
     // ================= 8. boca de salida, túnel y playa de tanques =================
     const tun = { f: -168, c: -40, ft: 'CEMENTO', ct: 'TECHO_H', w: 'LADRILLO_H', l: 112 };
     M.sec('umb_b', R(2880, 3104, 128, 32), tun);
-    M.puerta('p_boca', R(2880, 3136, 128, 16), { f: -168, tex: 'PUERTA_H', modo: 'accion', espera: 0 });
-    M.sec('tunel', R(2848, 3152, 192, 352), { ...tun, c: -24 });
+    vano('p_boca', 2880, 3136, 128, 32, { f: -168, tex: 'PUERTA_H', modo: 'accion', espera: 0 });
+    M.sec('tunel', R(2848, 3168, 192, 336), { ...tun, c: -24 });
     M.escalera('ey', 3040, 3312, 'e', 6, { ...tun, c: 120, ancho: 160, z0: -168, dz: 24, ft: 'ESCALON_P' });
     const playa = { f: 0, c: 512, ct: 'CIELO', muro: 208, ft: 'TIERRA', w: 'LADRILLO_H', l: 96 };
     M.sec('playa', [[3232, 3168], [4640, 3168], [4768, 3296], [4768, 4224], [4576, 4416], [3424, 4416], [3232, 4224]], playa);
@@ -193,7 +212,7 @@ NIVEL({
     // ================= válvulas y progresión =================
     M.palanca('v1', 1728, 2768, 180, { tex: 'd_valvula', accion: [['piso', 'pileta', -72, 40], ['piso', 'cajon0', -56, 40], ['piso', 'cajon1', -72, 40], ['piso', 'cajon2', -88, 40], ['abrir', 'p_balO', 'queda'], ['mensaje', 'La pileta baja. Algo se hundió al sur.', 4]] });
     M.palanca('v2', 3648, 3008, 270, { tex: 'd_valvula', accion: [['piso', 'pileta', -136, 40], ['piso', 'comp1', -40, 60], ['abrir', 'p_balE', 'queda'], ['mensaje', 'Se abrió la primera compuerta.', 4]] });
-    M.palanca('v3', 2496, 3648, 270, { tex: 'd_valvula', accion: [['piso', 'pileta', -200, 40], ['piso', 'comp2', -104, 60], ['abrir', 'p_tabO', 'queda'], ['abrir', 'p_no', 'queda'], ['abrir', 'p_boca', 'queda'], ['mensaje', 'La pileta quedó seca. Hay una boca en el fondo.', 4]] });
+    M.palanca('v3', 2496, 3680, 270, { tex: 'd_valvula', accion: [['piso', 'pileta', -200, 40], ['piso', 'comp2', -104, 60], ['abrir', 'p_tabO', 'queda'], ['abrir', 'p_no', 'queda'], ['abrir', 'p_boca', 'queda'], ['mensaje', 'La pileta quedó seca. Hay una boca en el fondo.', 4]] });
     M.palanca('pal_cen', 3360, 1312, 0, { accion: [['abrir', 'p_cen', 'queda']] });
     E();
     function E() {
@@ -206,5 +225,5 @@ NIVEL({
       M.cosa('calderero', 4256, 3824, { ang: 200, grupo: 'cald3' });
       M.alMorir('cald3', [['abrir', 'p_salida', 'queda']]);
     }
-    void baranda; void dif;
+    void dif;
   } });
