@@ -4,8 +4,8 @@
 NIVEL({
   id: 'l1', nombre: 'El cañaveral', lugar: 'Ingenio El Desvelo · 21:40', cielo: 'CIELO_QUEMA', musica: 'l1',
   antes: [
-    'Llegaste a Tucumán en el tren de los golondrinas. Tu cuadrilla venía de Santiago, diez hombres. Entraron a El Desvelo el lunes.',
-    'El viernes el pagador leyó la planilla sin nombrar a los diez. En el almacén te contaron del perro negro que arrastra cadenas bajo el trapiche.',
+    'Llegaste a Tucumán en el tren de los golondrinas. Tu cuadrilla venía de Santiago: Rosa y cuatro hombres. Entraron a El Desvelo el lunes.',
+    'El viernes el pagador leyó la planilla sin nombrar a los cinco. En el almacén te contaron del perro negro que arrastra cadenas bajo el trapiche.',
     'Dicen que el patrón le entrega un obrero por año y la zafra sale buena. Este invierno la zafra viene muy buena.',
     'Tenés un machete, un revólver y cuarenta balas. Al norte ya prendieron el cañaveral.'],
   portada: [[4560, 4432, 60, 3.3, 0.04, 0.12], [2900, 2830, 70, 2.95, 0.06, 0.14], [1000, 2960, 60, 3.4, 0.07, 0.12], [2700, 4060, 80, 2.95, 0.04, 0.14]],
@@ -57,7 +57,7 @@ NIVEL({
     macizo(R(3640, 3776, 24, 32), 136, 'TABLAS'); macizo(R(3792, 3776, 24, 32), 136, 'TABLAS');
     M.sec('rincon_rancho', [[4344, 3040], [4392, 3168], [4544, 3176], [4600, 3104], [4552, 3024]], { ft: 'PASTO', l: 84, secreto: true }); cortina([4354, 3040], [4400, 3168]);
     M.sec('patio_rancho', [[3520, 3040], [3600, 3280], [3800, 3360], [3936, 3304], [3936, 3104], [3808, 2976], [3680, 2816], [3520, 2800], [3456, 2912]], { l: 136 }); charco(3512, 2912, 104, 184);
-    // rancho de adobe: dormitorio de los diez y cocina, con galería al oeste
+    // rancho de adobe: dormitorio de la cuadrilla y cocina, con galería al oeste
     macizo(R(4032, 3072, 256, 448), 128, 'ADOBE', 'PASTO');
     const dentro = { c: 120, ct: 'TECHO_V', ft: 'TIERRA', w: 'ADOBE', wu: 'ADOBE', l: 92 };
     M.sec('rancho', R(4056, 3096, 208, 400), dentro); macizo(R(4056, 3360, 120, 16), 120, 'ADOBE'); M.sec('cocina', R(4056, 3376, 208, 120), { ...dentro, l: 140 });

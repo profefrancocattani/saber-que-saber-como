@@ -58,8 +58,8 @@ NIVEL({
     // caño por debajo del andén sur: de la boca del cajón hacia el oeste
     const cano = [[2144, 1792], [2272, 1792], [2272, 1600], [1760, 1600], [1760, 1728], [2144, 1728]];
     M.sec('cano', cano, { ...sala, f: -88, w: 'CANOS', wl: 'CANOS', ft: 'CEMENTO', l: 104 });
-    // boca de salida: pasa por debajo del andén norte y se destapa a medida que baja la melaza
-    M.sec('bocaC', R(2880, 2848, 128, 256), { ...caldo, dmg: 0, l: 140, fx: '', tag: 'tinaC' });
+    // boca de salida: pasa por debajo del andén norte y se destapa a medida que baja la melaza (arranca en -56: los enemigos necesitan 40 u libres para conocer el paso)
+    M.sec('bocaC', R(2880, 2848, 128, 256), { ...caldo, f: -56, dmg: 0, l: 140, fx: '', tag: 'tinaC' });
     // --- seis tachos: tambor de cobre, melaza a la vista y campana hasta el techo
     const campanas = [], tacho = (x, y, o = {}) => { const d = M.ngon(x, y, 80, 16); M.sec('tacho', M.ngon(x, y, 104, 16), { ...sala, f: o.id ? 176 : 208, ft: 'COBRE', wl: 'COBRE', l: 156 }); M.sec('caldo_tacho', d, { ...caldo, f: 192, dmg: 14, l: 224, tag: '', ...o }); campanas.push(d); };
     for (const y of [1936, 2320, 2704]) { if (y < 2704) tacho(2016, y); tacho(3232, y); }
@@ -185,6 +185,8 @@ NIVEL({
     M.sec('foso', R(3872, 1504, 224, 1056), cen);
     M.sec('brasas', R(3936, 1664, 96, 832), { ...cen, f: -120, ft: 'BRASAS', liq: true, dmg: 10, l: 216, fx: 'fuego' });
     M.escalera('ef', 3872, 2560, 'n', 6, { ...cen, ancho: 224, z0: -112, ft: 'ESCALON_P' });
+    // baranda baja en los dos bordes del foso, con lugar para los cruces
+    for (const x of [3872, 4096]) for (const [y1, y2] of [[1504, 1728], [1824, 2080], [2176, 2432], [2528, 2560]]) M.linea([x, y1], [x, y2], { tex: 'BARANDA', alto: 36, bala: false });
     // cuatro calderas: bocas de horno al frente y techo transitable
     const CALD = [1568, 1888, 2208, 2528];
     CALD.forEach((y, i) => { M.sec('reflejo', R(4272, y, 80, 224), { ...cal, l: i === 2 ? 84 : 196, fx: i === 2 ? '' : 'fuego' }); M.sec('caldera', R(4352, y, 224, 224), { ...cal, f: 160, ft: 'CHAPA_P', l: 116 }); for (const [a, b] of [[[4352, y], [4352, y + 224]], [[4576, y], [4576, y + 224]], [[4352, y], [4576, y]], [[4352, y + 224], [4576, y + 224]]]) M.pared(a, b, { tex: 'HIERRO' }); });
@@ -292,9 +294,9 @@ NIVEL({
     tanda(...MA, [['capataz', 3040, 2128, 200, { ...guardia, ...arriba }]]);
     tanda(...CP, [['luzmala', 2624, 1550, 180, { ...guardia, ...arriba }]]);
     // 5. calderas: la válvula trae al segundo calderero, que tira por encima del foso y guarda su portón
-    tanda(...TODAS, [['calderero', 4200, 2020, 200, { grupo: 'cald2', aparece: true }], ['peon', 3760, 2400, 270], ['quemado', 4200, 2880, 230], ['peon', 4200, 1600, 180], ['capataz', 4460, 2620, 200, { z: 160 }]]);
+    tanda(...TODAS, [['calderero', 4200, 2020, 200, { grupo: 'cald2', aparece: true }], ['peon', 3760, 2400, 270], ['quemado', 4200, 2880, 230], ['peon', 4200, 1600, 180]]);
     
-    tanda(...MA, [['capataz', 4460, 1680, 180, { z: 160 }], ['quemado', 4680, 2900, 180]]);
+    tanda(...MA, [['capataz', 4460, 1680, 180, { z: 160 }], ['capataz', 4460, 2620, 200, { z: 160 }], ['quemado', 4680, 2900, 180]]);
     tanda(...CP, [['luzmala', 4680, 1900, 180]]);
     M.alMorir('cald2', [['abrir', 'p_foso', 'queda'], ['mensaje', 'Se abrió el foso. Algo sacude la ceniza.', 4], ['esperar', 1], ['despertar', 'foso']]);
     const foso = { grupo: 'foso', aparece: true }, boca = { grupo: 'boca', aparece: true };
@@ -303,9 +305,8 @@ NIVEL({
     tanda(...G, [['cenizo', 4064, 1700, 90, foso], ['cenizo', 4064, 1330, 90, boca]]);
     tanda(...CP, [['cenizo', 4064, 1960, 90, foso]]);
     // 6. cenicero: la almamula entre lomas de ceniza
-    tanda(...TODAS, [['almamula', 4120, 960, 110], ['cenizo', 4460, 900, 160]]);
+    tanda(...TODAS, [['almamula', 4120, 960, 110], ['cenizo', 4460, 900, 160], ['capataz', 4270, 752, 110]]);
     tanda(...G, [['cenizo', 3700, 820, 60], ['peon', 3420, 1320, 0]]);
-    tanda(...MA, [['capataz', 4270, 752, 110]]);
     // 7. tableros
     tanda(...TODAS, [['capataz', 2496, 3560, 270]]);
     tanda(...G, [['peon', 2300, 3420, 300], ['quemado', 1856, 3260, 90]]);
@@ -332,12 +333,12 @@ NIVEL({
       ['locro', 420, 2560], ['botas', 400, 2448, 128], ['balas', 640, 1960], ['chapita', 1600, 2880, 128], ['chapita', 1640, 2880, 128], ['chapita', 1680, 2880, 128], ['remaches', 1640, 2560], ['guarapo', 1640, 2620],
       ['fogon', 1640, 1420], ['guardamonte', 1632, 1190, -88], ['balas_c', 1580, 1380], ['metralla', 1660, 1500], ['locro', 1600, 1680], ['metralla', 600, 960], ['locro', 1330, 1230], ['locro', 960, 660], ['metralla', 1320, 940],
       ['melaza', 960, 1936, 80],
-      ['fogon', 3680, 1664], ['guardamonte', 3752, 1600], ['locro', 3720, 1580], ['remaches_c', 3760, 1730], ['guarapo', 4680, 2700], ['metralla', 3700, 2900, 128], ['guarapo', 4464, 2640, 160], ['locro', 3700, 2940, 128], ['metralla', 4680, 1700],
+      ['fogon', 3680, 1664], ['guardamonte', 3752, 1600], ['locro', 3720, 1580], ['remaches_c', 3760, 1730], ['guarapo', 4680, 2700], ['metralla', 3700, 2900, 128], ['guarapo', 4464, 2640, 160], ['locro', 3700, 2940, 128],
       ['balas', 3700, 1200], ['guarapo', 4300, 752], ['locro', 3984, 1560], ['guardamonte', 3984, 1460], ['ficha_verdin', 4320, 1040],
       ['balas', 2240, 3230], ['locro', 2750, 3300], ['fogon', 2940, 3420],
-      ['balas', 3360, 3700], ['metralla', 3440, 3240], ['guarapo', 3860, 3250], ['locro', 4600, 3340], ['melaza', 4640, 4240], ['remaches', 3500, 4100],
+      ['balas', 3360, 3700], ['metralla', 3440, 3240], ['guarapo', 3860, 3250], ['locro', 4600, 3340], ['chapita', 4640, 4240], ['remaches', 3500, 4100],
       // rincones y vales
-      ['vale', 2016, 2720], ['peto', 2016, 2690], ['vale', 4480, 2320], ['yunta', 4480, 2280], ['vale', 3950, 560], ['mate', 4020, 560],
+      ['vale', 2016, 2720], ['peto', 2016, 2690], ['vale', 4480, 2320], ['mate', 4480, 2280], ['vale', 3950, 560], ['yunta', 4020, 560],
       ['vale', 1660, 1816], ['zurron', 1580, 1816], ['vale', 4144, 3420],
     ]);
 

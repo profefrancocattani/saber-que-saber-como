@@ -8,7 +8,7 @@ NIVEL({
     'Este año el renglón tiene cinco nombres anotados con lápiz: Rosa, Eusebio, Nicanor, Santos y el Chango Ibarra. Tu cuadrilla.',
     'Abajo suena una cadena.'],
   vistas: [[1330, 4048, 130, 0.24, 0.05, 0.12], [2520, 1790, -392, -1.3, 0.09, 0.14]],
-  final: { lugar: 'El Desvelo · 06:50', t: 'Amanece', vistas: [[2990, -320, 84, -0.3, 0.12, 0.14], [3480, -640, 96, 2.5, 0.1, 0.12]], p: [
+  final: { lugar: 'El Desvelo · 06:50', t: 'Amanece', vistas: [[2990, -320, 84, -0.3, 0.12, 0.14], [3560, -400, 176, 3.12, 0.07, 0.12]], p: [
     'Salen por la acequia, de a uno. Rosa cuenta en voz alta y repite la cuenta: cinco, y vos.',
     'Eusebio trae la planilla adentro de la camisa. La abren en el piso, buscan agosto y le arriman el farol. El papel prende rápido.',
     'Nicanor se lava las manos en el agua fría. Santos encontró su sombrero. El Chango se durmió sentado, con la boca abierta.',
@@ -202,7 +202,7 @@ NIVEL({
     for (const [id, a, b] of [['mel_a', 37.5, 67.5], ['mel_b', 157.5, 202.5], ['mel_c', 292.5, 322.5]]) igual(gui, id, gajo(G, 832, RG, a, b), { f: FG - 16, ft: 'MELAZA', liq: true, dmg: 8, wl: 'ROCA', l: 200, fx: 'pulso' });
     // cuatro repisas con munición: ahí no llega la onda del piso
     for (const [id, a, b] of [['rep_e', -7.5, 22.5], ['rep_no', 112.5, 142.5], ['rep_so', 217.5, 247.5], ['rep_se', 322.5, 337.5]]) igual(gui, id, gajo(G, 832, RG, a, b), { f: FG + 40, ft: 'LOSA', wl: 'PIEDRA', l: 206 });
-    for (let i = 0; i < 6; i++) columna(M.ngon(...pt(G, 520, 60 * i), 72, 8, 22.5), i % 2 ? 'RAICES' : 'ROCA');
+    for (let i = 0; i < 8; i++) columna(M.ngon(...pt(G, 520, 22.5 + 45 * i), 72, 8, 22.5), i % 2 ? 'RAICES' : 'ROCA');
     for (const g of [-37.5, 22.5, 82.5, 97.5, 142.5, 202.5, 262.5]) M.pared(pt(G, RG, g), pt(G, RG, g + 15), { tex: 'RAICES' });
     M.sec('paso_g', rect(2496, 1976, 128, 56), { f: -432, c: -304, w: 'PIEDRA' });
     M.puerta('porton', rect(2496, 1992, 128, 24), { f: -432, tex: 'PORTON', espera: 4 });
@@ -237,9 +237,9 @@ function poblar({ M, dif, pon, pt, POZO, G, FP, FG }) {
   pon('chapita', [[1010, 4272], [1060, 4272], [1200, 4240], [1200, 4150]]);
   M.cosa('guarapo', 720, 4176);
   M.alMorir('nave', [['abrir', 'rejas_n', 'queda'], ['mensaje', 'Se levantan las rejas del fondo de la nave', 3]]);
-  pon('peon', [[2060, 4190, 180, { grupo: 'nave', patrulla: [[2060, 4190], [1480, 4190]] }], [2300, 3920, 180, { min: 1, grupo: 'nave', patrulla: [[2300, 3920], [1500, 3920]] }], [2060, 4048, 180, { min: 3 }]]);
-  pon('cenizo', [[2290, 4200, 180, llega('nave')], [2290, 3900, 180, llega('nave')], [1450, 3900, 0, llega('nave', { min: 1 })], [1450, 4200, 0, llega('nave', { min: 3 })]]);
-  pon('luzmala', [[2520, 4200, 180, { emboscada: true, min: 2 }], [2320, 4048, 180, llega('nave')], [2300, 4048, 180, { min: 2 }]]);
+  pon('peon', [[2060, 4190, 180, { grupo: 'nave', patrulla: [[2060, 4190], [1480, 4190]] }], [2300, 3920, 180, { min: 1, grupo: 'nave', patrulla: [[2300, 3920], [1500, 3920]] }]]);
+  pon('cenizo', [[2290, 4200, 180, llega('nave')], [2290, 3900, 180, llega('nave')], [1450, 3900, 0, llega('nave', { min: 1 })]]);
+  pon('luzmala', [[2520, 4200, 180, { emboscada: true, min: 3 }], [2320, 4048, 180, llega('nave')], [2300, 4048, 180, { min: 2 }]]);
   aviso(1744, 3840, 96, 416, 'Entre los nichos se mueve ceniza', 3, [['sonido', 'cadena'], ['despertar', 'nave']]);
   aviso(2256, 4000, 160, 96, 'Un nicho recién barrido: 1932', 4);
   pon('metralla', [[1420, 4220], [1900, 3870]]); M.cosa('balas', 1330, 3880); M.cosa('remaches', 2200, 3870);
@@ -258,26 +258,26 @@ function poblar({ M, dif, pon, pt, POZO, G, FP, FG }) {
   aviso(2930, 2676, 144, 90, 'Hay comida fresca. Alguien pasó por acá hace un rato', 4, [], 'ficha:verdin');
   // el fondo se puebla cuando se vuelve con la ficha
   M.cosa('viuda', 2560, 3330, { ang: 270, ...llega('fondo', { z: FP }) });
-  pon('cenizo', [[2300, 3072, 0, llega('fondo', { z: FP })], [2690, 3320, 270, llega('fondo', { z: FP, min: 2 })], [2300, 3180, 0, llega('fondo', { z: FP, min: 3 })]]);
+  pon('cenizo', [[2300, 3072, 0, llega('fondo', { z: FP })], [2690, 3320, 270, llega('fondo', { z: FP, min: 2 })]]);
   pon('luzmala', [[2150, 2670, 0, { z: FP, min: 1 }], [2620, 3230, 270, llega('fondo', { z: FP, min: 2 })], [3800, 3264, 180, { min: 1 }]]);
-  pon('quemado', [[2330, 2970, 0, llega('fondo', { z: FP, min: 2 })], [2460, 3330, 0, llega('fondo', { z: FP, min: 3 })]]);
+  pon('quemado', [[2330, 2970, 0, llega('fondo', { z: FP, min: 3 })]]);
   M.zona(M.rect(2230, 2700, 660, 560), { si: 'ficha:verdin', accion: [['temblor', 1], ['cerrar', 'atajo'], ['mensaje', 'Alguien llora al lado de la cadena grande', 4], ['despertar', 'fondo']] });
   M.alMorir('fondo', [['sonido', 'cadena'], ['abrir', 'reja_v', 'queda'], ['mensaje', 'Afloja la cadena y se levanta la reja del sur', 4]]);
-  pon('locro', [[2560, 3000]], { z: FP }); pon('metralla', [[2700, 2720]], { z: FP });
+  pon('locro', [[2560, 3000]], { z: FP }); pon('guarapo', [[2350, 3080], [2780, 3060], [2560, 2720], [2620, 3340]], { z: FP, max: 1 }); pon('metralla', [[2700, 2720]], { z: FP });
 
   // ---------- 3. cadenas ----------
   M.cosa('almamula', 4080, 3440, { ang: 180, emboscada: true }); M.cosa('almamula', 3300, 3440, { ang: 0, min: 3, emboscada: true });
   pon('capataz', [[3480, 3616, 270], [3800, 3616, 270, { min: 1 }]], { z: -32 });
   pon('peon', [[3560, 2990, 180], [4060, 3050, 180, { min: 1 }]]);
-  pon('quemado', [[4140, 3500, 180], [4100, 3560, 180, { min: 2, emboscada: true }], [3560, 3380, 180, { min: 2, emboscada: true }]]);
+  pon('quemado', [[4140, 3500, 180], [4100, 3560, 180, { min: 2, emboscada: true }], [3560, 3380, 180, { min: 3, emboscada: true }]]);
   M.cosa('melaza', 3552, 3264); M.cosa('remaches', 3860, 3616, { z: -32 }); M.cosa('locro', 3200, 3590, { z: -80, max: 0 }); M.cosa('metralla', 4120, 3000); M.cosa('guarapo', 4100, 3600); M.cosa('guarapo', 3300, 2920);
   // rincón 2: el cuarto de los ganchos
   M.cosa('vale', 3552, 3776); M.cosa('centella', 3488, 3776); M.cosa('mate', 3616, 3776); M.cosa('zurron', 3488, 3712);
 
   // ---------- 4. celdas ----------
   M.cosa('ficha_verdin', 3520, 2120);
-  M.cosa('cenizo', 3480, 2470, { ang: 0, min: 1 }); pon('peon', [[3330, 2300, 0], [3860, 2420, 90, { min: 2 }]]);
-  M.cosa('capataz', 3640, 2560, { z: -272, ang: 330 }); M.cosa('capataz', 3860, 2560, { z: -272, ang: 330, min: 3 });
+  M.cosa('cenizo', 3480, 2470, { ang: 0, min: 1 }); pon('peon', [[3330, 2300, 0], [3860, 2420, 90, { min: 3 }]]);
+  M.cosa('capataz', 3640, 2560, { z: -272, ang: 330, min: 1 }); M.cosa('capataz', 3860, 2560, { z: -272, ang: 330, min: 3 });
   // enjaulados: se les puede tirar por la reja antes de abrirla
   M.cosa('peon', 3540, 2730, { ang: 270, emboscada: true }); M.cosa('quemado', 3732, 2730, { ang: 270, emboscada: true, min: 1 });
   // cuando se levanta la ficha, alguien dejó comida y un fogón prendido en la boca del pozo
@@ -295,10 +295,10 @@ function poblar({ M, dif, pon, pt, POZO, G, FP, FG }) {
   // ---------- 5. horno ----------
   M.cosa('calderero', 1560, 3390, { ang: 270, emboscada: true });
   pon('quemado', [[1810, 2760, 90], [1300, 3400, 0, { min: 1 }], [1300, 2720, 0, llega('horno', { min: 2 })]]);
-  pon('peon', [[1860, 3330, 270], [1270, 2960, 0, { min: 2, emboscada: true }]]); M.cosa('peon', 1880, 2670, { ang: 180, grupo: 'horno', aparece: true }); pon('quemado', [[1700, 3420, 180, llega('horno', { min: 2 })]]); M.cosa('capataz', 1500, 3496, { z: -256, ang: 300, min: 2 });
+  pon('peon', [[1860, 3330, 270], [1270, 2960, 0, { min: 3, emboscada: true }]]); M.cosa('peon', 1880, 2670, { ang: 180, grupo: 'horno', aparece: true }); pon('quemado', [[1700, 3420, 180, llega('horno', { min: 2 })]]); M.cosa('capataz', 1500, 3496, { z: -256, ang: 300, min: 2 });
   pon('cenizo', [[1560, 3400, 180, llega('horno', { min: 3 })]]);
   M.palanca('rejas', 1088, 3136, 0, { accion: [['abrir', 'rejas', 'queda'], ['mensaje', 'Lejos, abajo, se levantan las rejas', 4], ['despertar', 'horno']] });
-  M.cosa('locro', 1144, 2940); M.cosa('guardamonte', 1940, 3200, { z: -272 }); M.cosa('guardamonte', 2010, 2670, { z: FP }); M.cosa('metralla', 1144, 3250); M.cosa('remaches', 1240, 2700); M.cosa('guarapo', 1800, 3500, { z: -352, max: 0 });
+  M.cosa('locro', 1144, 2940); M.cosa('guardamonte', 1940, 3200, { z: -272 }); M.cosa('guardamonte', 2010, 2670, { z: FP }); M.cosa('locro', 1900, 2640, { z: -368, max: 1 }); M.cosa('metralla', 1144, 3250); M.cosa('remaches', 1240, 2700); M.cosa('guarapo', 1800, 3500, { z: -352, max: 0 });
   M.cosa('vale', 1176, 3440, { z: -256 }); M.cosa('metralla', 1400, 3496, { z: -256 });
   // rincón 3: la hornalla apagada
   M.cosa('botas', 1536, 3140); M.cosa('metralla', 1580, 3060); M.cosa('chapita', 1500, 3060); M.cosa('chapita', 1500, 3090); M.cosa('huesos', 1560, 3110); M.cosa('sombrero', 1490, 3150);
@@ -306,10 +306,10 @@ function poblar({ M, dif, pon, pt, POZO, G, FP, FG }) {
   // ---------- 6. antesala ----------
   // el fogón va primero y la comida después: cada intento contra el jefe sale con la mochila llena
   M.cosa('fogon', 2560, 2392);
-  const fila = [['centella_c', 2216], ['remaches_c', 2184], ['metralla_c', 2152], ['melaza', 2120], ['peto', 2088], ['yunta', 2056], ['poncho', 2020]];
+  const fila = [['centella_c', 2216], ['remaches_c', 2184], ['remaches_c', 2248], ['metralla_c', 2152], ['melaza', 2120], ['peto', 2088], ['yunta', 2056], ['poncho', 2020]];
   for (const [t, y] of fila) M.cosa(t, 2560, y);
   pon('barril', [[2508, 2064], [2612, 2064]]);
-  M.cosa('balas', 2690, 2300); M.cosa('melaza', 2360, 2256); M.cosa('locro', 2760, 2256, { max: 0 });
+  M.cosa('melaza', 2360, 2256); M.cosa('locro', 2760, 2256, { max: 0 });
   aviso(2496, 2460, 128, 32, 'Respira del otro lado del portón. Cargá todo', 4);
 
   // ---------- 7. guarida ----------
@@ -317,13 +317,16 @@ function poblar({ M, dif, pon, pt, POZO, G, FP, FG }) {
   M.cosa('familiar', G[0], G[1], { ang: 90, grupo: 'jefe', emboscada: true });
   M.alMorir('jefe', [['musica', 'l5'], ['temblor', 1], ['abrir', 'salida', 'queda'], ['mensaje', 'Se abrió la piedra del fondo. Entra aire', 5]]);
   const rep = (g, tipo, q = {}) => M.cosa(tipo, ...pt(G, 890, g), q);
-  rep(-3, 'remaches_c'); rep(4, 'locro'); rep(11, 'metralla_c'); 
+  rep(-3, 'remaches'); rep(4, 'locro'); rep(11, 'metralla'); 
   rep(117, 'chapita'); rep(124, 'centella_c'); rep(131, 'balas_c'); rep(138, 'guarapo');
   rep(243, 'chapita'); rep(222, 'guarapo'); rep(228, 'guarapo'); rep(236, 'guardamonte');
   rep(325, 'guarapo'); rep(330, 'melaza'); rep(335, 'remaches_c');
   // al pie de los pilares, para no tener que cruzar todo
-  for (let i = 0; i < 12; i++) { M.cosa('guarapo', ...pt(G, i % 2 ? 660 : 380, 15 + 30 * i), i % 6 === 2 ? { max: 0 } : i % 4 === 0 ? { max: 1 } : {}); M.cosa('chapita', ...pt(G, 520, 30 + 60 * i + (i > 5 ? 8 : -8))); }
-  M.cosa('yunta', ...pt(G, 640, 270)); for (const g of [45, 165, 285]) M.cosa('guardamonte', ...pt(G, 430, g)); M.cosa('guardamonte', ...pt(G, 640, 90)); pon('guardamonte', [[...pt(G, 620, 200), 0, { max: 0 }]]); pon('metralla', [[...pt(G, 620, 60)], [...pt(G, 620, 300)]], { max: 0 }); pon('tambor', [30, 150, 210, 330].map(g => pt(G, 790, g)));
+  for (let i = 0; i < 12; i++) { M.cosa('guarapo', ...pt(G, i % 2 ? 660 : 380, 15 + 30 * i), i % 3 === 2 ? { max: 1 } : {}); if (i < 8) M.cosa('chapita', ...pt(G, 520, 45 * i)); }
+  for (const [r, g] of [[300, 90], [300, 210], [300, 330], [640, 30], [640, 150], [640, 210], [640, 330]]) M.cosa('locro', ...pt(G, r, g), r > 600 && g > 200 ? { max: 1 } : {});
+  // El Familiar se come la mitad de cada tiro: la munición tiene que alcanzar para el doble de su vida
+  for (const [t, r, g] of [['remaches_c', 420, 0], ['metralla_c', 420, 125], ['remaches_c', 420, 245], ['centella_c', 420, 305]]) M.cosa(t, ...pt(G, r, g));
+  M.cosa('yunta', ...pt(G, 640, 270)); for (const g of [45, 165, 285]) M.cosa('guardamonte', ...pt(G, 430, g)); M.cosa('guardamonte', ...pt(G, 640, 75)); for (const g of [105, 225, 345]) M.cosa('guardamonte', ...pt(G, 430, g), { max: 1 }); pon('guardamonte', [[...pt(G, 620, 200), 0, { max: 0 }]]); pon('metralla', [[...pt(G, 620, 60)], [...pt(G, 620, 300)]], { max: 0 }); pon('tambor', [30, 150, 210, 330].map(g => pt(G, 790, g)));
 
   // ---------- 8. la subida ----------
   aviso(2464, -440, 160, 160, 'Rosa, desde arriba: «Estamos los cinco. Subí»', 5);
@@ -364,7 +367,7 @@ function escena({ M, pon, pt, POZO, G, FP, FG }) {
   // antesala
   pon('vela', [[2340, 2190], [2340, 2322], [2780, 2190], [2780, 2322]]); pon('sombrero', [[2430, 2120], [2690, 2120]]); pon('antorcha', [[2410, 2110], [2710, 2110]]); M.calco('d_tiza_poraca', 2336, 2256, 0); M.calco('d_tiza_diez', 2784, 2256, 180);
   // guarida: fuego en los pilares, huesos y cadenas del techo
-  for (let i = 0; i < 6; i++) { const g = 60 * i; M.cosa('antorcha', ...pt(G, 430, g)); M.cosa('cadena', ...pt(G, 330, g + 30)); M.cosa('huesos', ...pt(G, 700, g + 22)); M.calco(i % 2 ? 'd_zarpazo0' : 'd_zarpazo1', pt(G, 520, g)[0], pt(G, 520, g)[1] + 66.5, 90, { z: 80 }); }
+  for (let i = 0; i < 8; i++) { const g = 22.5 + 45 * i; M.cosa('antorcha', ...pt(G, 430, g)); M.cosa('cadena', ...pt(G, 330, g + 30)); M.cosa('huesos', ...pt(G, 700, g + 22)); M.calco(i % 2 ? 'd_zarpazo0' : 'd_zarpazo1', pt(G, 520, g)[0], pt(G, 520, g)[1] + 66.5, 90, { z: 80 }); }
   pon('antorcha', [...[-3, 18, 114, 141, 219, 246, 324, 336].map(g => pt(G, 936, g))]); pon('sombrero', [pt(G, 200, 40), pt(G, 240, 160), pt(G, 260, 290), pt(G, 780, 75), pt(G, 780, 255)]);
   M.mancha('d_mancha2', 2560, 1100, { esc: 2 }); M.mancha('d_mancha0', 2440, 900, { esc: 1.6 }); M.mancha('d_charco0', 2760, 1180, { esc: 1.5 }); M.sonido('melaza', 2560, 1024, 0.6);
   // afuera
