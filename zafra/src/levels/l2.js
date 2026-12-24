@@ -178,7 +178,7 @@ NIVEL({
     // puesto de mando del segundo mayordomo, con dos subidas
     M.puente('mando', R(3936, 3264, 576, 128), { ...pas, alto: 144, ft: 'CHAPA_P', l: 170 }); M.escalera('eb', 3648, 3280, 'e', 9, { ...bag, ancho: 112, wl: 'HIERRO', ft: 'CHAPA_P', l: 130 });
     M.montacargas('ele_bag', R(4512, 3280, 96, 96), { ...bag, ft: 'TRAMPILLA', abajo: 0, arriba: 144, l: 180 });
-    baranda(3936, 3264, 4160, 3264, 144); baranda(4288, 3264, 4512, 3264, 144);
+    baranda(3936, 3264, 4032, 3264, 144); baranda(4416, 3264, 4512, 3264, 144);
 
     // ================= 7. la cinta final =================
     const cin = { f: 0, c: 224, ft: 'CEMENTO', ct: 'TECHO_C', w: 'CHAPA', wl: 'HIERRO', l: 104 };

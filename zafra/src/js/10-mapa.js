@@ -15,7 +15,7 @@ class Mapa {
   hueco(pts) { this.formas.push({ id: '#', pts, vacio: true }); }
   puerta(id, pts, p = {}) { const s = this.sec(id, pts, { ...p, f: p.f ?? this.def.f, ft: p.ft || this.def.ft, ct: p.ct || 'HIERRO', wu: p.tex || 'PUERTA_M', w: p.jamba || 'JAMBA' }); s.c = s.f; s.puerta = { llave: p.llave || '', vel: p.vel || 170, espera: p.espera ?? 4, alto: p.alto || 0, modo: p.modo || 'uso' }; return s; }
   montacargas(id, pts, p = {}) { const a = p.abajo ?? 0, b = p.arriba ?? 128; const s = this.sec(id, pts, { ft: 'TRAMPILLA', ...p, f: p.inicia === 'arriba' ? b : a }); s.monta = { abajo: a, arriba: b, vel: p.vel || 140, espera: p.espera ?? 2.5, modo: p.modo || 'piso' }; s.wl = p.wl || 'HIERRO'; return s; }
-  prensa(id, pts, p = {}) { const s = this.sec(id, pts, { ct: 'HIERRO_R', wu: 'HIERRO_R', ...p, c: p.arriba ?? 128 }); s.prensa = { abajo: p.abajo ?? s.f + 8, arriba: p.arriba ?? 128, vel: p.vel || 90, dmg: p.dmg || 20, modo: p.modo || 'ciclo', pausa: p.pausa ?? 0.8 }; return s; }
+  prensa(id, pts, p = {}) { const s = this.sec(id, pts, { ct: 'HIERRO_R', wu: 'HIERRO_R', ...p, dmg: 0, c: p.arriba ?? 128 }); s.prensa = { abajo: p.abajo ?? s.f + 8, arriba: p.arriba ?? 128, vel: p.vel || 90, dmg: p.dmg || 20, modo: p.modo || 'ciclo', pausa: p.pausa ?? 0.8 }; return s; }
   // losa elevada sobre lo que haya abajo: puente, pasarela, mesa, repisa
   puente(id, pts, p = {}) { const s = { id, pts, puente: true, alto: p.alto ?? 64, grosor: p.grosor ?? 8, ft: p.ft || 'REJILLA', ct: p.ct || 'HIERRO', tex: p.tex || 'HIERRO', l: p.l }; this.formas.push(s); return s; }
   // n escalones desde (x,y) hacia dir ('e','o','n','s'); ancho transversal, huella y alzada
