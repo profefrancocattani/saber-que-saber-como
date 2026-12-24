@@ -47,6 +47,8 @@ def lut():
         out.append(o)
     return np.concatenate(out)
 
+# puntos flojos que se ven solo en algunos cuadros de esa vista y titilarian al caminar: se dan por tapados
+TAPADOS = {("viuda", 3, "rostro")}
 def sprites():
     imgs, pix, clave, spr = [], [], {}, {}
     for f in sorted(glob.glob(os.path.join(B, "raw", "*.idx.npz"))):
@@ -56,6 +58,7 @@ def sprites():
             if k not in clave: clave[k] = len(pix); pix.append(a)
             w = []
             for q in s["weak"]:
+                if (meta["name"], s["rot"], q["id"]) in TAPADOS: q["vis"] = 0
                 if q["id"] not in ids: ids.append(q["id"])
                 w += [ids.index(q["id"]), round(q["x"], 1), round(q["y"], 1), round(q["r"], 1), 1 if q["vis"] else 0]
             r = [clave[k], round(s["ax"], 1), round(s["ay"], 1)]; fr.setdefault(s["frame"], {})[s["rot"]] = r + ([w] if w else [])

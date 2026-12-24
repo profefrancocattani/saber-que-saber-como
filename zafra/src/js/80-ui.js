@@ -1,7 +1,7 @@
 // ---------- guardado, menus, relato y planilla ----------
 const Guarda = {
   k: 'zafra.v1', d: null, ok: true,
-  base() { return { aj: { sens: 1, acel: 1, asiste: 1, invertir: false, zurdo: false, gatillo2: false, vibra: true, fov: 62, nitidez: 'normal', brillo: 0, sfx: 0.8, music: 0.55, tam: 1, opac: 0.72, giro: false, giroK: 1, correr: true, balanceo: 1, temblor: 1, mira: 1 }, max: 0, mejor: {}, partida: null, dif: 1, visto: false }; },
+  base() { return { aj: { sens: 1, acel: 1, asiste: 1, invertir: false, zurdo: false, gatillo2: false, vibra: true, fov: 62, nitidez: 'normal', brillo: 0, sfx: 0.8, music: 0.55, tam: 1, opac: 0.72, giro: false, giroK: 1, correr: true, balanceo: 1, temblor: 1, mira: 1 }, max: 0, mejor: {}, partida: null, dif: 1, guia: 0 }; },
   lee() { const b = this.base(); try { const o = JSON.parse(localStorage.getItem(this.k) || 'null'); if (o) { this.d = { ...b, ...o, aj: { ...b.aj, ...o.aj } }; return this.d; } } catch (e) { this.ok = false; } this.d = b; return b; },
   pone() { try { localStorage.setItem(this.k, JSON.stringify(this.d)); return true; } catch (e) { this.ok = false; return false; } },
 };

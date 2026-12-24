@@ -33,6 +33,9 @@ body{color:var(--hueso);font-family:"Jersey","Trebuchet MS",sans-serif;font-size
 #aro,#perilla{position:absolute;left:0;top:0;border-radius:50%;opacity:.5}
 #aro{box-shadow:inset 0 0 0 2px rgba(233,223,197,.4),inset 0 0 0 1.1em rgba(11,9,18,.18);background:rgba(11,9,18,.16)}#aro.vivo{opacity:1}#aro.corre{box-shadow:inset 0 0 0 3px var(--brasa)}
 #perilla{background:radial-gradient(circle at 50% 35%,#6b4a34,#2a1c17);box-shadow:inset 0 0 0 2px rgba(233,223,197,.45)}#perilla.vivo{opacity:.95}
+#guia{position:absolute;max-width:236px;padding:9px 14px 10px;font-size:20px;line-height:1.12;color:var(--hueso);background:rgba(11,8,16,.88);box-shadow:inset 0 0 0 2px var(--cobre);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+#guia.ver{opacity:1;visibility:visible;transition:opacity .2s}#guia.ya{color:var(--verdin);box-shadow:inset 0 0 0 2px var(--verdin)}
+@keyframes late{50%{filter:brightness(2.1) saturate(1.3)}}.bt.mira,#aro.mira{animation:late 1s infinite;opacity:1}
 #ui{position:absolute;inset:0;pointer-events:none}
 .pan{position:absolute;inset:0;display:none;pointer-events:auto;padding:calc(12px + var(--it)) calc(22px + var(--ir)) calc(12px + var(--ib)) calc(22px + var(--il))}
 .pan.ver{display:flex}
@@ -102,6 +105,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:38px;background:var(--bras
 #aviso{position:absolute;left:50%;top:calc(14px + var(--it));transform:translate(-50%,-220px);background:var(--hueso);color:#1b0f08;padding:9px 18px;font-size:20px;transition:transform .2s;pointer-events:none;max-width:80%}
 #aviso.ver{transform:translate(-50%,0)}
 @media (max-height:360px),(max-width:360px){h2{font-size:31px}.b{font-size:21px;padding:6px 16px 7px}#p_relato .txt p{font-size:21px}.plan dl{font-size:20px}.plan dt,.plan dd{padding:1px 0}#p_titulo .lema{display:none}}
+@media (max-height:332px),(max-width:332px){.pan{padding-top:calc(7px + var(--it));padding-bottom:calc(7px + var(--ib))}.col{gap:6px}.b{min-height:46px}h2{font-size:28px}.plan{padding:10px 22px 9px}.plan h2{font-size:28px}.plan dl{margin-top:6px;font-size:18.5px}#p_planilla{gap:10px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 </style>
 </head>
@@ -121,6 +125,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:38px;background:var(--bras
     <div class="bt" id="b_mapa"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M2 4h6v2h2v14H8v-2H4v2H2zm10 2h4V4h2v14h-2v2h-4zm8-2h2v14h-2z"/></svg><span>Mapa</span></div>
     <div class="bt" id="b_pausa"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><span>Pausa</span></div>
   </div>
+  <div id="guia" role="status"></div>
   <div id="ui"></div>
   <div id="fundido"></div>
   <div id="aviso" role="status"></div>

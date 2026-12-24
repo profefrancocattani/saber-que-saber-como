@@ -25,7 +25,7 @@ const Entrada = {
   // toma el mouse; si el navegador se niega, se mira arrastrando
   tomaMouse() { if (Pant.tactil && !this.conMouse) return; const T = document.getElementById('toque'); try { const p = T.requestPointerLock && T.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* sin captura: queda el arrastre */ } },
   sueltaMouse() { try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { /* nada */ } },
-  activa(v) { this.on = v; this.suelta(); document.getElementById('toque').style.display = v ? 'block' : 'none'; document.getElementById('botones').style.display = v && Pant.tactil && !this.conMouse ? 'block' : 'none'; },
+  activa(v) { this.on = v; this.suelta(); if (!v) Guia.oculta(); document.getElementById('toque').style.display = v ? 'block' : 'none'; document.getElementById('botones').style.display = v && Pant.tactil && !this.conMouse ? 'block' : 'none'; },
   suelta() { this.dedos.clear(); this.pal = null; this.teclas.clear(); this.raton.fuego = this.raton.der = false; this.pulsoOn = false; this.tSalto = this.tUsar = 0; for (const id in this.bot) this.bot[id] && this.bot[id].classList.remove('dale'); this.pintaPalanca(null); },
   busca(x, y) { let m = null, md = 1; for (const id in this.B) { if (!this.visible(id)) continue; const [bx, by, r] = this.lugar(id), d = dist2(x - bx, y - by) / (r * 1.28); if (d < md) { md = d; m = id; } } return m; },
   baja(e) {
