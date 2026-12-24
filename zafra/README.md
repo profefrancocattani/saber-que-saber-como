@@ -40,6 +40,8 @@ node tools/nivel.mjs l1                     # revisa el nivel, el recorrido y la
 node tools/test/recorre.mjs l1 1 7          # una persona simulada lo juega (dificultad 1, semilla 7)
 node tools/test/toques.mjs 844 390          # dedos simulados en un celular
 node tools/test/teclado.mjs                 # teclado, mouse y joystick
+node tools/test/telefono.mjs build/prueba.html dedos   # casos finos del celular; también noche, sensor, marco y almacen
+node tools/test/encaje.mjs l1               # busca rincones donde alguien podría quedar encajado
 node tools/test/rinde.mjs index.html 0 4    # tiempo por cuadro con el procesador frenado 4 veces
 ```
 
