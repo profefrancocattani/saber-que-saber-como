@@ -58,9 +58,9 @@ inline MatFn mManguera(V3 a, V3 b, V3 c, float paso = 1.35f) {
   return [=](const Ctx& x) { Surf s; float t = enCurva(a, b, c, x.w) * L, k = std::sin(t * 2 * PI / paso) * 0.5f + 0.5f, n = fbm(x.w - a, 0.45f, 3) * 0.5f + 0.5f; s.col = mix(hex(0x1c161c), mix(hex(0x5e4a3a), hex(0x8a745a), n), sat(k * 1.5f - 0.15f)); s.bump = 0.28f * k; s.spec = 0.22f; s.gloss = 14; return s; };
 }
 // cuero sobado: pliegues largos, bordes claros, costuras aparte
-inline MatFn mCuero(const Model& m, Bone b, V3 osc, V3 cla) {
+inline MatFn mCuero(const Model& m, Bone b, V3 osc, V3 cla, float brillo = 0.22f) {
   return [=, &m](const Ctx& c) { V3 l = b.r.inv(c.w - b.o); Surf s; float n = fbm(l, 0.35f, 4) * 0.5f + 0.5f, r = ridge(l + V3(4, 1, 7), 0.45f, 2) * 0.5f + 0.5f, g = noise(l, 2.6f); float e = filo(m, c.w, c.n, 0.3f), h = rincon(m, c.w, c.n, 0.8f);
-    s.col = mix(osc, cla, sat(n * 1.5f - 0.3f + 0.10f * g + 0.4f * e)) * (1 - 0.35f * sat(r * 2.2f - 1.3f)) * (1 - 0.5f * h); s.bump = 0.10f * r + 0.03f * g; s.spec = 0.30f; s.gloss = 16; return s; };
+    s.col = mix(osc, cla, sat(n * 1.5f - 0.3f + 0.10f * g + 0.4f * e)) * (1 - 0.35f * sat(r * 2.2f - 1.3f)) * (1 - 0.5f * h); s.bump = 0.10f * r + 0.03f * g; s.spec = brillo; s.gloss = 16; return s; };
 }
 
 // ---------- la mano ----------
@@ -132,7 +132,7 @@ inline MatFn mPiel(const Model& m, const Mano& h) {
       roj = std::max(roj, std::exp(-d2 / 1.9f)); if (j == 0 && i < 4) continue; V3 ax = norm(k.art[i][j + 1] - k.art[i][j]); float t = dot(q, ax) + 0.12f * noise(l, 2.2f); if (std::fabs(t) < 0.75f) pli = std::max(pli, (0.5f + 0.5f * std::cos(t * 13.5f)) * sat(1.3f - std::fabs(t) * 1.6f)); }
     s.col = mix(s.col, hex(0x8c3f2a), 0.55f * sat(roj * 1.2f)); s.col = s.col * (1 - 0.42f * pli); s.bump -= 0.06f * pli;
     float mug = sstep(0.56f, 0.80f, fbm(l + V3(20, 3, 5), 0.6f, 3) * 0.5f + 0.5f); s.col = mix(s.col, hex(0x3a2018), 0.45f * mug);  // tierra y jugo de cania
-    float r = rincon(m, c.w, c.n, 0.45f); s.col = s.col * (1 - 0.6f * r); s.spec = 0.26f * (1 - r); s.gloss = 15; return s; };
+    float r = rincon(m, c.w, c.n, 0.45f); s.col = s.col * (1 - 0.6f * r); s.spec = 0.20f * (1 - r); s.gloss = 14; return s; };
 }
 inline MatFn mUna() { return [](const Ctx& c) { Surf s; s.col = mix(hex(0x9c6a4c), hex(0xbc906c), sat(0.5f + c.l.x * 0.9f)); if (c.l.x > 0.46f) s.col = hex(0x35221c); s.spec = 0.24f; s.gloss = 20; return s; }; }
 

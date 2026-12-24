@@ -4,7 +4,7 @@
 using namespace pw;
 // ---------- trapiche: mazas dentadas, engranajes enormes y bagazo atascado ----------
 static void trapiche(Model& m, const std::string&, float) {
-  int FO = m.mat(hierro(hop(0x32323f, 0.42f, 3))), EN = m.mat(hierro(hop(0x5a5e6c, 0.30f, 5))), EN2 = m.mat(hierro(hop(0x4d505e, 0.40f, 9))), EJE = m.mat(hierro(hop(0x74787f, 0.12f, 6))), BA = m.mat(bagazo()), BA2 = m.mat(bagazo(0x5a3e28, 0xb08a50));
+  int FO = m.mat(hierro(hop(0x32323f, 0.42f, 3))), EN = m.mat(hierro(hop(0x5a5e6c, 0.30f, 5))), EN2 = m.mat(hierro(hop(0x4d505e, 0.40f, 9))), EJE = m.mat(hierro(hop(0x74787f, 0.12f, 6))), BA = m.mat(bagazo(0x4a3020, 0xa88850, 0.76f)), BA2 = m.mat(bagazo(0x54402e, 0xa48658, 0.76f));
   int MZ = m.mat([](const Ctx& c) { Surf s; V3 w = c.w; float n = F(w, 1 / 16.f, 1 / 16.f, 1301, 3), f = F(w, 0.5f, 0.5f, 1302, 3), g = N(w, 2.2f, 2.2f, 1303); float cr = c.l.x; (void)cr; V3 a = rampa(0.45f + 0.4f * n + 0.2f * f, {hex(0x4c4b58), hex(0x6a6c7a), hex(0x8b8e98)}); float ju = sstep(0.0f, 0.5f, F(w, 0.16f, 1 / 20.f, 1304, 3)); a = mix(a, hex(0x6a4020), ju * 0.6f); a = mix(a, tonoOxido(0.6f + 0.5f * f), sstep(0.15f, 0.5f, F(w, 0.12f, 0.2f, 1305, 3)) * 0.6f); s.col = a * (1 + 0.1f * g); s.metal = 0.45f; s.spec = 0.35f; s.gloss = 16; s.bump = 0.05f * g; return s; });
   grupoFijo(m); m.use(FO); m.box(V3(-20, 64, 64), V3(4, 90, 90));
   // tres mazas acostadas con dientes en espina de pez

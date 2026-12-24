@@ -13,7 +13,7 @@ static void ladrillo(Model& m, const std::string&, float) {
 // revoque de cal que se cae y deja ver el ladrillo
 static void revoque(Model& m, const std::string&, float) {
   MuroOp o; o.cal = 0; o.sd = 7; o.hollin = 0.8f; muroLadrillo(m, o);
-  auto M0 = mapa([](V3 w) { float z = w.z; float n = F(w, 1 / 30.f, 1 / 26.f, 701, 3) + 0.30f * F(w, 1 / 8.f, 1 / 8.f, 702, 2) + 0.045f * F(w, 0.6f, 0.6f, 703, 2); return n + 0.27f - 0.75f * sstep(34, 4, z + 6 * F(w, 1 / 14.f, 1 / 20.f, 704, 2)) - 0.12f * sstep(112, 128, z); }, 6);
+  auto M0 = mapa([](V3 w) { float z = w.z; float n = F(w, 1 / 30.f, 1 / 26.f, 701, 3) + 0.30f * F(w, 1 / 8.f, 1 / 8.f, 702, 2) + 0.045f * F(w, 0.6f, 0.6f, 703, 2); return n + 0.27f - 0.75f * sstep(34, 4, z + 6 * F(w, 1 / 14.f, 1 / 20.f, 704, 2)) - 1.15f * sstep(118.5f, 125, z + 5.0f * F(w, 1 / 11.f, 1 / 64.f, 705, 3)); }, 6);
   auto G = mapa([](V3 w) { V3 q = w + V3(0, 3.2f * F(w, 1 / 13.f, 1 / 13.f, 711, 3), 3.2f * F(w, 1 / 13.f, 1 / 13.f, 712, 3)); Cel c = W(q, 1 / 21.f, 1 / 18.f, 713); float a = sstep(0.055f, 0.0f, c.f2 - c.f1) * sstep(-0.15f, 0.15f, F(w, 1 / 17.f, 1 / 17.f, 714, 2)); Cel d = W(q, 1 / 9.f, 1 / 8.f, 715); return std::max(a, 0.55f * sstep(0.05f, 0.0f, d.f2 - d.f1) * sstep(0.15f, 0.4f, F(w, 1 / 19.f, 1 / 19.f, 716, 2))); }, 6);  // grietas
   auto H = [=](V3 q) { float a = M0(q); return 3.0f + 0.55f * F(q, 1 / 18.f, 1 / 15.f, 720, 2) + 0.16f * F(q, 0.3f, 0.3f, 721, 2) - 0.8f * G(q) - 0.7f * sstep(0.16f, 0.0f, a); };
   int RV = m.mat([=](const Ctx& c) {

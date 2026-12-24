@@ -224,7 +224,7 @@ static Pos posar(const std::string& f) {
   Pos p; char c = f[0]; int n = f.size() > 1 ? f[1] - '0' : 0;
   if (c == 'w') andar(p, n);
   if (c == 'a' && n == 0) { p.pe = V3(24, 0, 66); p.pP = 10; p.ca = V3(-47, 0, 71); p.cP = 2; p.nE = 6; p.hP = 14; p.boca = 27; p.llama = 0.55f; p.pie[0] = V3(48, 33, 0); p.pie[1] = V3(44, -33, 0); p.oL = p.oR = 5; p.fase = 5; p.fuego = 1.2f; }
-  if (c == 'a' && n == 1) { p.pe = V3(33, 0, 71); p.pP = -4; p.ca = V3(-42, 0, 68); p.nE = 28; p.hP = -15; p.boca = 52; p.llama = 1; p.pie[0] = V3(50, 33, 0); p.pie[1] = V3(46, -33, 0); p.fase = 6; p.fuego = 1.35f; }
+  if (c == 'a' && n == 1) { p.pe = V3(33, 0, 71); p.pP = -4; p.ca = V3(-42, 0, 68); p.nE = 30; p.hP = -7; p.boca = 50; p.llama = 1; p.pie[0] = V3(50, 33, 0); p.pie[1] = V3(46, -33, 0); p.fase = 6; p.fuego = 1.35f; }
   if (c == 'a' && n == 2) { p.pe = V3(23, -7, 81); p.pP = -18; p.pR = 13; p.pY = -12; p.ca = V3(-43, -3, 64); p.cP = -12; p.nE = 22; p.nY = 10; p.hP = 9; p.hR = 13; p.boca = 32; p.pie[0] = V3(57, 53, 121); p.pz[0] = -52; p.gz[0] = 12; p.abre[0] = 1.35f; p.codo[0] = V3(-0.6f, 1.0f, -0.6f); p.pie[1] = V3(36, -29, 0); p.fase = 7; }
   if (c == 'a' && n == 3) { p.pe = V3(37, 4, 58); p.pP = 17; p.pR = -10; p.pY = -8; p.ca = V3(-43, 0, 76); p.cP = 8; p.nE = 22; p.hP = 13; p.hR = -12; p.hY = 5; p.boca = 26; p.pie[0] = V3(88, 21, 0); p.pie[1] = V3(33, -32, 0); p.gz[0] = 2; p.abre[0] = 1.4f; p.oL = 7; p.fase = 8; }
   if (c == 's' && n == 0) { p.pe = V3(19, 0, 75); p.pP = -27; p.ca = V3(-41, 0, 55); p.cP = -20; p.nE = 46; p.hP = -63; p.boca = 40; p.fuego = 1.6f; p.pie[0].x = p.pie[1].x = 36; p.pie[2] = V3(-38, 25, 0); p.pie[3] = V3(-38, -25, 0); p.cola = V3(-92, 6, 14); p.fase = 9; }
@@ -367,7 +367,7 @@ static void restos(Model& m, int n) {   // hierros, canias y hojas que quedan so
 
 static void build(Model& m, const std::string& f, float) {
   Pos p = posar(f); int n = f[0] == 'd' ? f[1] - '0' : -1; static const float derr[8] = {0, 0.04f, 0.14f, 0.38f, 1, 1, 1, 1}; DERR = n < 0 ? 0 : derr[n];
-  if (n < 4) { if (n == 2) { m.group(); charco(m, V3(34, 0, 0), 20, 32, 2.2f, 3); } if (n == 3) { m.group(); charco(m, V3(26, 0, 0), 34, 54, 3.0f, 3); } bestia(m, p); if (f == "a3") pisoPartido(m, V3(91, 21, 0)); return; }
+  if (n < 4) { if (n == 2) { m.group(); charco(m, V3(34, 0, 0), 20, 32, 2.2f, 3); } if (n == 3) { m.group(); charco(m, V3(26, 0, 0), 34, 54, 3.0f, 3); } bestia(m, p); if (f == "a3") pisoPartido(m, V3(91, 21, 0)); if (n >= 0) m.weak.clear(); return; }
   static const float rx[4] = {34, 36, 38, 38}, ry[4] = {60, 66, 70, 72}, hh[4] = {3.6f, 4.0f, 3.6f, 2.6f}, sz[3] = {0.72f, 0.42f, 0.19f}, cx[4] = {20, 16, 8, 4};
   m.group(); charco(m, V3(cx[n - 4], 0, 0), rx[n - 4], ry[n - 4], hh[n - 4], 3);
   if (n < 7) {   // la bestia entera, aplastada y chorreando

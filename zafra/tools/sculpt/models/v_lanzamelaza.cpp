@@ -27,7 +27,7 @@ static void build(Model& m, const std::string& f, float) {
 
   // manos: derecha en la empunadura inclinada, izquierda bajo el tubo (o trayendo otro tarro)
   V3 a0 = w(-5.4f, -10.4f, -11.3f), a1 = w(-2.8f, -6.7f, -1.6f); auto pal = [=](V3 q) { V3 ba = a1 - a0; float t = sat(dot(q - a0, ba) / dot(ba, ba)); return len(q - a0 - ba * t) - mixf(1.75f, 1.5f, t); };
-  Agarre g; g.centro = mix(a0, a1, 0.56f); g.eje = norm(a1 - a0); g.dorso = D(-0.55f, -0.80f, 0.20f); g.codo = codoD; g.pulDir = V3(0.46f, 0.12f, -0.88f); g.pulPunta = w(-0.6f, -5.4f, -4.6f); g.pulPolo = V3(-0.85f, 0.45f, -0.2f); g.fijo[0] = true; g.meta[0] = w(1.6f, -6.6f, -3.4f);
+  Agarre g; g.centro = mix(a0, a1, 0.56f); g.eje = norm(a1 - a0); g.dorso = D(-0.55f, -0.80f, 0.20f); g.codo = codoD; g.pulDir = V3(0.46f, 0.12f, -0.88f); g.pulPunta = w(-0.6f, -5.4f, -4.6f); g.pulPolo = V3(-0.85f, 0.45f, -0.2f); g.fijo[0] = true; g.meta[0] = w(1.6f, -6.6f, -3.4f); if (carga) { g.pulPunta = w(0.6f, -6.6f, -5.6f); g.pulPolo = V3(-0.80f, -0.25f, -0.55f); }  // al cargar el pulgar pasa por debajo de la recamara
   Mano der = agarrar(false, g, pal); Manga mg; mg.desde = 7; esculpirMano(m, der, mg); mg.desde = 8;
   auto tubo = [=](V3 q) { V3 l = loc(q); return std::sqrt(l.y * l.y + l.z * l.z) - 4.35f; };
   V3 ct; M3 TR; if (carga) { ct = enPixel(172, 196, 47); TR = rotZ(-24) * rotY(6) * rotX(10); }
@@ -36,7 +36,7 @@ static void build(Model& m, const std::string& f, float) {
   else { auto vid = [=](V3 q) { V3 l = TJ.r.inv(q - TJ.o); return std::max(std::sqrt(l.y * l.y + l.z * l.z) - 4.1f, std::fabs(l.x) - 5); }; Agarre z; z.centro = TJ(-0.6f, 0, 0); z.eje = TJ.dir(V3(0.35f, 0.25f, 0.90f)); z.dorso = TJ.dir(V3(-0.25f, 0.90f, -0.35f)); z.codo = codoI; z.pulDir = V3(0.55f, 0.45f, -0.70f); z.pulPunta = TJ(0.2f, -2.6f, 4.05f); z.pulPolo = V3(-0.1f, 0.9f, 0.3f); Mano izq = agarrar(true, z, vid); esculpirMano(m, izq, mg); }
 
   // empunadura de madera y su brazo
-  m.group(); m.use(QUE); m.cone(mix(a0, a1, -0.02f), mix(a0, a1, 0.86f), 1.75f, 1.5f); m.group(); m.use(HIE); m.sph(a0, 1.9f); m.bez(mix(a0, a1, 0.84f), w(-2.2f, -6.4f, 0.3f), w(-0.3f, -5.4f, 0.0f), 1.25f, 1.0f);
+  m.group(); m.use(QUE); m.cone(mix(a0, a1, -0.02f), mix(a0, a1, 0.86f), 1.75f, 1.5f); m.group(); m.use(HIE); m.sph(a0, 1.9f); m.bez(mix(a0, a1, 0.84f), w(-2.2f, -6.6f, 0.4f), w(-0.3f, -5.95f, 0.0f), 1.25f, 1.0f);
   // recamara: cuna de cobre abierta arriba
   m.group(); m.use(COB); m.cyl(w(-5.6f, 0, 0), w(6, 0, 0), 5.0f, 5.0f, 0.3f); m.cyl(w(-7, 0, 0.4f), w(4.6f, 0, 0.4f), 4.45f).sub(0.1f).mat_(COL); m.box(w(-0.9f, 0, 5.2f), V3(5.6f, 6, 4.2f), W.r).sub(0.15f).mat_(COL);
   m.group(); m.use(HIE); m.tor(w(-5.7f, 0, 0), D(1, 0, 0), 4.85f, 0.62f); for (int i = 0; i < 6; i++) { float a = rad(200 + i * 28); m.sph(w(-6.2f, std::cos(a) * 4.85f, std::sin(a) * 4.85f), 0.42f); } m.cyl(w(4.6f, 0, 0), w(6.6f, 0, 0), 5.45f, 5.45f, 0.35f); for (int i = 0; i < 10; i++) { float a = rad(i * 36 + 18); m.sph(w(5.6f, std::cos(a) * 5.45f, std::sin(a) * 5.45f), 0.48f); }

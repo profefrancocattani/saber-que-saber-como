@@ -4,11 +4,11 @@
 using namespace sc;
 static void build(Model& m, const std::string& f, float) {
   // ab = grados que se levantan las chapas; vi = fuerza de la llama; pal = palanca hacia atras; fase = momento de la llama
-  float px = 203, py = 269, dx = 57, ab = 50, vi = 0.90f, pal = -14, fase = 0, lad = 2, cab = 2; V3 codoI(42, 18.5f, -28), codoD(39, -11.5f, -35);
-  if (f == "i1") { fase = 2.1f; vi = 0.80f; lad = 0.8f; ab = 48; py = 269.6f; }
-  if (f == "f0") { fase = 4.0f; vi = 1.25f; ab = 80; pal = 12; lad = 0; py = 265; }
+  float px = 203, py = 269, dx = 57, ab = 66, vi = 0.90f, pal = -14, fase = 0, lad = 2, cab = 2; V3 codoI(42, 17.0f, -29), codoD(39, -10.6f, -35);
+  if (f == "i1") { fase = 2.1f; vi = 0.80f; lad = 0.8f; ab = 64; py = 269.6f; }
+  if (f == "f0") { fase = 4.0f; vi = 1.25f; ab = 90; pal = 12; lad = 0; py = 265; }
   if (f == "f1") { fase = 5.2f; vi = 1.75f; ab = 118; pal = 34; lad = -3; py = 260; dx = 54; cab = -5; }
-  if (f == "f2") { fase = 1.0f; vi = 0.55f; ab = 40; pal = 4; lad = 4; py = 272; cab = 4; }
+  if (f == "f2") { fase = 1.0f; vi = 0.55f; ab = 46; pal = 4; lad = 4; py = 272; cab = 4; }
   Bone L; L.r = rotY(cab) * rotX(lad); L.o = enPixel(px, py, dx); auto w = [&](float x, float y, float z) { return L(x, y, z); }; auto D = [&](float x, float y, float z) { return L.dir(V3(x, y, z)); }; auto loc = [L](V3 q) { return L.r.inv(q - L.o); };
   Metal viejo{hex(0x74552a), hex(0xf4d890), hex(0x2e2016), hex(0x2a6458), 0.42f, 36, 1, 0.07f, 0.85f};
   Metal chapa{hex(0x60401a), hex(0xe0b058), hex(0x32200f), hex(0x2a6458), 0.62f, 30, 1.3f, 0.09f, 0.6f};
@@ -38,16 +38,16 @@ static void build(Model& m, const std::string& f, float) {
   for (float y : {-5.4f, 5.4f}) { m.group(); m.use(BRO); m.cap(w(0, y, -6.2f), w(0, y, 5.2f), 0.34f); m.sph(w(0, y, -0.6f), 0.62f); }
   // faldon: seis chapas con bisagra bajo el ala, caladas
   m.group(); m.use(BRO); m.tor(w(0, 0, 4.7f), D(0, 0, 1), 5.55f, 0.36f);
-  for (int i = 0; i < 6; i++) { float a = rad(i * 60), th = rad(ab + (i == 3 ? 0 : 2.5f * std::sin(i * 2.f))); V3 er(std::cos(a), std::sin(a), 0), et(-std::sin(a), std::cos(a), 0), ez(0, 0, 1); V3 H = w(er.x * 5.75f, er.y * 5.75f, 4.6f), dd = L.dir(ez * -std::cos(th) + er * std::sin(th)), nn = L.dir(er * std::cos(th) + ez * std::sin(th)), tt = L.dir(et); const float LC = 3.7f;
+  for (int i = 0; i < 6; i++) { float a = rad(i * 60), th = rad(ab + (i == 3 ? 0 : 2.5f * std::sin(i * 2.f))); V3 er(std::cos(a), std::sin(a), 0), et(-std::sin(a), std::cos(a), 0), ez(0, 0, 1); V3 H = w(er.x * 5.75f, er.y * 5.75f, 4.6f), dd = L.dir(ez * -std::cos(th) + er * std::sin(th)), nn = L.dir(er * std::cos(th) + ez * std::sin(th)), tt = L.dir(et); const float LC = 3.3f;
     m.group(); m.use(CHA); m.custom(H + dd * (LC * 0.5f), 4.2f, [=](V3 q) { V3 e = q - H; float n = dot(e, nn), t = dot(e, tt), d = dot(e, dd); n += 0.055f * t * t; float hw = mixf(2.75f, 1.95f, sat(d / LC)), borde = std::min(hw - std::fabs(t), std::min(LC - d, d + 0.2f)); float gr = borde < 0.42f ? 0.30f : 0.16f; float o = std::max(std::fabs(n) - gr, -borde);
       float u = std::fabs(t), cal = 1e9f; cal = std::min(cal, len(V3(u * 1.0f, (d - 0.95f), 0)) - 0.40f); cal = std::min(cal, std::fabs(u - 0.95f - 0.15f * (2.1f - d)) + 0.45f * std::fabs(d - 2.1f) - 0.50f); return std::max(o, -cal) * 0.8f; }); }
 
   // llama: una lengua grande que se retuerce y otras chicas
   auto lengua = [&](V3 b, float h, float R, float fa, float inc) {
-    m.group(0.8f); V3 o = L.o + L.r * b; float te = vi; m.use(m.mat([=](const Ctx& c) { V3 l = L.r.inv(c.w - o); Surf s; float t = sat(l.z / h), fac = sat(-dot(c.n, norm(c.w))), n = fbm(l + V3(fa, 0, -fa * 2), 0.5f, 3); float y = (1 - fac) * 1.05f + 0.75f * t * t + 0.26f * n - (te - 1) * 0.45f + 0.06f + 0.55f * sat(1 - t * 5.5f) * sat(1.7f - te); static const uint32_t C[6] = {0xf6fff4, 0xd8ffe4, 0x9cf6c8, 0x40d8a4, 0x14a084, 0x087068}; float q = sat(y) * 4.99f; int i = std::min(4, (int)q); s.col = mix(hex(C[i]), hex(C[i + 1]), q - i); s.emit = 1; s.spec = 0; return s; }));
-    m.custom(o + L.r.c * (h * 0.5f), h * 0.5f + R + 1.5f, [=](V3 q) { V3 l = L.r.inv(q - o); float t = clampf(l.z / h, 0, 1), s = t * t; float cx = std::sin(t * 5.0f + fa) * 0.7f * s, cy = std::cos(t * 4.2f + fa * 1.3f) * 1.0f * s + inc * t; float r = R * (0.45f + 1.05f * std::sqrt(t + 0.02f) * (1 - t)) * (1 - t * t * 0.9f) + 0.02f; float d = std::sqrt((l.x - cx) * (l.x - cx) + (l.y - cy) * (l.y - cy)) - r - 0.35f * fbm(V3(l.x, l.y, l.z * 0.6f) + V3(fa, fa, -fa * 2), 0.6f, 2) * (0.3f + t); float dz = std::max(-l.z - 0.4f, l.z - h); return std::max(d, dz) * 0.55f; }); };
+    m.group(0.8f); V3 o = L.o + L.r * b; float te = vi; m.use(m.mat([=](const Ctx& c) { V3 l = L.r.inv(c.w - o); Surf s; float t = sat(l.z / h), fac = sat(-dot(c.n, norm(c.w))), n = fbm(l + V3(fa, 0, -fa * 2), 0.5f, 3); float y = (1 - fac) * 1.05f + 0.75f * t * t + 0.26f * n - (te - 1) * 0.26f + 0.06f + 0.55f * sat(1 - t * 5.5f) * sat(1.7f - te); static const uint32_t C[6] = {0xf6fff4, 0xd8ffe4, 0x9cf6c8, 0x40d8a4, 0x14a084, 0x087068}; float q = sat(y) * 4.99f; int i = std::min(4, (int)q); s.col = mix(hex(C[i]), hex(C[i + 1]), q - i); s.emit = 1; s.spec = 0; return s; }));
+    m.custom(o + L.r.c * (h * 0.5f), h * 0.5f + R + 1.5f, [=](V3 q) { V3 l = L.r.inv(q - o); float t = clampf(l.z / h, 0, 1), s = t * t; float cx = std::sin(t * 5.0f + fa) * 0.7f * s, cy = std::cos(t * 4.2f + fa * 1.3f) * 1.0f * s + inc * t; float r = R * 2.75f * std::sqrt(t + 0.012f) * std::pow(1 - t, 1.15f) + 0.02f; float d = std::sqrt((l.x - cx) * (l.x - cx) + (l.y - cy) * (l.y - cy)) - r - 0.35f * fbm(V3(l.x, l.y, l.z * 0.6f) + V3(fa, fa, -fa * 2), 0.6f, 2) * (0.3f + t); float dz = std::max(-l.z - 0.4f, l.z - h); return std::max(d, dz) * 0.55f; }); };
   m.group(); m.use(BRO); m.cone(w(0, 0, -6.2f), w(0, 0, -4.9f), 3.2f, 1.9f); m.tor(w(0, 0, -4.9f), D(0, 0, 1), 1.75f, 0.35f);
-  const float hv = 0.55f + 0.45f * vi, gv = 0.7f + 0.3f * vi; lengua(V3(-0.2f, 0, -5.0f), 8.6f * hv, 1.95f * gv, fase, 0.3f); lengua(V3(-0.7f, 0.7f, -4.7f), 5.6f * hv, 1.15f * gv, fase + 2, 2.2f); lengua(V3(-0.8f, -0.7f, -4.7f), 6.6f * hv, 1.15f * gv, fase + 4, -2.0f); lengua(V3(0.6f, 1.0f, -4.6f), 3.8f * hv, 0.8f, fase + 1, 3.0f); lengua(V3(0.6f, -1.0f, -4.6f), 3.4f * hv, 0.8f, fase + 3, -3.0f);
+  const float hv = 0.55f + 0.45f * vi, gv = 0.7f + 0.3f * vi; lengua(V3(-0.2f, 0, -5.2f), 7.0f * hv, 1.75f * gv, fase, 0.2f); lengua(V3(-0.9f, 1.0f, -5.0f), 4.6f * hv, 0.95f * gv, fase + 2, 1.3f); lengua(V3(-1.0f, -0.9f, -5.0f), 5.4f * hv, 1.0f * gv, fase + 4, -1.2f); lengua(V3(0.6f, 1.5f, -4.9f), 3.2f * hv, 0.65f, fase + 1, 1.4f); lengua(V3(0.6f, -1.5f, -4.9f), 2.9f * hv, 0.65f, fase + 3, -1.4f);
   chispas(m, w(-2.5f, 0, -1), 7, 1.8f, 4.0f, 1.0f + fase, 0.15f, true);
   // luz verdeazulada
   V3 v(0.34f, 1.0f, 1.02f); m.light(w(-0.5f, 0, -1), v, 13 * (0.6f + 0.4f * vi) + 5, 3.0f * vi); m.light(w(-7, -5, 1), v, 16, 0.8f * vi); m.light(w(-4, 1, 10), v, 11, 0.6f * vi);

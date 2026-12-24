@@ -1,7 +1,7 @@
 """calcos.py: calcos de pared de ZAFRA dibujados en 2D: carteles esmaltados, manchas, marcas, papeles y tizas.
 
   python3 tools/tex/calcos.py [--solo d_mancha0,d_quemado]
-      Completo: build/raw/calcos.idx.npz y build/hojas/calcos.png. Con --solo es un vistazo aparte (build/raw/_calcos_vista.idx.npz no se empaqueta: se borra al terminar).
+      Completo: build/raw/calcos.idx.npz y build/hojas/calcos.png. Con --solo es un vistazo aparte en build/vista/calcos.idx.npz, que no se empaqueta.
 Todo se dibuja en pixeles (2 por unidad del juego), con supermuestreo S, altura propia y la misma luz que el escultor.
 La letra de los carteles es propia: trazos parejos y esquinas redondas, calzados al pixel.
 """
@@ -194,11 +194,11 @@ def mancha(nombre, k):
     for i in range(sal): a = R.uniform(0, 6.3); q = R.uniform(15, 27); r = R.uniform(.7, 1.9); x, y = 28 + np.cos(a) * q, 20 + np.sin(a) * q * .85; d = np.minimum(d, np.hypot((X - x), (Y - y) * .8) - r) if 2 < x < w - 2 and 2 < y < h - 3 else d
     d = d + wob * (.9 if k != 2 else .45); m = np.maximum(d, caja(X, Y, .5, .5, w - .5, h - .5)); return cerrar(nombre, liquido(X, Y, m, 20 + k * 7), (m < 0) * 1.0)
 def charco(nombre, k):
-    w = h = 72; X, Y = grilla(w, h); R = np.random.RandomState(7 + k); d = np.full(X.shape, 1e9); B = [((34, 34), 19), ((47, 41), 14), ((22, 42), 12), ((40, 24), 11), ((52, 28), 6)] if k == 0 else [((26, 27), 15), ((38, 37), 15), ((49, 48), 12), ((22, 38), 8), ((56, 57), 5), ((41, 24), 7)]
+    w = h = 76; X, Y = grilla(w, h); K = 1.16; X, Y = (X - 38) / K + 36, (Y - 38) / K + 36; R = np.random.RandomState(7 + k); d = np.full(X.shape, 1e9); B = [((34, 34), 19), ((47, 41), 14), ((22, 42), 12), ((40, 24), 11), ((52, 28), 6)] if k == 0 else [((26, 27), 15), ((38, 37), 15), ((49, 48), 12), ((22, 38), 8), ((56, 57), 5), ((41, 24), 7)]
     for (x, y), r in B: d = smin(d, np.hypot(X - x, (Y - y) * 1.12) - r, 7)
     d = d + 2.6 * fbm(X, Y, .10, 80 + k * 5, 3)
     for i in range(9): a = R.uniform(0, 6.3); q = R.uniform(26, 34); x, y = 36 + np.cos(a) * q, 36 + np.sin(a) * q * .95; d = np.minimum(d, np.hypot(X - x, Y - y) - R.uniform(.9, 2.3))
-    d = np.maximum(d, caja(X, Y, .5, .5, w - .5, h - .5)); return cerrar(nombre, espejo(X, Y, d, 50 + k * 9), (d < 0) * 1.0)
+    d = np.maximum(d, caja(X, Y, 36 - 37.5 / K, 36 - 37.5 / K, 36 + 37.5 / K, 36 + 37.5 / K)); return cerrar(nombre, espejo(X, Y, d, 50 + k * 9), (d < 0) * 1.0)
 
 # ---------- marcas ----------
 def agujero(nombre, k):
@@ -207,11 +207,13 @@ def agujero(nombre, k):
     for g in ((.35, 2.5, 4.5) if k == 0 else (1.2, 3.3, 5.4)): ra = np.minimum(ra, tramo(x, y, np.cos(g) * 2, np.sin(g) * 2, np.cos(g + .15) * 6.4, np.sin(g + .15) * 6.4, .70, .45))
     luz = ss(-.55, .75, (x * .62 + y * .78) / np.maximum(r, .3)); col = mezcla(np.ones(X.shape + (3,)) * hx(0x5a463e), hx(0xe8d8b4), luz); col = mezcla(col, hx(0x1c1216), (ra < 0) * (r > 2.6)); col = mezcla(col, hx(0x030206), ss(.35, -.35, np.hypot(x + .2, y + .2) - 2.35)); return cerrar(nombre, col, (np.minimum(d, ra) < 0) * 1.0)
 def quemado(nombre):
-    """marca de explosion: centro carbonizado, lenguas radiales y borde que se esfuma con tramado"""
-    w = h = 80; X, Y = grilla(w, h); x, y = X - 40, Y - 40; a = np.arctan2(y, x); r = np.hypot(x, y); cx, sy = np.cos(a), np.sin(a); lenguas = .60 * cresta(cx * 4, sy * 4, 1.0, 5) + .40 * ruido(cx * 11, sy * 11, 1.0, 9); rayo = cresta(cx * 12, sy * 12, 1.0, 21, 2) * .5 + .5
-    e = r / (37 + 13 * lenguas); f = (1 - ss(.38, 1.0, e)) * ss(39.6, 35, r); n = fbm(X, Y, .25, 11) * .5 + .5; col = mezcla(np.ones(X.shape + (3,)) * hx(0x5a3420), hx(0x08050a), ss(.10, .75, f * (.62 + .7 * rayo))); gr = (ruido(X, Y, .6, 13) > .62) & (e < .5); col = np.where(gr[..., None], hx(0x4a4048), col); col = col * (.75 + .45 * n)[..., None]
-    b = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0 + .04; ped = np.kron(np.tile(b, (h // 4, w // 4)), np.ones((S, S))); fm = (f * (.55 + .85 * rayo)).reshape(h, S, w, S).mean((1, 3)); fm = np.kron(fm, np.ones((S, S))); al = fm * 2.4 > ped
-    return cerrar(nombre, alumbrar(col, difu(.5 * n, .3), .05, 8), al * 1.0)
+    """marca de explosion: centro carbonizado, chorros de hollin de largo desparejo y borde tramado"""
+    w = h = 96; X, Y = grilla(w, h); x, y = X - 48, Y - 48; r = np.hypot(x, y) / 1.30; a = np.arctan2(y, x) + .10 * fbm(X, Y, .07, 31); R = np.random.RandomState(9); largo = 21 + 3.5 * ruido(np.cos(a) * 2, np.sin(a) * 2, 1.0, 5)
+    for i in range(17): c = i * 2 * np.pi / 17 + R.uniform(-.17, .17); an = R.uniform(.05, .13); q = np.abs((a - c + np.pi) % (2 * np.pi) - np.pi); largo = np.maximum(largo, (23 + 16 * R.uniform(.15, 1) ** 1.3) * np.exp(-(q / an) ** 2 * .5) + 20 * (1 - np.exp(-(q / an) ** 2 * .5)))
+    e = r / np.minimum(largo, 36); f = 1 - ss(.45, 1.05, e); n = fbm(X, Y, .22, 11) * .5 + .5; vet = cresta(np.cos(a) * 10, np.sin(a) * 10, 1.0, 21, 2) * .5 + .5
+    col = mezcla(np.ones(X.shape + (3,)) * hx(0x3a2420), hx(0x07050a), ss(.10, .70, f + .20 * (vet - .5))); col = mezcla(col, hx(0x4c4450), ss(.60, .85, n) * ss(.62, .25, e) * .55); br = (ruido(X, Y, .5, 13) > .66) & (e < .6); col = np.where(br[..., None], hx(0x74604e), col)
+    b = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0 + .04; ped = np.kron(np.tile(b, (h // 4, w // 4)), np.ones((S, S))); fm = f.reshape(h, S, w, S).mean((1, 3)); fm = np.kron(fm, np.ones((S, S))); al = fm * 1.9 > ped
+    return cerrar(nombre, alumbrar(col, difu(.7 * n, .3), .05, 8), al * 1.0)
 def zarpazo(nombre, k):
     """cuatro surcos hondos: fondo negro, filo iluminado abajo a la derecha y cascaras saltadas"""
     w = h = 60; X, Y = grilla(w, h); d = np.full(X.shape, 1e9); G = [((11, 9), (17, 30), (11, 54), 2.6), ((23, 2), (31, 28), (24, 58), 3.4), ((36, 2), (44, 28), (37, 57), 3.3), ((49, 9), (55, 28), (50, 48), 2.4)] if k == 0 else [((56, 5), (33, 17), (3, 19), 2.5), ((58, 18), (35, 30), (2, 33), 3.4), ((56, 32), (35, 43), (6, 46), 3.1), ((49, 46), (34, 53), (16, 55), 2.1)]

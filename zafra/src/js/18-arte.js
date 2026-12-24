@@ -16,11 +16,8 @@ const Arte = {
   // indice de paleta mas cercano a un color (tabla 5-5-5)
   cerca(r, g, b, brillo = false) { return this.lut[(brillo ? 32768 : 0) + ((r >> 3) << 10) + ((g >> 3) << 5) + (b >> 3)]; },
   rgb(i) { return [this.pal[i * 3], this.pal[i * 3 + 1], this.pal[i * 3 + 2]]; },
-  // tablas de luz en RGBA: 0 comun, 1 lumbre (naranja), 2 luz mala (verde agua). 32 filas cada una
-  bancos() {
-    const N = 3, out = new Uint8Array(256 * 32 * N * 4), P = this.pal, C = this.cm; const tinte = [null, [1.16, 0.86, 0.60, 34, 10, 0], [0.70, 1.08, 1.02, 0, 22, 16]];
-    for (let b = 0; b < N; b++) for (let f = 0; f < 32; f++) for (let i = 0; i < 256; i++) { const o = ((b * 32 + f) * 256 + i) * 4; let c = C[f * 256 + i]; if (b && i < 224 && i > 0) { const t = tinte[b], k = 1 - f / 40; c = this.cerca(clamp(P[c * 3] * t[0] + t[3] * k, 0, 255) | 0, clamp(P[c * 3 + 1] * t[1] + t[4] * k, 0, 255) | 0, clamp(P[c * 3 + 2] * t[2] + t[5] * k, 0, 255) | 0); } out[o] = P[c * 3]; out[o + 1] = P[c * 3 + 1]; out[o + 2] = P[c * 3 + 2]; out[o + 3] = i ? 255 : 0; }
-    this.luz = out; this.nBancos = N; },
+  // tabla de luz en RGBA: 32 filas, de plena luz a casi noche. El color de los faroles se mezcla en el sombreador
+  bancos() { const N = 32 * 256, out = new Uint8Array(N * 4), P = this.pal, C = this.cm; for (let i = 0; i < N; i++) { const c = C[i] * 3; out[i * 4] = P[c]; out[i * 4 + 1] = P[c + 1]; out[i * 4 + 2] = P[c + 2]; out[i * 4 + 3] = i & 255 ? 255 : 0; } this.luz = out; this.nBancos = 1; },
   // reduce a la mitad una imagen de indices promediando color y volviendo a la paleta
   mitad(src, w, h, rec = true) {
     const W = w >> 1, H = h >> 1, out = new Uint8Array(W * H), P = this.pal, L = this.lut;
@@ -32,10 +29,18 @@ const Arte = {
   // imagen completa a un lienzo comun (menus)
   lienzo(nombre, c) { const p = this.meta.pics[nombre]; c = c || document.createElement('canvas'); if (!p) { c.width = c.height = 1; return c; } const [o, w, h] = p; c.width = w; c.height = h; const g = c.getContext('2d'), d = g.createImageData(w, h), P = this.pal, S = this.pic; for (let i = 0; i < w * h; i++) { const q = S[o + i]; d.data[i * 4] = P[q * 3]; d.data[i * 4 + 1] = P[q * 3 + 1]; d.data[i * 4 + 2] = P[q * 3 + 2]; d.data[i * 4 + 3] = q ? 255 : 0; } g.putImageData(d, 0, 0); return c; },
   // cuadro de sprite a un lienzo comun
-  lienzoSpr(nombre, fr, rot = 0, c, vari = 0) { const q = this.cuadro(nombre, fr, rot), fl = this.flip; c = c || document.createElement('canvas'); c.width = q.w; c.height = q.h; const g = c.getContext('2d'), d = g.createImageData(q.w, q.h), P = this.pal, S = this.pags[q.pag]; for (let y = 0; y < q.h; y++) for (let x = 0; x < q.w; x++) { const v0 = S[(q.y + y) * PAG + q.x + (fl ? q.w - 1 - x : x)], v = vari && v0 ? RAMPA_VAR[vari][v0 >> 4] * 16 + (v0 & 15) : v0, i = (y * q.w + x) * 4; d.data[i] = P[v * 3]; d.data[i + 1] = P[v * 3 + 1]; d.data[i + 2] = P[v * 3 + 2]; d.data[i + 3] = v ? 255 : 0; } g.putImageData(d, 0, 0); return c; },
+  lienzoSpr(nombre, fr, rot = 0, c, vari = 0) { const q = this.cuadro(nombre, fr, rot), fl = this.flip; c = c || document.createElement('canvas'); c.width = q.w; c.height = q.h; const g = c.getContext('2d'), d = g.createImageData(q.w, q.h), P = this.pal, S = this.pags[q.pag]; for (let y = 0; y < q.h; y++) for (let x = 0; x < q.w; x++) { const v0 = S[(q.y + y) * PAG + q.x + (fl ? q.w - 1 - x : x)], v = REMAPA[vari * 256 + v0], i = (y * q.w + x) * 4; d.data[i] = P[v * 3]; d.data[i + 1] = P[v * 3 + 1]; d.data[i + 2] = P[v * 3 + 2]; d.data[i + 3] = v ? 255 : 0; } g.putImageData(d, 0, 0); return c; },
 };
-// variantes de enemigos por cambio de rampa: fila = variante, columna = rampa de 16 tonos
+// variantes por cambio de rampa: 16 filas de 256 indices. Cada par es 'rampa: destino' o 'rampa: [destino, factor de tono]'
 const RAMPAS = ['hierro', 'hueso', 'bagazo', 'cuero', 'ladrillo', 'oxido', 'piel', 'sangre', 'melaza', 'bronce', 'verdin', 'canaveral', 'noche', 'ceniza', 'brasa', 'luzmala'];
 const VARIANTES = { '': 0, quemado: 1, mayordomo: 2, ceniza: 3, luna: 4, t_oro: 8, t_rojo: 9, t_verde: 10, t_gris: 11, t_cobre: 12, t_brasa: 13, t_noche: 14, t_hierro: 15 };
-const RAMPA_VAR = (() => { const v = Array.from({ length: 16 }, () => RAMPAS.map((_, i) => i)); const c = (n, o) => { for (const k in o) v[VARIANTES[n]][RAMPAS.indexOf(k)] = RAMPAS.indexOf(o[k]); };
-  c('quemado', { bagazo: 'ceniza', hueso: 'cuero', cuero: 'melaza', canaveral: 'ceniza', luzmala: 'brasa' }); c('mayordomo', { noche: 'sangre', hierro: 'bronce', verdin: 'oxido', luzmala: 'brasa' }); c('ceniza', { cuero: 'ceniza', melaza: 'ceniza', sangre: 'ladrillo', luzmala: 'brasa', noche: 'ceniza' }); c('luna', { bagazo: 'noche', hueso: 'verdin', brasa: 'luzmala', cuero: 'noche' }); c('t_oro', { hueso: 'canaveral' }); c('t_rojo', { hueso: 'sangre' }); c('t_verde', { hueso: 'luzmala' }); c('t_gris', { hueso: 'cuero' }); c('t_cobre', { hueso: 'bronce' }); c('t_brasa', { hueso: 'brasa' }); c('t_noche', { hueso: 'noche' }); c('t_hierro', { hueso: 'hierro' }); return v; })();
+const REMAPA = (() => {
+  const T = new Uint8Array(16 * 256); for (let i = 0; i < T.length; i++) T[i] = i & 255;
+  const V = {
+    quemado: { bagazo: ['hierro', 0.6], hueso: ['hierro', 0.42], cuero: ['hierro', 0.5], piel: ['hierro', 0.5], melaza: ['brasa', 0.85], bronce: ['brasa', 0.72], oxido: ['brasa', 0.9], canaveral: ['brasa', 0.7], luzmala: 'brasa' },
+    mayordomo: { noche: 'sangre', hierro: 'bronce', verdin: 'oxido', luzmala: 'brasa' },
+    ceniza: { hierro: ['hueso', 0.8], noche: ['hueso', 0.7], ceniza: ['hueso', 0.8], cuero: ['brasa', 0.6], oxido: ['brasa', 0.8], melaza: ['brasa', 0.7], luzmala: 'brasa' },
+    luna: { bagazo: 'noche', hueso: 'verdin', brasa: 'luzmala', cuero: 'noche' },
+    t_oro: { hueso: 'canaveral' }, t_rojo: { hueso: 'sangre' }, t_verde: { hueso: 'luzmala' }, t_gris: { hueso: 'cuero' }, t_cobre: { hueso: 'bronce' }, t_brasa: { hueso: 'brasa' }, t_noche: { hueso: 'noche' }, t_hierro: { hueso: 'hierro' } };
+  for (const n in V) for (const de in V[n]) { const [a, k] = Array.isArray(V[n][de]) ? V[n][de] : [V[n][de], 1], r = RAMPAS.indexOf(de) * 16, d = RAMPAS.indexOf(a) * 16; for (let t = 0; t < 16; t++) if (r + t) T[VARIANTES[n] * 256 + r + t] = d + Math.max(1, Math.round(t * k)); }
+  return T; })();

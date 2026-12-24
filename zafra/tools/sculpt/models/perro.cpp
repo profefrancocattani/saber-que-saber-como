@@ -161,7 +161,7 @@ static void perro(Model& m, Postura p) {
     int CHARCO = m.mat([=](const Ctx& c) { float b = orilla(c.w) * 14 + 1.2f * noise(c.w, 0.5f); Surf s = melaza(V3(c.w.x * 1.4f, c.w.y * 0.7f, 0), c.n, 0.45f + 0.55f * sstep(-0.5f, 2.4f, b)); s.col = s.col * 1.15f; s.spec = 0.7f; return s; }); m.group(1.0f); m.use(CHARCO);
     m.custom(o, 29 * R + 3, [=](V3 q) { return std::max(smaxf(q.z - 0.8f - 0.4f * noise(q, 0.25f), orilla(q) * -14, 1.8f), -q.z - 0.3f) * 0.8f; });
     for (int i = 0; i < 11; i++) { float a = i * 2.4f, r = 5 + 19 * hash1(i + 40); V3 b(o.x + 3 + std::cos(a) * r * 0.5f * R, o.y + std::sin(a) * r * R, 0.6f); m.ell(b, V3(1, 1, 0.9f) * (0.8f + 1.1f * hash1(i + 60))).k(0.2f); } }  // burbujas
-  m.weakPoint("boca", mix(H(8, 0, -1.4f), J(8, 0, -0.3f), 0.5f), p.jaw > 15 ? 4.f : 0.1f); m.weakPoint("cabeza", H(0.9f, 0, 2.2f), 5);
+  m.weakPoint("boca", mix(H(8, 0, -1.4f), J(8, 0, -0.3f), 0.5f), p.jaw > 15 ? 4.f : 0.1f); m.weakPoint("cabeza", H(2.8f, 0, 3.6f), 5);
 }
 
 static void build(Model& m, const std::string& f, float) {

@@ -10,3 +10,9 @@ export function cargar(mods, exporta, niveles = false) {
   const ctx = { console, atob, Response, Blob, DecompressionStream, performance, setTimeout, clearTimeout, URLSearchParams, NODE: true }; ctx.globalThis = ctx; vm.createContext(ctx);
   vm.runInContext('"use strict";' + src + `\n;globalThis.__x = { ${exporta.join(',')} };`, ctx, { filename: 'zafra.js' }); return ctx.__x;
 }
+
+// carga el arte empaquetado (siluetas y puntos flojos) para que los tiros se decidan como en el telefono. Devuelve false si todavia no hay arte
+export async function arteReal(X) {
+  const zlib = await import('node:zlib'), d = path.join(RAIZ, 'src/assets'); if (!fs.existsSync(path.join(d, 'meta.json'))) return false; const crudo = new Set(['palette', 'colormap']);
+  const abre = b => { try { return zlib.inflateRawSync(b); } catch { return zlib.inflateSync(b); } };
+  await X.Arte.cargar(JSON.parse(fs.readFileSync(path.join(d, 'meta.json'), 'utf8')), async n => { const b = fs.readFileSync(path.join(d, n + '.bin')); return new Uint8Array(crudo.has(n) ? b : abre(b)); }); return true; }

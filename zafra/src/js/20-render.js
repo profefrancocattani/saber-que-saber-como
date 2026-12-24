@@ -5,8 +5,9 @@ float bayer(vec2 p){ ivec2 q = ivec2(p) & 3; int i = q.x + q.y * 4; int m[16] = 
 vec2 luces(vec3 w){ vec2 r = vec2(0.0); for (int i = 0; i < uNL; i++){ vec3 d = w - uL[i].xyz; float k = 1.0 - dot(d, d) * uLk[i].x; if (k > 0.0){ k = k * k * uLk[i].y; if (uLk[i].z > 0.5) r.y += k; else r.x += k; } } return r; }
 vec4 tono(int idx, float L, float z, vec2 d, float ob){
   float s = uNiebla.x - L * uNiebla.y - min(0.72, 84.0 / (z + 36.0)) - uExtra - (d.x + d.y);
-  int fila = int(clamp(s * 31.0, 0.0, 31.0)); int b = 0; if (d.x >= d.y) { if (d.x > 0.10 + ob * 0.10) b = 32; } else if (d.y > 0.10 + ob * 0.10) b = 64;
-  return texelFetch(uCM, ivec2(idx, fila + b), 0); }`;
+  vec3 c = texelFetch(uCM, ivec2(idx, int(clamp(s * 31.0, 0.0, 31.0))), 0).rgb; if (idx > 223) return vec4(c, 1.0);
+  // la lumbre tira al naranja y la luz mala al verde agua, de a poco segun cuanta llega
+  vec2 w = min(d * vec2(1.25, 1.1), vec2(0.8)); c = mix(c, c * vec3(1.26, 0.90, 0.58) + vec3(0.045, 0.012, 0.0), w.x); c = mix(c, c * vec3(0.66, 1.06, 1.02) + vec3(0.0, 0.030, 0.026), w.y); return vec4(c, 1.0); }`;
 const Render = {
   gl: null, cv: null, w: 0, h: 0, prog: {}, err: '', quads: 0, f32: new Float32Array(4 * 13 * 6000), nq: 0, tris: 0, faltan: false, fovV: 62, cam: { x: 0, y: 0, z: 46, a: 0, p: 0 }, vp: new Float32Array(16), extra: 0, tinte: [0, 0, 0, 0], calcos: [], niebla: [1.55, 1 / 160],
   init(cv) {
@@ -43,13 +44,13 @@ out vec2 vUV; flat out vec4 vA; flat out vec3 vE;
 void main(){ vUV = aUV; vA = aA; gl_Position = uVP * vec4(aP, 1.0); vec2 r = vec2(0.0); float D = 30.0;
   if (u2D < 0.5){ D = max(dot(aC.xy - uCam.xy, uFw), 1.0); vec3 v = aP - uCam.xyz; float n = length(v); vec4 q = uVP * vec4(aP - v / max(n, 1.0) * min(aC.w, n * 0.5), 1.0); gl_Position.z = q.z / q.w * gl_Position.w; }
   vec3 w = u2D < 0.5 ? aC.xyz : uCam.xyz; for (int i = 0; i < uNL; i++){ vec3 d = w - uL[i].xyz; float k = 1.0 - dot(d, d) * uLk[i].x; if (k > 0.0){ k = k * k * uLk[i].y; if (uLk[i].z > 0.5) r.y += k; else r.x += k; } }
-  vE = vec3(D, r); }`;
+  vE = vec3(D, r * (u2D < 0.5 ? 0.62 : 0.8)); }`;
     const QFS = `
 in vec2 vUV; flat in vec4 vA; flat in vec3 vE; uniform highp sampler2DArray uAt; uniform highp sampler2D uRam; uniform float uLodS; out vec4 o;` + GLSL_LUZ + `
 void main(){ int i; float ob = bayer(gl_FragCoord.xy); if (vA.w < 0.999 && ob >= vA.w) discard;
   if (vA.x < -0.5) i = int(vUV.x + 0.5); else { vec2 a = dFdx(vUV), b = dFdy(vUV); int l = clamp(int(0.5 * log2(max(max(dot(a, a), dot(b, b)), 1e-6)) + uLodS), 0, 2); i = int(texelFetch(uAt, ivec3(ivec2(floor(vUV)) >> l, int(vA.x + 0.5)), l).r * 255.0 + 0.5); }
-  if (i == 0) discard; int v = int(vA.z + 0.5); if (v > 0) i = int(texelFetch(uRam, ivec2(i >> 4, v), 0).r * 255.0 + 0.5) * 16 + (i & 15);
-  if (vA.y > 900.0) { o = vec4(texelFetch(uCM, ivec2(i, clamp(int(vA.y) - 1000, 0, 95)), 0).rgb, 1.0); return; } o = vec4(tono(i, vA.y, vE.x, vE.yz, ob).rgb, 1.0); }`;
+  if (i == 0) discard; int v = int(vA.z + 0.5); if (v > 0) i = int(texelFetch(uRam, ivec2(i, v), 0).r * 255.0 + 0.5);
+  if (vA.y > 900.0) { o = vec4(texelFetch(uCM, ivec2(i, clamp(int(vA.y) - 1000, 0, 31)), 0).rgb, 1.0); return; } o = vec4(tono(i, vA.y, vE.x, vE.yz, ob).rgb, 1.0); }`;
     const FVS = `out vec2 vP; void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); vP = p * 2.0 - 1.0; gl_Position = vec4(vP, 1.0, 1.0); }`;
     const CFS = `in vec2 vP; uniform highp sampler2D uCie; uniform highp sampler2D uCM; uniform vec4 uR; uniform vec4 uDir; uniform float uBri; out vec4 o;
 void main(){ vec3 d = vec3(uDir.x * uDir.z, uDir.y * uDir.z, uDir.w) + vec3(uDir.y, -uDir.x, 0.0) * vP.x * uR.x + vec3(-uDir.x * uDir.w, -uDir.y * uDir.w, uDir.z) * vP.y * uR.y;
@@ -67,7 +68,7 @@ void main(){ vec3 d = vec3(uDir.x * uDir.z, uDir.y * uDir.z, uDir.w) + vec3(uDir
     this.tTex = tx(A2, gl.NEAREST_MIPMAP_NEAREST); gl.texStorage3D(A2, 5, gl.R8, 128, 128, Arte.capas); for (let c = 0; c < Arte.capas; c++) { let p = Arte.tpix.subarray(c * 16384, (c + 1) * 16384), w = 128; for (let l = 0; l < 5; l++) { gl.texSubImage3D(A2, l, 0, 0, c, w, w, 1, gl.RED, gl.UNSIGNED_BYTE, p); if (l < 4) p = Arte.mitad(p, w, w); w >>= 1; } }
     this.tAt = tx(A2, gl.NEAREST_MIPMAP_NEAREST); gl.texStorage3D(A2, 3, gl.R8, PAG, PAG, Math.max(1, Arte.pags.length)); Arte.pags.forEach((P, c) => { let p = P, w = PAG; for (let l = 0; l < 3; l++) { gl.texSubImage3D(A2, l, 0, 0, c, w, w, 1, gl.RED, gl.UNSIGNED_BYTE, p); if (l < 2) p = Arte.mitad(p, w, w); w >>= 1; } });
     this.tCM = tx(T2); gl.texImage2D(T2, 0, gl.RGBA8, 256, 32 * Arte.nBancos, 0, gl.RGBA, gl.UNSIGNED_BYTE, Arte.luz);
-    this.tRam = tx(T2); const r = new Uint8Array(256); RAMPA_VAR.forEach((f, i) => r.set(f, i * 16)); gl.texImage2D(T2, 0, gl.R8, 16, 16, 0, gl.RED, gl.UNSIGNED_BYTE, r);
+    this.tRam = tx(T2); gl.texImage2D(T2, 0, gl.R8, 256, 16, 0, gl.RED, gl.UNSIGNED_BYTE, REMAPA);
     this.tSec = tx(T2); this.secD = new Float32Array(256 * 8 * 4); gl.texImage2D(T2, 0, gl.RGBA32F, 256, 8, 0, gl.RGBA, gl.FLOAT, this.secD); this.tCie = tx(T2); this.cieloN = ''; },
   cielo(nombre) { const gl = this.gl, p = Arte.meta.pics[nombre]; if (this.cieloN === nombre) return; this.cieloN = nombre; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tCie); let d; if (p) d = Arte.pic.subarray(p[0], p[0] + p[1] * p[2]); else { d = new Uint8Array(1024 * 256); for (let y = 0; y < 256; y++) for (let x = 0; x < 1024; x++) d[y * 1024 + x] = y > 212 ? 193 : 193 + clamp((y / 26 + ((x ^ y) & 1) * 0.5) | 0, 0, 7); } gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1024, 256, 0, gl.RED, gl.UNSIGNED_BYTE, d); },
   // ---- geometria fija del nivel ----

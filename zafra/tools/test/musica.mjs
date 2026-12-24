@@ -1,7 +1,8 @@
 // Banco de prueba de la música y de la API en un navegador real.
 //   node tools/test/musica.mjs teoria [pistas]        compases, escalas, choques entre voces y registros (sin navegador)
-//   node tools/test/musica.mjs pistas l1 l2 [--seg]   exporta WAV a build/audio/ y mide secciones, pico, bombo y silencios
-//   node tools/test/musica.mjs api                    contrato, polifonía, trabas de 200 ms, iOS, pestaña oculta, sin AudioContext
+//   node tools/test/musica.mjs pistas l1 l2 [--calma] exporta WAV a build/audio/ y mide secciones, pico, bombo y silencios
+//   node tools/test/musica.mjs api 1                  contrato, polifonía, espacial, volumen, lazos, navegador viejo, sin AudioContext
+//   node tools/test/musica.mjs api 2                  trabas de 200 ms, cambios de pista, pico con tiroteo, iOS, pestaña oculta, carga a medias
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -69,9 +70,10 @@ const requiere = createRequire(import.meta.url);
 async function abrir(antes) {
   const { chromium } = requiere('playwright'), nav = await chromium.launch(), pag = await nav.newPage();
   const consola = []; pag.on('console', m => consola.push(m.type() + ': ' + m.text())); pag.on('pageerror', e => consola.push('error: ' + e.message));
-  if (antes) await pag.addInitScript(antes);
+  if (antes) { await pag.addInitScript(antes); await pag.goto('about:blank'); }
   await pag.setContent('<!doctype html><title>prueba</title><button id=b style="width:200px;height:200px">tocar</button>');
   await pag.addScriptTag({ content: fs.readFileSync(FUENTE, 'utf8') });
+  await pag.evaluate(() => { window.w = ms => new Promise(r => setTimeout(r, ms)); document.getElementById('b').onclick = () => Snd.init(); });
   return { nav, pag, consola };
 }
 // Toca la pista con el motor y la mesa reales dentro de un OfflineAudioContext, latiendo cada 25 ms como en el juego
@@ -145,12 +147,96 @@ async function pistas(lista, sinTension) {
   console.log('\nresumen'); for (const r of res) console.log(`  ${r.nom.padEnd(7)} int ${r.inten}  RMS ${r.rms.toFixed(1)}  pico ${r.pico.toFixed(3)}  nodos ${r.nodos}`);
 }
 
+// ============================================================ API en vivo
+// Escucha lo que llega a la salida: dos analizadores colgados de la última conexión
+const ESPIA = () => {
+  const con = AudioNode.prototype.connect; window.__oido = null;
+  AudioNode.prototype.connect = function (d, ...r) {
+    if (d === this.context.destination && this.context instanceof AudioContext && this instanceof WaveShaperNode) { const s = this.context.createChannelSplitter(2), L = [0, 1].map(() => { const a = this.context.createAnalyser(); a.fftSize = 32768; a.smoothingTimeConstant = 0; return a; }); con.call(this, s); con.call(s, L[0], 0); con.call(s, L[1], 1); window.__oido = L; }
+    return con.call(this, d, ...r);
+  };
+  window.oye = seg => window.__oido.map(a => { const b = new Float32Array(a.fftSize); a.getFloatTimeDomainData(b); const n = Math.min(b.length, seg * a.context.sampleRate | 0); let p = 0, e = 0; for (let i = b.length - n; i < b.length; i++) { p = Math.max(p, Math.abs(b[i])); e += b[i] ** 2; } return { p, e: Math.sqrt(e / n), b: Array.from(b.subarray(b.length - n)) }; });
+  window.traba = ms => { const t = performance.now(); while (performance.now() - t < ms); };
+};
+// Parte de la energía por encima de unos 4 kHz
+const agudos = b => { let e = 0, h = 0, y = 0, z = 0; for (const x of b) { y += (x - y) * .44; const u = x - y; z += (u - z) * .44; h += (u - z) ** 2; e += x * x; } return h / Math.max(1e-12, e); };
+async function escena(titulo, antes, f) { console.log('\n' + titulo); const a = await abrir(antes); try { await f(a.pag, a.consola); } finally { await a.nav.close(); } const err = a.consola.filter(x => /error/i.test(x)); if (err.length) mal('errores en consola: ' + err.slice(0, 3).join(' | ')); }
+const toca = pag => pag.click('#b');
+
+async function api(parte) {
+  const { GRUPOS } = await import('./audio.mjs'), pedidos = Object.values(GRUPOS).flat(), una = parte !== '2', dos = parte !== '1';
+  if (una) await escena('Contrato y polifonía', ESPIA, async (pag, consola) => {
+    const pre = await pag.evaluate(async () => { const T = [], P = [], antes = Snd.play('revolver'); let p = 0; while (p < 1) { const t = performance.now(); p = Snd.prepare(8); T.push(performance.now() - t); P.push(p); await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); } T.sort((a, b) => a - b); return { antes, n: T.length, med: T[T.length >> 1], p95: T[T.length * .95 | 0], max: T[T.length - 1], sube: P.every((x, i) => !i || x >= P[i - 1]), fin: P[P.length - 1], listo: Snd.ready, total: T.reduce((a, b) => a + b, 0) }; });
+    revisa(pre.antes === 0, 'play antes de init devuelve 0'); revisa(pre.sube && pre.fin === 1 && pre.listo, 'prepare avanza de 0 a 1 y queda ready');
+    revisa(pre.p95 < 16, 'prepare(8) respeta la tanda', `${pre.n} tandas, mediana ${pre.med.toFixed(1)}, 95 % ${pre.p95.toFixed(1)}, peor ${pre.max.toFixed(1)} ms; cálculo total ${(pre.total / 1000).toFixed(2)} s en Chromium`);
+    const mem = await pag.evaluate(() => { let n = 0, m = 0; const I = Snd._int; for (const k in I.BANCO) for (const b of I.BANCO[k]) { if (I.FX[k]) n += b.length * 4; else m += b.length * 4; } return [n / 1048576, m / 1048576]; });
+    revisa(mem[0] + mem[1] < 14, 'memoria menor a 14 MB', `efectos ${mem[0].toFixed(2)} + instrumentos ${mem[1].toFixed(2)} MB`);
+    await toca(pag); await pag.waitForTimeout(250); revisa(await pag.evaluate(() => Snd._int.cx && Snd._int.cx.state === 'running'), 'init dentro del toque deja el contexto corriendo');
+    const falta = await pag.evaluate(p => p.filter(n => !Snd.names.includes(n)), pedidos); revisa(!falta.length, `los ${pedidos.length} efectos del contrato existen`, falta.join(', '));
+    const ceros = await pag.evaluate(async () => { const z = []; for (const n of Snd.names) { if (!(Snd.play(n, { vol: .3 }) > 0)) z.push(n); await w(12); } await w(300); return z; }); revisa(!ceros.length, 'todos suenan', ceros.join(', '));
+    await pag.evaluate(() => { Snd.play('no_existe'); Snd.play('no_existe'); Snd.loop('q', 'tampoco', 0, 0, 1); Snd.music('ninguna'); }); revisa(consola.filter(x => x.includes('no_existe')).length === 1, 'nombre desconocido avisa una sola vez');
+    const pol = await pag.evaluate(async () => {
+      const I = Snd._int; await w(900); const a = Snd.play('rebote'), b = Snd.play('rebote'); let igual = 0; for (let i = 0; i < 9; i++) { Snd.play('explosion', { x: 300, y: i * 9 }); await w(32); igual = Math.max(igual, I.voces.filter(v => v.nom === 'explosion' && !v.muere).length); }
+      let tope = 0; const L = Snd.names.filter(n => I.BANCO[n][0].duration > .8); for (let k = 0; k < 60; k++) { Snd.play(L[k % L.length], { x: 200 + k, y: 0 }); tope = Math.max(tope, I.vivas()); if (k % 6 === 5) await w(27); } return { a, b, igual, tope };
+    }); revisa(pol.a > 0 && pol.b === 0, 'el mismo efecto no se repite dentro de los 25 ms'); revisa(pol.igual === 4, 'el mismo efecto, 4 a la vez', `máximo ${pol.igual}`); revisa(pol.tope === 26, '26 voces como máximo', `máximo ${pol.tope}`);
+  });
+  if (una) await escena('Espacial y volumen', ESPIA, async pag => {
+    await pag.evaluate(() => { while (!Snd.ready) Snd.prepare(1e4); }); await toca(pag); await pag.waitForTimeout(200);
+    const g = await pag.evaluate(() => { const e = Snd._int.espacio; Snd.listener(0, 0, 0); const q = d => { const r = e(d, 0); return +(r.g / 1.2).toFixed(3); }; return [60, 160, 500, 900, 1300, 1500, 2000].map(q); }); revisa(g[0] === 1 && g[1] === 1 && g[5] === 0 && g[6] === 0 && g[2] > g[3] && g[3] > g[4], 'volumen por distancia (60, 160, 500, 900, 1300, 1500, 2000)', g.join('  '));
+    const lado = async (x, y, ang, nom = 'remachadora') => pag.evaluate(async ([x, y, ang, nom]) => { await w(500); Snd.listener(1000, 1000, ang); Snd.play(nom, { x: 1000 + x, y: 1000 + y, rate: 1 }); await w(330); return oye(.33).map(o => ({ e: o.e, p: o.p, b: o.b })); }, [x, y, ang, nom]);
+    const i = await lado(0, 200, 0), d = await lado(0, -200, 0), gi = await lado(200, 0, Math.PI / 2), f = await lado(200, 0, 0, 'remachadora_vapor'), t = await lado(-200, 0, 0, 'remachadora_vapor'), l = await lado(1100, 0, 0, 'remachadora_vapor');
+    revisa(i[0].e > i[1].e * 2.5, 'a la izquierda suena la izquierda', `${dB(i[0].e / i[1].e).toFixed(1)} dB`); revisa(d[1].e > d[0].e * 2.5, 'a la derecha suena la derecha', `${dB(d[1].e / d[0].e).toFixed(1)} dB`); revisa(gi[1].e > gi[0].e * 2.5, 'al girar a la izquierda, lo de adelante pasa a la derecha');
+    revisa(Math.abs(dB(f[0].e / f[1].e)) < .5, 'de frente queda al centro'); revisa(agudos(t[0].b) < agudos(f[0].b) * .8, 'lo que suena atrás pierde agudos', `${(agudos(f[0].b) * 100).toFixed(0)} % -> ${(agudos(t[0].b) * 100).toFixed(0)} %`); revisa(l[0].e < f[0].e * .2, 'lejos baja', `${dB(l[0].e / f[0].e).toFixed(1)} dB a 1100`);
+    const vol = await pag.evaluate(async () => { const m = async v => { Snd.setVol({ sfx: v }); await w(450); Snd.play('trabuco', { ui: true }); await w(300); return oye(.3)[0].e; }; const r = [await m(1), await m(.5), await m(0)]; Snd.setVol({ sfx: 1 }); return r; }); revisa(vol[2] < 1e-3 && vol[1] < vol[0] * .6 && vol[1] > vol[0] * .12, 'setVol con curva perceptual', vol.map(x => dB(x).toFixed(1)).join(' / ') + ' dB para 1, 0,5 y 0');
+    const cor = await pag.evaluate(async () => { await w(1200); const id = Snd.play('muerte', { ui: true }); await w(300); Snd.stop(id); await w(120); const v = Snd._int.voces.length, e = oye(.05)[0].e; return { id, v, e }; }); revisa(cor.id > 0 && cor.v === 0 && cor.e < 2e-3, 'stop corta en 30 ms y suelta la voz');
+    const lz = await pag.evaluate(async () => {
+      const I = Snd._int, V = () => I.voces.filter(v => v.lazo && !v.muere).length; Snd.listener(0, 0, 0); for (let k = 0; k < 12; k++) { Snd.loop('a', 'fuego', 100 + k * 20, 0, 1); await w(25); } const uno = V(), e1 = oye(.2)[0].e; Snd.loop('a', 'fuego', 3000, 0, 1); await w(700); const lejos = V(); Snd.loop('a', 'fuego', 100, 0, 1); await w(150); const vuelve = V();
+      const L = ['fuego', 'vapor', 'melaza', 'viento', 'maquina', 'grillos', 'cinta', 'cadena']; for (let k = 0; k < 32; k++) Snd.loop('z' + k, L[k % 8], 100 + k * 10, 0, 1); await w(200); const muchos = V(); Snd.unloop('a'); Snd.unloopAll(); await w(800); return { uno, e1, lejos, vuelve, muchos, fin: I.voces.length, claves: Object.keys(I.lazos).length };
+    }); revisa(lz.uno === 1 && lz.e1 > 1e-3, 'loop con la misma clave usa una sola voz'); revisa(lz.lejos === 0 && lz.vuelve === 1, 'el lazo lejano suelta la voz y vuelve al acercarse'); revisa(lz.muchos <= 9, 'hasta 9 lazos a la vez', `con 32 claves suenan ${lz.muchos}`); revisa(lz.fin === 0 && lz.claves === 0, 'unloopAll apaga todo');
+  });
+  if (dos) await escena('Música en vivo: trabas, cambios de pista y tiroteo', ESPIA, async pag => {
+    await pag.evaluate(() => { while (!Snd.ready) Snd.prepare(1e4); Snd.music('l1'); Snd.intensity(1); }); await toca(pag); await pag.waitForTimeout(600);
+    revisa(await pag.evaluate(() => Snd._int.mus.nombre === 'l1'), 'la pista pedida antes de init arranca con el toque');
+    const tr = await pag.evaluate(async () => { const R = Snd._int.mus.R; await w(1200); R.margen = 9; R.atraso = 0; R.tarde = 0; const n0 = R.notas; for (let i = 0; i < 24; i++) { traba(200); await w(60 + Math.random() * 60); } return { m: R.margen, a: R.atraso, t: R.tarde, n: R.notas - n0, max: R.maximo }; });
+    revisa(tr.t === 0 && tr.a < .012, '24 trabas de 200 ms: nada fuera de tiempo', `${tr.n} notas, tarde ${tr.t}, corrimiento máximo ${(Math.max(0, tr.a) * 1000).toFixed(1)} ms, margen mínimo ${(tr.m * 1000).toFixed(0)} ms`); revisa(tr.max <= 40, 'nodos vivos de música', `máximo ${tr.max}`);
+    const gr = await pag.evaluate(async () => { const M = Snd._int.mus, R = M.R; R.tarde = 0; traba(700); await w(400); return { t: R.tarde, nom: M.nombre, viv: R.vivos.length }; }); revisa(gr.nom === 'l1' && gr.viv > 2, 'tras una traba de 700 ms sigue en tempo', `${gr.t} notas viejas descartadas`);
+    const cam = await pag.evaluate(async () => { const M = Snd._int.mus; let max = 0; const L = ['l2', 'jefe', 'l3', 'l4', 'menu', 'l5', 'conteo', 'final', 'l1']; for (const p of L) { Snd.music(p); for (let k = 0; k < 18; k++) { await w(45); max = Math.max(max, M.total()); } if (M.nombre !== p) return { mal: p }; } const i = M.R.maximo; Snd.music('l1'); await w(100); const n = M.R.notas; Snd.music('l1'); await w(80); Snd.music(null); await w(1100); return { max, i, sil: oye(.2)[0].e, nom: M.nombre, viv: M.total(), fijos: M.R.fijos }; });
+    revisa(!cam.mal && cam.i <= 40, 'nueve cambios de pista seguidos', cam.mal ? 'no cambió a ' + cam.mal : `nodos máximos ${cam.i}`); revisa(cam.sil < 1e-3 && !cam.nom, 'music(null) apaga con fundido', `quedan ${cam.viv} nodos fijos`);
+    const ti = await pag.evaluate(async () => { Snd.music('jefe'); Snd.intensity(1); await w(700); let p = 0, e = 0, n = 0; const L = ['revolver', 'trabuco', 'remachadora', 'explosion', 'critico', 'familiar_ve', 'farol_rayo', 'capataz_dolor', 'peon_muere', 'rebote', 'chispazo', 'llamarada']; for (let k = 0; k < 90; k++) { for (let j = 0; j < 3; j++) Snd.play(L[(k * 3 + j) % L.length], { x: 80, y: 20 }); await w(35); if (k % 8 === 7) { const o = oye(.28); p = Math.max(p, o[0].p, o[1].p); e += o[0].e; n++; } } return { p, e: e / n }; });
+    revisa(ti.p < .98, 'tiroteo con la pista del jefe no satura', `pico ${ti.p.toFixed(3)}, RMS ${dB(ti.e).toFixed(1)} dB`);
+  });
+  if (dos) await escena('Pestaña oculta, interrupción de iOS y reloj congelado', ESPIA, async pag => {
+    await pag.evaluate(() => { while (!Snd.ready) Snd.prepare(1e4); Snd.music('l3'); }); await toca(pag); await pag.waitForTimeout(500);
+    const oc = await pag.evaluate(async () => { const cx = Snd._int.cx, ver = h => { Object.defineProperty(document, 'hidden', { value: h, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }; ver(true); await w(300); const a = cx.state, t = cx.currentTime, p = Snd.play('revolver'); await w(300); const quieto = cx.currentTime === t; ver(false); await w(350); return { a, quieto, p, b: cx.state, avanza: cx.currentTime > t, tarde: Snd._int.mus.R.tarde }; });
+    revisa(oc.a === 'suspended' && oc.quieto && oc.p === 0, 'al ocultar la pestaña se suspende'); revisa(oc.b === 'running' && oc.avanza && oc.tarde === 0, 'al volver sigue donde estaba, sin notas perdidas');
+    const pa = await pag.evaluate(async () => { const cx = Snd._int.cx; Snd.suspend(); await w(250); const a = cx.state; document.dispatchEvent(new Event('touchend')); await w(200); const b = cx.state; Snd.resume(); await w(250); return [a, b, cx.state]; }); revisa(pa.join() === 'suspended,suspended,running', 'suspend y resume del juego mandan sobre los toques', pa.join(' > '));
+    const io = await pag.evaluate(async () => { const cx = Snd._int.cx, real = AudioContext.prototype.resume; let n = 0, est = 'interrupted'; Object.defineProperty(cx, 'state', { get: () => est, configurable: true }); cx.resume = function () { n++; return Promise.reject(new Error('sin gesto')); }; cx.onstatechange && cx.onstatechange(); await w(200); const solo = n; cx.resume = function () { n++; est = 'running'; return real.call(cx); }; document.dispatchEvent(new Event('touchend')); await w(150); const r = { solo, n, est }; delete cx.state; delete cx.resume; const id = Snd.play('revolver'); return { ...r, id }; });
+    revisa(io.solo >= 1 && io.est === 'running' && io.id > 0, 'estado "interrupted": reintenta solo y se recupera con el toque', `${io.n} intentos`);
+    const co = await pag.evaluate(async () => { const viejo = Snd._int.cx, t = viejo.currentTime; Object.defineProperty(viejo, 'currentTime', { get: () => t, configurable: true }); let k = 0; while (!Snd._int.roto && k++ < 90) await w(100); const roto = Snd._int.roto; document.dispatchEvent(new Event('pointerup')); await w(500); const cx = Snd._int.cx; return { roto, seg: k / 10, nuevo: cx !== viejo, est: cx.state, nom: Snd._int.mus.nombre, id: Snd.play('trabuco') }; });
+    revisa(co.roto && co.nuevo && co.est === 'running' && co.nom === 'l3' && co.id > 0, 'contexto congelado: arma otro con el próximo toque y retoma la pista', `detectado en ${co.seg} s`);
+  });
+  if (dos) await escena('Carga a medias: el juego arranca antes de que termine', ESPIA, async pag => {
+    const q = await pag.evaluate(() => { let p = 0; while (p < .35) p = Snd.prepare(8); return p; }); await toca(pag);
+    const r = await pag.evaluate(async () => { await w(120); const falta = Snd.names.filter(n => !Snd._int.BANCO[n]), n = falta[falta.length - 1], t = performance.now(); let id = Snd.play(n), k = 0; while (!id && k++ < 200) { await w(26); id = Snd.play(n); } const ms = performance.now() - t; Snd.music('l1'); while (!Snd.ready && performance.now() - t < 2e4) await w(50); const fin = performance.now() - t; await w(500); return { faltaban: falta.length, n, ms, fin, listo: Snd.ready, nom: Snd._int.mus.nombre }; });
+    revisa(r.listo && r.nom === 'l1', 'la carga se completa sola en segundo plano y entra la música', `con ${(q * 100).toFixed(0)} % listo faltaban ${r.faltaban} efectos; terminó en ${(r.fin / 1000).toFixed(1)} s`); revisa(r.ms < 1500, 'lo que se pide pasa al frente de la fila', `${r.n} sonó a los ${r.ms.toFixed(0)} ms`);
+  });
+  if (una) await escena('Navegador viejo: sin StereoPanner ni constructor de AudioBuffer', () => { delete BaseAudioContext.prototype.createStereoPanner; window.AudioBuffer = undefined; }, async pag => {
+    const v = await pag.evaluate(() => { while (!Snd.ready) Snd.prepare(1e4); return typeof Snd._int.BANCO.revolver[0].getChannelData; }); await toca(pag);
+    const r = await pag.evaluate(async () => { await w(200); const id = Snd.play('trabuco', { x: 0, y: 200 }); Snd.loop('a', 'fuego', 50, 50, 1); Snd.music('jefe'); Snd.intensity(1); let m = 0; for (let k = 0; k < 130; k++) { await w(50); m = Math.max(m, Snd._int.mus.total()); } return { id, tipo: typeof Snd._int.BANCO.revolver[0].getChannelData, m: Snd._int.mus.R.maximo, s: Snd._int.mus.R.salteadas, f: Snd._int.mus.R.falta, n: Snd._int.mus.R.notas, e: Snd._int.cx.state }; });
+    revisa(v === 'undefined' && r.tipo === 'function' && r.id > 0 && r.e === 'running', 'convierte las muestras al arrancar y suena'); revisa(r.m <= 40 && r.n > 60, 'música con paneo de dos ganancias', `nodos máximos ${r.m}, ${r.n} notas, ${r.s} salteadas`);
+  });
+  if (una) await escena('Sin AudioContext', () => { delete window.AudioContext; delete window.webkitAudioContext; }, async pag => {
+    const e = await pag.evaluate(() => { try { Snd.init(); while (!Snd.ready) Snd.prepare(1e4); const r = [Snd.play('revolver', { x: 1, y: 2 }), Snd.play('zzz')]; Snd.stop(1); Snd.loop('a', 'fuego', 1, 1, 1); Snd.unloop('a'); Snd.unloopAll(); Snd.listener(1, 2, 3); Snd.music('l1'); Snd.intensity(1); Snd.music(null); Snd.setVol({ sfx: .5, music: .5 }); Snd.suspend(); Snd.resume(); Snd.init(); return r.join(); } catch (x) { return x.stack; } }); revisa(e === '0,0', 'toda la API pasa sin errores', e === '0,0' ? '' : e);
+  });
+}
+
 // ============================================================ Programa
 const [modo, ...resto] = process.argv.slice(2), lista = resto.filter(x => PISTAS.includes(x)), elegidas = lista.length ? lista : PISTAS;
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   fs.mkdirSync(SALIDA, { recursive: true });
   if (modo === 'teoria') teoria(cargar(), elegidas);
   else if (modo === 'pistas') await pistas(elegidas, resto.includes('--calma'));
+  else if (modo === 'api') await api(resto[0]);
   else console.log('uso: teoria | pistas | api');
   console.log(problemas.length ? `\n${problemas.length} FALLAS` : '\nTodo en orden'); process.exitCode = problemas.length ? 1 : 0;
 }
